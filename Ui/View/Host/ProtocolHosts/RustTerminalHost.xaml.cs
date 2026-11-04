@@ -124,6 +124,7 @@ namespace _1RM.View.Host.ProtocolHosts
         {
             if (_terminal != null) return;
             _terminal = _terminalFactory();
+            TerminalKeyboardInput.Attach(_terminal, () => Status == ProtocolHostStatus.Connected ? _connection : null);
             TerminalHost.Children.Add(_terminal);
         }
 

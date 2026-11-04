@@ -5,6 +5,8 @@ using System.Reflection;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media.Imaging;
 using _1RM;
@@ -167,6 +169,37 @@ public class TerminalFailureUiTests
             host.Close();
             AssertDisposed(bridge);
             Assert.AreEqual(ProtocolHostStatus.Disconnected, host.Status);
+        }
+        finally { host.Close(); }
+    });
+
+    [TestMethod]
+    public void HostCapturesTabOnlyWhileConnectedAndCanReuseTheTerminal() => Sta(() =>
+    {
+        var host = new RustTerminalHost(new SSH());
+        using var source = new HwndSource(new HwndSourceParameters("Terminal routed input test"));
+        using var first = new SshRustBridge();
+        using var second = new SshRustBridge();
+        try
+        {
+            Assert.IsTrue(host.TryAttachConnection(first, Encoding.UTF8, null));
+            var terminal = Find<Grid>(host, "TerminalHost").Children[0] as UIElement;
+            Assert.IsNotNull(terminal);
+            bool TabHandled()
+            {
+                var key = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Tab)
+                {
+                    RoutedEvent = Keyboard.PreviewKeyDownEvent,
+                };
+                terminal.RaiseEvent(key);
+                return key.Handled;
+            }
+            Assert.IsTrue(TabHandled(), "The host must install the terminal input handler.");
+            host.Close();
+            Assert.IsFalse(TabHandled(), "Disconnected tabs must allow focus navigation to error controls.");
+            Assert.IsTrue(host.TryAttachConnection(second, Encoding.UTF8, null));
+            Assert.AreSame(terminal, Find<Grid>(host, "TerminalHost").Children[0]);
+            Assert.IsTrue(TabHandled());
         }
         finally { host.Close(); }
     });
