@@ -15,6 +15,7 @@ using _1RM.View;
 using _1RM.View.Launcher;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RemoteX.UiTesting;
+using Shawn.Utils.Wpf;
 using Assert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
 namespace Tests.ViewModel;
@@ -117,6 +118,28 @@ public class FluentLauncherStyleTests
         Assert.IsInstanceOfType<StackPanel>(vm.DisplayNameControl);
         vm.UnHighLightAll(); Assert.AreEqual(Visibility.Collapsed, vm.HighlightVisibility);
     });
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ResultTitleRunFindsItsListBoxItem(bool highlight) => Sta(() =>
+    {
+        using var fixture = new LauncherFixture(1);
+        var titleModel = fixture.Model.VmServerList[0].LauncherMainTitleViewModel;
+        if (highlight)
+            titleModel.HighLight(titleModel.Text.Select((_, index) => index < 2).ToList());
+
+        fixture.Appearance();
+        fixture.Prepare();
+        var row = fixture.Result(0);
+        var title = LauncherFixture.Descendants<LauncherHighlightedText>(row).Single(x => x.Name == "ResultTitle");
+        var run = title.Inlines.OfType<Run>().First();
+
+        Assert.AreEqual(highlight, run.TextDecorations?.Count > 0);
+        Assert.IsNull(MyVisualTreeHelper.VisualUpwardSearch<Button>(run));
+        Assert.AreSame(row, MyVisualTreeHelper.VisualUpwardSearch<ListBoxItem>(run));
+    });
+
     [TestMethod]
     public void ThousandsOfResultsStayVirtualizedAndScrollToLastItem() => Sta(() =>
     {

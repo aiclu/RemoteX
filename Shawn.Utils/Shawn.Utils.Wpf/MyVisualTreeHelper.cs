@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 
 namespace Shawn.Utils.Wpf
 {
@@ -11,7 +12,12 @@ namespace Shawn.Utils.Wpf
         #region Static Func
         public static DependencyObject? GetParent(DependencyObject reference)
         {
-            return System.Windows.Media.VisualTreeHelper.GetParent(reference);
+            return reference switch
+            {
+                Visual or Visual3D => VisualTreeHelper.GetParent(reference),
+                ContentElement content => ContentOperations.GetParent(content) ?? LogicalTreeHelper.GetParent(content),
+                _ => null,
+            };
         }
 
         /// <summary>
