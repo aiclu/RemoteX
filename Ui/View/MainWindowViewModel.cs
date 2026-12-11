@@ -202,11 +202,11 @@ namespace _1RM.View
         {
             base.OnViewLoaded();
 
-            GlobalEventHelper.OnGoToServerAddPage += async void (tagNames, _, preset) =>
+            GlobalEventHelper.OnGoToServerAddPage += async void (tagNames, assignDataSource, preset) =>
             {
                 try
                 {
-                    var source = preset?.DataSource ?? await DataSourceSelectorViewModel.SelectDataSourceAsync();
+                    var source = preset?.DataSource ?? assignDataSource ?? await DataSourceSelectorViewModel.SelectDataSourceAsync();
 #if !DEBUG
                     // use this to test the error message
                     if (source == null)
