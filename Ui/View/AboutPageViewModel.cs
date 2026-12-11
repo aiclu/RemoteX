@@ -322,7 +322,7 @@ namespace _1RM.View
                     SelfUpdatePackage? package = null;
                     try
                     {
-                        package = await SelfUpdateService.GetLatestSelfContainedPackageAsync();
+                        package = await SelfUpdateService.GetLatestPackageAsync();
                         if (package == null)
                         {
                             if (string.IsNullOrWhiteSpace(NewVersionUrl))

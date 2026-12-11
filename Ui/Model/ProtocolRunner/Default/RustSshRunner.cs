@@ -11,8 +11,7 @@ namespace _1RM.Model.ProtocolRunner.Default
     /// <c>ssh_rust.dll</c>).
     ///
     /// This runner does NOT launch an external exe; the session is driven by
-    /// <c>RustTerminalHost</c> through the FFI bridge. Only compiled/active on
-    /// net9.0-windows builds.
+    /// <c>RustTerminalHost</c> through the FFI bridge.
     /// </summary>
     public class RustSshRunner : InternalDefaultRunner
     {

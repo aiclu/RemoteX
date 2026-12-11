@@ -2,12 +2,12 @@
 
 ## What this is
 
-RemoteX — a WPF desktop remote-session manager & launcher (RDP / SSH / VNC / Telnet / FTP / SFTP / Serial / RemoteApp). UI uses **Stylet** MVVM with a StyletIoC container. Root namespace is `_1RM` (assembly `RemoteX`). Default target framework is `net9.0-windows10.0.19041.0`; only .NET 9 targets are supported in the application dependency chain. Nullable is enabled and `LangVersion=latest`.
+RemoteX — a WPF desktop remote-session manager & launcher (RDP / SSH / VNC / Telnet / FTP / SFTP / Serial / RemoteApp). UI uses **Stylet** MVVM with a StyletIoC container. Root namespace is `_1RM` (assembly `RemoteX`). The app targets `net10.0-windows10.0.19041.0`, and its project dependencies target .NET 10. Nullable is enabled and `LangVersion=latest`.
 
 ## Commands
 
-- Build (CLI): `.\Invoke-Build.ps1 Clean, Build -aReleaseType Debug` — or open `RemoteX.sln` in Visual Studio 2022 and build the `Debug` configuration. Available Invoke-Build tasks: `Deps`, `Build`, `BuildInSandbox`, `Clean` (see `prm.build.ps1`).
-- Test: `dotnet test Tests\Tests.csproj` (MSTest, targets `net9.0-windows10.0.19041.0`, references the `Ui` project).
+- Build the desktop app with `dotnet build Ui\Ui.csproj -c Debug`. Open `RemoteX.sln` in Visual Studio 2026 to build from the IDE. Invoke-Build tasks are defined in `prm.build.ps1`.
+- Run `dotnet test Tests\Tests.csproj` for the MSTest suite, which references `Ui` and targets `net10.0-windows10.0.19041.0`.
 
 ## Where things live
 
@@ -41,4 +41,4 @@ RemoteX — a WPF desktop remote-session manager & launcher (RDP / SSH / VNC / T
 - **RDP hosting**: RDP uses the `AxMsRdpClient10` ActiveX control hosted in WPF through Windows Forms interop; `lib/` interop assemblies are checked in (regenerate with `lib/BuildAxMSTSCLib.ps1`).
 - **Store builds**: `StoreDebug` / `StoreRelease` define `FOR_MICROSOFT_STORE_ONLY`, which activates UWP startup-activation code in `App.xaml.cs`.
 - **Server ids**: persisted ids are ULIDs; `TMP_SESSION_`-prefixed ids are unsaved temporary sessions (`ProtocolBase.IsTmpSession`).
-- **CI**: `.github/workflows/build-on-dev-push.yml` publishes net9.0 x64 (framework-dependent + self-contained) on push to master/main and tags. Commit messages containing `WIP` skip the build.
+- **CI** publishes x64 framework-dependent and self-contained .NET 10 packages on pushes to master/main and tags. See `.github/workflows/build-on-dev-push.yml`. Commit messages containing `WIP` skip the build.

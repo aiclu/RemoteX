@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><TargetFramework>net9.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><IsPackable>false</IsPackable><NuGetAudit>false</NuGetAudit></PropertyGroup>
+ <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><IsPackable>false</IsPackable><NuGetAudit>false</NuGetAudit></PropertyGroup>
  <ItemGroup>
   <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.11.0"/>
   <PackageReference Include="MSTest.TestAdapter" Version="2.2.7"/>

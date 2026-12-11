@@ -8,8 +8,7 @@ namespace _1RM.Model.ProtocolRunner.Default
     /// to <c>ssh_rust.dll</c>). This replaces the external PuTTY exe for Telnet.
     ///
     /// This runner does NOT launch an external exe; the session is driven by
-    /// <c>RustTerminalHost</c> through the FFI bridge. Only compiled/active on
-    /// net9.0-windows builds.
+    /// <c>RustTerminalHost</c> through the FFI bridge.
     /// </summary>
     public class RustTelnetRunner : InternalDefaultRunner
     {

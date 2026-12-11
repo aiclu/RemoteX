@@ -7,9 +7,9 @@ It assumes no local tools and empty Windows 10 OS.
 ## Prerequisites
 
 1. `Windows 10` 2004 or later
-2. `Microsoft Visual Studio 2022` or higher, with the following workloads:
+2. .NET 10 SDK or later. When using the IDE, use Visual Studio 2026 with these components.
     - .NET desktop development
-    - `.NET 9 SDK`
+    - .NET 10 SDK
     - Windows 10 SDK 10.0.19041.0
 
 The build task `Deps` automates entire installation locally (except OS). More details on running tasks are given bellow.
@@ -20,13 +20,15 @@ The build task `Deps` automates entire installation locally (except OS). More de
 ### Manual
 
 1. Clone repository
-2. Open solution in Visual Studio 2022
+2. Open the solution in Visual Studio 2026
 3. [Restore all NuGet packages](https://docs.microsoft.com/en-us/nuget/consume-packages/package-restore#restore-packages-manually-using-visual-studio)
 4. Build
 
 Use the Debug configuration for local development; other configurations require release secrets.
 
-Only .NET 9 is supported by the application and its dependency libraries. The legacy `DragablzModernUIDemo` is an archived upstream example and is not part of the supported build.
+The application and its project dependencies target .NET 10. `DragablzModernUIDemo` is an archived upstream example.
+
+Stable releases use the `net10-x64` asset names. The release workflow also uploads the .NET 10 self-contained ZIP under the old `net9-x64-self-contained.zip` suffix so older clients can find it during automatic updates.
 
 Run the full suite with `dotnet test Tests/Tests.csproj -c Debug`. Tests use isolated temporary data, not user profiles.
 

@@ -20,8 +20,7 @@ namespace _1RM.View.Host.ProtocolHosts
     /// <summary>
     /// VNC host rendered from the Rust RFB core. The framebuffer is decoded in
     /// Rust (<c>ssh_rust.dll</c>) and blitted onto a <see cref="WriteableBitmap"/>.
-    /// Keyboard and pointer input are forwarded as RFB events. Only compiled into
-    /// net9 builds.
+    /// Keyboard and pointer input are forwarded as RFB events.
     /// </summary>
     public sealed partial class VncHost : HostBase
     {

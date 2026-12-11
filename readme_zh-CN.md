@@ -9,6 +9,8 @@
 
 RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在一个统一界面中管理所有远程会话，支持多种协议。
 
+![RemoteX Fluent 连接列表，按 Local 和 Team PostgreSQL 数据源分组](docs/screenshots/workspace-zh-CN.png)
+
 ## RemoteX 2.0
 
 - **可选 Fluent 外观**：覆盖主界面、设置、连接编辑器、启动器、常用弹窗、会话窗口边框及列表／卡片／树形视图，支持浅色、深色与跟随系统。
@@ -18,12 +20,12 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 - **终端初始化保护**：缺少依赖时提供明确的重启指引；初始化失败会释放连接并保留可关闭、可重试的提示，错误反馈统一到本仓库的 GitHub Issues。
 - **终端 Tab 补全**：Tab／Shift+Tab 正确发送到远端会话并保持 SSH 终端焦点，应用快捷键及终端外控件的焦点导航保持原行为。
 - **保留经典模式**：现有配置默认继续使用经典外观；经典配色和视图偏好独立保留。
-- **统一到 .NET 9**：应用依赖链及相关测试移除 .NET 6、.NET Framework 构建目标。
+- 桌面应用已升级到 **.NET 10**。本机装有 .NET 10 Desktop Runtime（x64）时，自动更新会优先下载小包。
 - 修复语言资源加载、搜索光标位置、RDP 编辑器补全弹层关闭，以及敏感字段加密时 SSH 私钥被清空的问题。
 
 启用方式：进入 **设置 → 主题**，选择 **Fluent 预览**，再选择浅色、深色或跟随系统。Fluent 模式下也可通过左侧 **外观** 菜单切换主题或返回经典模式。
 
-详见 [2.0.9 发布说明](docs/releases/2.0.9.md) 与 [开发指南](DEVELOP.md)。
+详见 [2.0.10 发布说明](docs/releases/2.0.10.md) 与 [开发指南](DEVELOP.md)。
 
 ## 功能特性
 
@@ -40,52 +42,29 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 
 ## 🚩安装
 
-最新版本：2.0.9
+最新版本为 2.0.10。
 
 ### 🔻[下载](https://github.com/aiclu/RemoteX/releases)
 
-在 [Releases 页面](https://github.com/aiclu/RemoteX/releases) 下载 `RemoteX-2.0.9-net9-x64.zip`（框架依赖版）或 `RemoteX-2.0.9-net9-x64-self-contained.zip`（无需安装 .NET 运行时的自包含版）。
+下载 `RemoteX-2.0.10-net10-x64.zip`（框架依赖版）或 `RemoteX-2.0.10-net10-x64-self-contained.zip`（包含运行时的自包含版）。[GitHub Releases](https://github.com/aiclu/RemoteX/releases)
 
 ### 运行要求与升级
 
 - Windows x64；应用目标为 Windows 10 build 19041 或更高版本。
-- 框架依赖版需要 **.NET 9 Desktop Runtime（x64）**；自包含版已包含运行时。
-- 请**完整解压 ZIP**，保留随包提供的 `ssh_rust.dll`、`updater.exe` 等文件，不要只复制 `RemoteX.exe`。
+- 框架依赖版需要 **.NET 10 Desktop Runtime（x64）**。自包含版随包提供运行时。
+- 请**完整解压 ZIP**，将 `updater.exe` 和其他随包提供的文件与 `RemoteX.exe` 放在同一目录。
 - 升级前备份配置和连接数据库。手动替换程序文件前先退出 RemoteX，保留原配置和数据。
-- 部分安装环境曾出现自动更新未完成。本版**不宣称修复该问题**；更新失败时，请退出程序并使用 Releases 中的完整 ZIP 手动更新。
+- 如果自动更新失败，请退出 RemoteX，再从 Releases 下载并解压完整的 ZIP。
 
-## 👓概览
+## 界面截图
 
-以下图片为历史协议功能／经典界面示例，并非新版 Fluent 外观截图。
+### 启动器（Alt + M）
 
-<img src="https://1remote.github.io/img/home_override/hero1.png" width="800" />
+![深色 Fluent 启动器，显示匹配的 RDP、SSH 和 SFTP 连接](docs/screenshots/launcher-zh-CN.png)
 
-<p align="center">
-    <img src="https://1remote.github.io/img/home_override/protocols.png" width="400" />
-</p>
-<p align="center">
-    <img src="https://1remote.github.io/img/home_override/hero2.gif" width="400"/>
-</p>
+### 选择数据源
 
-<p align="center">
-    ↑ 启动器（Alt + M）打开 RDP 连接并自动调整大小
-</p>
-
-<p align="center">
-    <img src="https://raw.githubusercontent.com/1Remote/PRemoteM/Doc/DocPic/multi-screen.jpg" width="500"/>
-</p>
-
-<p align="center">
-    ↑ RDP 多显示器
-</p>
-
-<p align="center">
-    <img src="https://raw.githubusercontent.com/1Remote/PRemoteM/Doc/DocPic/RemoteApp/demo.jpg" width="800"/>
-</p>
-
-<p align="center">
-    ↑ 通过 RDP 使用 RemoteApp
-</p>
+![数据源选择弹窗，Local 和 Team PostgreSQL 各有一个完整显示的选择按钮](docs/screenshots/data-source-picker-zh-CN.png)
 
 ## 特别致谢
 

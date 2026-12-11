@@ -74,9 +74,8 @@ namespace _1RM.Service
     }
 
     /// <summary>
-    /// In-app self-update: query GitHub Releases for a self-contained package,
-    /// stage it with updater.exe, and persist enough state to validate the next
-    /// application start.
+    /// Select a package from GitHub Releases, stage it with updater.exe, and
+    /// persist enough state to validate the next application start.
     /// </summary>
     public static class SelfUpdateService
     {
@@ -122,7 +121,17 @@ namespace _1RM.Service
         /// Query the latest release once and return the exact package metadata
         /// that will be used by the updater.
         /// </summary>
-        public static async Task<SelfUpdatePackage?> GetLatestSelfContainedPackageAsync()
+        public static Task<SelfUpdatePackage?> GetLatestPackageAsync()
+        {
+            return GetLatestPackageAsync(Net10DesktopRuntime.IsX64Available());
+        }
+
+        public static Task<SelfUpdatePackage?> GetLatestSelfContainedPackageAsync()
+        {
+            return GetLatestPackageAsync(preferFrameworkDependent: false);
+        }
+
+        private static async Task<SelfUpdatePackage?> GetLatestPackageAsync(bool preferFrameworkDependent)
         {
             try
             {
@@ -131,33 +140,40 @@ namespace _1RM.Service
                     return null;
 
                 var json = await resp.Content.ReadAsStringAsync();
-                var root = JObject.Parse(json);
-                if (!TryNormalizeVersion(root["tag_name"]?.ToString(), out var version))
-                    return null;
-
-                var assets = root["assets"] as JArray;
-                var asset = assets?
-                    .OfType<JObject>()
-                    .FirstOrDefault(a => IsReleaseAssetForVersion(a["name"]?.ToString(), version));
-                var assetUrl = asset?["browser_download_url"]?.ToString();
-                if (string.IsNullOrWhiteSpace(assetUrl))
-                    return null;
-
-                var digest = asset?["digest"]?.ToString();
-                if (!string.IsNullOrWhiteSpace(digest) && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
-                    digest = digest.Substring("sha256:".Length);
-
-                return new SelfUpdatePackage(
-                    version,
-                    assetUrl,
-                    root["html_url"]?.ToString() ?? AppVersion.UpdatePublishUrls[0],
-                    string.IsNullOrWhiteSpace(digest) ? null : digest);
+                return SelectPackage(JObject.Parse(json), preferFrameworkDependent);
             }
             catch (Exception ex)
             {
                 SimpleLogHelper.Error(ex);
                 return null;
             }
+        }
+
+        internal static SelfUpdatePackage? SelectPackage(JObject release, bool preferFrameworkDependent)
+        {
+            if (!TryNormalizeVersion(release["tag_name"]?.ToString(), out var version) ||
+                release["assets"] is not JArray assets)
+                return null;
+
+            JObject? FindAsset(string suffix) => assets.OfType<JObject>().FirstOrDefault(asset =>
+                IsReleaseAssetForVersion(asset["name"]?.ToString(), version, suffix) &&
+                !string.IsNullOrWhiteSpace(asset["browser_download_url"]?.ToString()));
+
+            var asset = preferFrameworkDependent ? FindAsset(AppVersion.FrameworkDependentReleaseAssetNameSuffix) : null;
+            asset ??= FindAsset(AppVersion.ReleaseAssetNameSuffix)
+                ?? FindAsset(AppVersion.LegacySelfContainedReleaseAssetNameSuffix);
+            if (asset == null)
+                return null;
+
+            var digest = asset["digest"]?.ToString();
+            if (!string.IsNullOrWhiteSpace(digest) && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+                digest = digest.Substring("sha256:".Length);
+
+            return new SelfUpdatePackage(
+                version,
+                asset["browser_download_url"]!.ToString(),
+                release["html_url"]?.ToString() ?? AppVersion.UpdatePublishUrls[0],
+                string.IsNullOrWhiteSpace(digest) ? null : digest);
         }
 
         /// <summary>
@@ -1083,16 +1099,16 @@ namespace _1RM.Service
             return "\"" + value.Replace("\"", "\\\"") + "\"";
         }
 
-        private static bool IsReleaseAssetForVersion(string? assetName, string targetVersion)
+        private static bool IsReleaseAssetForVersion(string? assetName, string targetVersion, string suffix)
         {
             if (string.IsNullOrWhiteSpace(assetName)
                 || !assetName.StartsWith("RemoteX-", StringComparison.OrdinalIgnoreCase)
-                || !assetName.EndsWith(AppVersion.ReleaseAssetNameSuffix, StringComparison.OrdinalIgnoreCase))
+                || !assetName.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
             {
                 return false;
             }
 
-            var versionLength = assetName.Length - "RemoteX-".Length - AppVersion.ReleaseAssetNameSuffix.Length;
+            var versionLength = assetName.Length - "RemoteX-".Length - suffix.Length;
             if (versionLength <= 0)
                 return false;
 

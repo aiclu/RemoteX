@@ -40,11 +40,7 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
-            9.0.x
-
-      # Add MSBuild to the PATH: https://github.com/microsoft/setup-msbuild
-      - name: Setup MSBuild.exe
-        uses: microsoft/setup-msbuild@v2
+            10.0.x
 
       # cache nuget packages: https://github.com/actions/cache
       - name: Cache nuget packages
@@ -67,7 +63,7 @@ jobs:
 
       # Restore nuget packages
       - name: Restore nuget packages 📦️
-        run: msbuild $env:Main_Project /t:Restore /p:Configuration=$env:Configuration
+        run: dotnet restore $env:Main_Project -p:Configuration=$env:configuration
 
       # Run script (missing secrets are skipped: Set-Secret.ps1 exits 0 when
       # the -Secret value is empty and no -localSecretFilePath is given)
@@ -112,37 +108,35 @@ jobs:
       #     echo ${{env.BuildVersion}}
       #     echo ${{env.PreRelease}}
 
-      # Publish the application net9.0
-      - name: Publish the application net9
-        run: dotnet publish $env:Main_Project -p:PublishProfile=./Ui/Properties/PublishProfiles/x64-net90.pubxml
+      - name: Publish framework-dependent package
+        run: dotnet publish $env:Main_Project -p:PublishProfile=./Ui/Properties/PublishProfiles/x64-net10.pubxml
       # Copy the Rust self-updater into the publish dir so the zip ships with it
-      - name: Copy self-updater (net9)
+      - name: Copy self-updater (framework-dependent)
         shell: pwsh
-        run: Copy-Item ./updater/target/release/updater.exe ./Ui/bin/Release/net9.0-windows/publish/win-x64/
+        run: Copy-Item ./updater/target/release/updater.exe ./Ui/bin/Release/net10.0-windows/publish/win-x64/
       # artifact
       - uses: actions/upload-artifact@v4
         with:
-          name: RemoteX-${{env.BuildVersion}}-net9-x64
-          path: Ui/bin/Release/net9.0-windows/publish/win-x64
+          name: RemoteX-${{env.BuildVersion}}-net10-x64
+          path: Ui/bin/Release/net10.0-windows/publish/win-x64
 
-      # Publish the application net9.0
-      - name: Publish x64-net90-self-contained
-        run: dotnet publish $env:Main_Project -p:PublishProfile=./Ui/Properties/PublishProfiles/x64-net90-self-contained.pubxml
+      - name: Publish self-contained package
+        run: dotnet publish $env:Main_Project -p:PublishProfile=./Ui/Properties/PublishProfiles/x64-net10-self-contained.pubxml
       # Copy the Rust self-updater into the publish dir so the zip ships with it
       - name: Copy self-updater (self-contained)
         shell: pwsh
-        run: Copy-Item ./updater/target/release/updater.exe ./Ui/bin/Release/net9.0-windows-self-contained/publish/win-x64/
+        run: Copy-Item ./updater/target/release/updater.exe ./Ui/bin/Release/net10.0-windows-self-contained/publish/win-x64/
       # artifact
       - uses: actions/upload-artifact@v4
         with:
-          name: RemoteX-${{env.BuildVersion}}-net9-x64-self-contained
-          path: Ui/bin/Release/net9.0-windows-self-contained/publish/win-x64
+          name: RemoteX-${{env.BuildVersion}}-net10-x64-self-contained
+          path: Ui/bin/Release/net10.0-windows-self-contained/publish/win-x64
 
     outputs:
       BuildVersion: ${{env.BuildVersion}}
       PreRelease: ${{env.PreRelease}}
-      artifact_net9x: RemoteX-${{env.BuildVersion}}-net9-x64
-      artifact_net9xsc: RemoteX-${{env.BuildVersion}}-net9-x64-self-contained
+      artifact_framework_dependent: RemoteX-${{env.BuildVersion}}-net10-x64
+      artifact_self_contained: RemoteX-${{env.BuildVersion}}-net10-x64-self-contained
 
   # publish stable build, run only tag is not empty
   StableRelease:
@@ -167,25 +161,25 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      # download artifact net9.x & ZIP
+      # download artifact net10.x & ZIP
       - uses: actions/download-artifact@v4.1.7
         with:
-          name: ${{needs.JobBuild.outputs.artifact_net9x}}
-          path: ${{needs.JobBuild.outputs.artifact_net9x}}
+          name: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
+          path: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
       - name: Easy Zip Files
         uses: vimtor/action-zip@v1
         with:
-          files: ${{needs.JobBuild.outputs.artifact_net9x}}
-          dest: ${{needs.JobBuild.outputs.artifact_net9x}}.zip
+          files: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
+          dest: ${{needs.JobBuild.outputs.artifact_framework_dependent}}.zip
       - uses: actions/download-artifact@v4.1.7
         with:
-          name: ${{needs.JobBuild.outputs.artifact_net9xsc}}
-          path: ${{needs.JobBuild.outputs.artifact_net9xsc}}
+          name: ${{needs.JobBuild.outputs.artifact_self_contained}}
+          path: ${{needs.JobBuild.outputs.artifact_self_contained}}
       - name: Easy Zip Files
         uses: vimtor/action-zip@v1
         with:
-          files: ${{needs.JobBuild.outputs.artifact_net9xsc}}
-          dest: ${{needs.JobBuild.outputs.artifact_net9xsc}}.zip
+          files: ${{needs.JobBuild.outputs.artifact_self_contained}}
+          dest: ${{needs.JobBuild.outputs.artifact_self_contained}}.zip
 
       # make release
       - name: Create Release
@@ -199,24 +193,34 @@ jobs:
           draft: false
           prerelease: false
 
-      # upload package net9.x
-      - name: Upload Release Asset net9
+      - name: Upload framework-dependent package
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }} # This pulls from the CREATE RELEASE step above, referencing it's ID to get its outputs object, which include a `upload_url`. See this blog post for more info: https://jasonet.co/posts/new-features-of-github-actions/#passing-data-to-future-steps
-          asset_path: ${{needs.JobBuild.outputs.artifact_net9x}}.zip
-          asset_name: ${{needs.JobBuild.outputs.artifact_net9x}}.zip
+          asset_path: ${{needs.JobBuild.outputs.artifact_framework_dependent}}.zip
+          asset_name: ${{needs.JobBuild.outputs.artifact_framework_dependent}}.zip
           asset_content_type: application/zip
-      - name: Upload Release Asset net9xsc
+      - name: Upload self-contained package
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }} # This pulls from the CREATE RELEASE step above, referencing it's ID to get its outputs object, which include a `upload_url`. See this blog post for more info: https://jasonet.co/posts/new-features-of-github-actions/#passing-data-to-future-steps
-          asset_path: ${{needs.JobBuild.outputs.artifact_net9xsc}}.zip
-          asset_name: ${{needs.JobBuild.outputs.artifact_net9xsc}}.zip
+          asset_path: ${{needs.JobBuild.outputs.artifact_self_contained}}.zip
+          asset_name: ${{needs.JobBuild.outputs.artifact_self_contained}}.zip
+          asset_content_type: application/zip
+
+      # Released .NET 9 clients look up the self-contained ZIP by the old suffix.
+      - name: Upload compatibility asset for .NET 9 clients
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ${{needs.JobBuild.outputs.artifact_self_contained}}.zip
+          asset_name: RemoteX-${{needs.JobBuild.outputs.BuildVersion}}-net9-x64-self-contained.zip
           asset_content_type: application/zip
 
       # set changelogs
@@ -251,24 +255,24 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      # download artifact net9.x & zip
+      # download artifact net10.x & zip
       - uses: actions/download-artifact@v4.1.7
         with:
-          name: ${{needs.JobBuild.outputs.artifact_net9x}}
-          path: ${{needs.JobBuild.outputs.artifact_net9x}}
+          name: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
+          path: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
       - uses: vimtor/action-zip@v1
         with:
-          files: ${{needs.JobBuild.outputs.artifact_net9x}}
-          dest: ${{needs.JobBuild.outputs.artifact_net9x}}.zip
+          files: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
+          dest: ${{needs.JobBuild.outputs.artifact_framework_dependent}}.zip
       - uses: actions/download-artifact@v4.1.7
         with:
-          name: ${{needs.JobBuild.outputs.artifact_net9xsc}}
-          path: ${{needs.JobBuild.outputs.artifact_net9xsc}}
+          name: ${{needs.JobBuild.outputs.artifact_self_contained}}
+          path: ${{needs.JobBuild.outputs.artifact_self_contained}}
       - name: Easy Zip Files
         uses: vimtor/action-zip@v1
         with:
-          files: ${{needs.JobBuild.outputs.artifact_net9xsc}}
-          dest: ${{needs.JobBuild.outputs.artifact_net9xsc}}.zip
+          files: ${{needs.JobBuild.outputs.artifact_self_contained}}
+          dest: ${{needs.JobBuild.outputs.artifact_self_contained}}.zip
 
       # make release
       - name: Create Release
@@ -282,22 +286,22 @@ jobs:
           draft: false
           prerelease: true
 
-      # upload package net9.x
+      # upload package net10.x
       - uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }} # This pulls from the CREATE RELEASE step above, referencing it's ID to get its outputs object, which include a `upload_url`. See this blog post for more info: https://jasonet.co/posts/new-features-of-github-actions/#passing-data-to-future-steps
-          asset_path: ${{needs.JobBuild.outputs.artifact_net9x}}.zip
-          asset_name: ${{needs.JobBuild.outputs.artifact_net9x}}.zip
+          asset_path: ${{needs.JobBuild.outputs.artifact_framework_dependent}}.zip
+          asset_name: ${{needs.JobBuild.outputs.artifact_framework_dependent}}.zip
           asset_content_type: application/zip
       - uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }} # This pulls from the CREATE RELEASE step above, referencing it's ID to get its outputs object, which include a `upload_url`. See this blog post for more info: https://jasonet.co/posts/new-features-of-github-actions/#passing-data-to-future-steps
-          asset_path: ${{needs.JobBuild.outputs.artifact_net9xsc}}.zip
-          asset_name: ${{needs.JobBuild.outputs.artifact_net9xsc}}.zip
+          asset_path: ${{needs.JobBuild.outputs.artifact_self_contained}}.zip
+          asset_name: ${{needs.JobBuild.outputs.artifact_self_contained}}.zip
           asset_content_type: application/zip
 
       # set changelogs

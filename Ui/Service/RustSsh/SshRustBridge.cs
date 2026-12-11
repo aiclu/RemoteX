@@ -15,7 +15,7 @@ namespace _1RM.Service.RustSsh
     /// remote output via <c>sr_poll_read</c> and forwards it to <see cref="OnData"/>.
     /// Consumed by <c>RustTerminalHost</c> (the WPF terminal host).
     ///
-    /// Only compiled into net9.0-windows builds.
+    /// Compiled when <c>RUST_SSH</c> is defined.
     /// </summary>
     internal sealed class SshRustBridge : IDisposable
     {

@@ -4,7 +4,7 @@
     <!-- Vendor a single aggregated assembly from the MIT-licensed
          VShawn/VariableKeywordMatcher sources (git subtree, see docs/adr/0009).
          Namespaces are preserved so KeywordMatchService works unchanged. -->
-    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>

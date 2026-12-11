@@ -7,8 +7,7 @@ namespace _1RM.Service.RustSsh
     /// <summary>
     /// P/Invoke declarations for the Rust SSH core (<c>ssh_rust.dll</c>, a cdylib).
     ///
-    /// Only compiled into net9.0-windows builds (the sole target that carries the
-    /// Rust-SSH terminal). See the conditional ItemGroup in Ui.csproj.
+    /// Compiled when <c>RUST_SSH</c> is defined.
     ///
     /// FFI contract mirrored from <c>ssh-rust/src/lib.rs</c>. Keep the two sides
     /// in sync when either changes.

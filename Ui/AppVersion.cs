@@ -6,7 +6,7 @@ namespace _1RM
     {
         public const uint Major = 2;
         public const uint Minor = 0;
-        public const uint Patch = 9;
+        public const uint Patch = 10;
         public const uint Build = 0;
         public const string BuildDate = "";
         public const string PreRelease = ""; // e.g. "alpha" "beta.2"
@@ -53,9 +53,10 @@ namespace _1RM
         public static string GitHubApiReleasesLatest => "https://api.github.com/repos/aiclu/RemoteX/releases/latest";
 
         /// <summary>
-        /// The self-contained artifact is the one the updater downloads: it needs no
-        /// pre-installed .NET runtime. CI asset name: RemoteX-{ver}-net9-x64-self-contained.zip
+        /// The self-contained update package includes the .NET runtime.
         /// </summary>
-        public static string ReleaseAssetNameSuffix => "-net9-x64-self-contained.zip";
+        public static string ReleaseAssetNameSuffix => "-net10-x64-self-contained.zip";
+        internal const string FrameworkDependentReleaseAssetNameSuffix = "-net10-x64.zip";
+        internal const string LegacySelfContainedReleaseAssetNameSuffix = "-net9-x64-self-contained.zip";
     }
 }

@@ -19,7 +19,7 @@ namespace _1RM.View.Host.ProtocolHosts
     /// output via <c>Microsoft.Terminal.Wpf.TerminalControl</c>, driven by the
     /// in-process Rust core through <see cref="SshRustBridge"/>.
     ///
-    /// Only compiled into net9 builds (<c>RUST_SSH</c>).
+    /// Compiled when <c>RUST_SSH</c> is defined.
     /// </summary>
     public sealed partial class RustTerminalHost : HostBase
     {

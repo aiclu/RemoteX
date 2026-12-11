@@ -38,8 +38,8 @@
 
 
     <PropertyGroup>
-        <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
-        <!-- RUST_SSH gates the Rust-backed SSH terminal (net9 only). -->
+        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <!-- RUST_SSH gates the Rust-backed SSH terminal. -->
         <DefineConstants>$(DefineConstants);RUST_SSH</DefineConstants>
     </PropertyGroup>
 
@@ -147,12 +147,12 @@
         <ProjectReference Include="..\Shawn.Utils\Shawn.Utils\Shawn.Utils.csproj" />
     </ItemGroup>
 
-    <!-- Rust-backed SSH terminal: only compiled into net9 (Debug/Release/Store*) builds. -->
+    <!-- Rust-backed SSH terminal control. -->
     <ItemGroup>
         <PackageReference Include="EasyWindowsTerminalControl" Version="1.0.38" />
     </ItemGroup>
 
-    <!-- Rust SSH core dll + related code (net9 only). -->
+    <!-- Rust SSH core DLL. -->
     <ItemGroup>
         <None Include="..\ssh-rust\target\release\ssh_rust.dll" Condition="Exists('..\ssh-rust\target\release\ssh_rust.dll')">
             <Link>ssh_rust.dll</Link>
