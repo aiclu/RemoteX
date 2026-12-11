@@ -166,20 +166,18 @@ jobs:
         with:
           name: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
           path: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
-      - name: Easy Zip Files
-        uses: vimtor/action-zip@v1
-        with:
-          files: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
-          dest: ${{needs.JobBuild.outputs.artifact_framework_dependent}}.zip
       - uses: actions/download-artifact@v4.1.7
         with:
           name: ${{needs.JobBuild.outputs.artifact_self_contained}}
           path: ${{needs.JobBuild.outputs.artifact_self_contained}}
-      - name: Easy Zip Files
-        uses: vimtor/action-zip@v1
-        with:
-          files: ${{needs.JobBuild.outputs.artifact_self_contained}}
-          dest: ${{needs.JobBuild.outputs.artifact_self_contained}}.zip
+      - name: Create release ZIPs
+        shell: pwsh
+        env:
+          FRAMEWORK_PACKAGE: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
+          SELF_CONTAINED_PACKAGE: ${{needs.JobBuild.outputs.artifact_self_contained}}
+        run: |
+          ./scripts/Compress-Release.ps1 -PublishDirectory $env:FRAMEWORK_PACKAGE
+          ./scripts/Compress-Release.ps1 -PublishDirectory $env:SELF_CONTAINED_PACKAGE
 
       # make release
       - name: Create Release
@@ -260,19 +258,18 @@ jobs:
         with:
           name: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
           path: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
-      - uses: vimtor/action-zip@v1
-        with:
-          files: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
-          dest: ${{needs.JobBuild.outputs.artifact_framework_dependent}}.zip
       - uses: actions/download-artifact@v4.1.7
         with:
           name: ${{needs.JobBuild.outputs.artifact_self_contained}}
           path: ${{needs.JobBuild.outputs.artifact_self_contained}}
-      - name: Easy Zip Files
-        uses: vimtor/action-zip@v1
-        with:
-          files: ${{needs.JobBuild.outputs.artifact_self_contained}}
-          dest: ${{needs.JobBuild.outputs.artifact_self_contained}}.zip
+      - name: Create release ZIPs
+        shell: pwsh
+        env:
+          FRAMEWORK_PACKAGE: ${{needs.JobBuild.outputs.artifact_framework_dependent}}
+          SELF_CONTAINED_PACKAGE: ${{needs.JobBuild.outputs.artifact_self_contained}}
+        run: |
+          ./scripts/Compress-Release.ps1 -PublishDirectory $env:FRAMEWORK_PACKAGE
+          ./scripts/Compress-Release.ps1 -PublishDirectory $env:SELF_CONTAINED_PACKAGE
 
       # make release
       - name: Create Release

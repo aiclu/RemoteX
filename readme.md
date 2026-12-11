@@ -25,7 +25,7 @@ RemoteX is a modern personal remote session manager and launcher. It is a single
 
 To enable Fluent, open **Settings → Theme**, choose **Fluent preview**, then select light, dark, or system. In Fluent mode, the sidebar **Appearance** menu switches themes or returns to classic.
 
-See the [2.0.10 release notes](docs/releases/2.0.10.md) and the [development guide](DEVELOP.md).
+See the [2.0.11 release notes](docs/releases/2.0.11.md) and the [development guide](DEVELOP.md).
 
 ## Features
 
@@ -42,11 +42,11 @@ See the [2.0.10 release notes](docs/releases/2.0.10.md) and the [development gui
 
 ## 🚩Installation
 
-Latest version is 2.0.10.
+Latest version is 2.0.11.
 
 ### 🔻[Download](https://github.com/aiclu/RemoteX/releases)
 
-Download `RemoteX-2.0.10-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.10-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
+Download `RemoteX-2.0.11-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.11-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
 
 ### Requirements and upgrading
 
