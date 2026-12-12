@@ -66,18 +66,15 @@ public sealed class CredentialDialogFixture : IDisposable
     }
 
     public T Find<T>(string name) where T : FrameworkElement => (T)_window.FindName(name);
-    public void Prepare(double width = 560, double font = 13, bool dark = false, bool fluent = true,
+    public void Prepare(double width = 560, double font = 13, bool dark = false,
         bool highContrast = false, double bodyMaxHeight = 800)
     {
         _width = width;
         _palette.Clear();
-        if (fluent)
-        {
-            var appearance = typeof(FluentPage).Assembly.GetType("_1RM.Service.FluentAppearanceService")!;
-            appearance.GetMethod("ApplyPalette", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { _palette, dark, highContrast });
-            appearance.GetMethod("ApplyAliases", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { _palette });
-        }
-        FluentPage.SetActive(View, fluent); FluentPage.SetNarrow(View, fluent && width < 720);
+        var appearance = typeof(FluentPage).Assembly.GetType("_1RM.Service.FluentAppearanceService")!;
+        appearance.GetMethod("ApplyPalette", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { _palette, dark, highContrast });
+        appearance.GetMethod("ApplyAliases", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { _palette });
+        FluentPage.SetNarrow(View, width < 720);
         View.Resources["FluentDialogBodyMaxHeight"] = bodyMaxHeight;
         View.Resources["GlobalFontSize"] = View.Resources["GlobalFontSizeBody"] = font;
         View.Resources["GlobalFontSizeTitle"] = font + 5;

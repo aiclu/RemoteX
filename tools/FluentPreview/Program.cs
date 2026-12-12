@@ -85,7 +85,6 @@ class Program
     }
     public class AppearanceFixture
     {
-        public bool IsFluentPreview { get; set; } = true;
         public string FluentTheme { get; set; } = "System";
     }
     public class EditorFixture
@@ -147,7 +146,6 @@ class Program
         var cfg = (Configuration)RuntimeHelpers.GetUninitializedObject(typeof(Configuration));
         cfg.Theme = new ThemeConfig();
         cfg.General = new GeneralConfig();
-        cfg.Theme.Fluent.Enabled = true;
         var config = (ConfigurationService)RuntimeHelpers.GetUninitializedObject(typeof(ConfigurationService));
         typeof(ConfigurationService).GetField("_cfg", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(config, cfg);
         var type = typeof(FluentPage).Assembly.GetType("_1RM.Service.FluentAppearanceService")!;
@@ -251,7 +249,6 @@ class Program
             {
                 using var fixture = new RemoteX.UiTesting.LauncherFixture();
                 var results = new _1RM.View.Launcher.ServerSelectionsView();
-                FluentPage.SetActive(results, true);
                 ((ListBox)results.FindName("ListBoxSelections")).ItemTemplate = (DataTemplate)results.Resources[new DataTemplateKey(typeof(ProtocolBaseViewModel))];
                 results.DataContext = fixture.Model;
                 Render(results, "Launcher-CompiledResults", 400, dark, type, 13, () => {
@@ -263,7 +260,7 @@ class Program
                     fixture.Model.ShowCredentials = true; fixture.Model.Refresh();
                 }, 414);
                 var quick = new _1RM.View.Launcher.QuickConnectionView();
-                FluentPage.SetActive(quick, true); quick.DataContext = fixture.QuickData;
+                quick.DataContext = fixture.QuickData;
                 Render(quick, "Launcher-CompiledQuick", 400, dark, type, 13, heightOverride: 414);
             }
             return;
@@ -274,7 +271,7 @@ class Program
             foreach (var dark in new[] { false, true })
             foreach (var width in new[] { 1000, 600 })
             {
-                cfg.Theme.Fluent.Theme = dark ? "Dark" : "Light";
+                cfg.Theme.ColorMode = dark ? "Dark" : "Light";
                 RenderSessionHeader(width, dark, type);
             }
             return;
@@ -285,7 +282,7 @@ class Program
             foreach (var dark in new[] { false, true })
             foreach (var width in new[] { 1120, 800, 600, 300 })
             {
-                cfg.Theme.Fluent.Theme = dark ? "Dark" : "Light";
+                cfg.Theme.ColorMode = dark ? "Dark" : "Light";
                 var fixture = new RemoteX.UiTesting.HomeFixture();
                 Render(fixture.View, "Home", width, dark, type, width == 600 ? 20 : 13, () =>
                 {
@@ -312,10 +309,10 @@ class Program
                 }
             }
             var interactions = new RemoteX.UiTesting.SourceGroupFixture(realRows: true);
-            FluentPage.SetActive(interactions.Page, true); FluentWorkspace.SetIsPreview(interactions.Page, true);
+            FluentWorkspace.SetIsCompactList(interactions.Page, true);
             interactions.CheckInteractions();
             var large = new RemoteX.UiTesting.SourceGroupFixture(true, 600, realRows: true);
-            FluentPage.SetActive(large.Page, true); FluentWorkspace.SetIsPreview(large.Page, true);
+            FluentWorkspace.SetIsCompactList(large.Page, true);
             large.CheckVirtualization();
             return;
         }
@@ -325,7 +322,7 @@ class Program
             foreach (var dark in new[] { false, true })
             foreach (var width in new[] { 1000, 600 })
             {
-                cfg.Theme.Fluent.Theme = dark ? "Dark" : "Light";
+                cfg.Theme.ColorMode = dark ? "Dark" : "Light";
                 var fixture = new RemoteX.UiTesting.LauncherSettingsFixture();
                 var settings = new _1RM.View.Settings.SettingsPageView();
                 var presenter = (ContentControl)settings.FindName("SettingsContent");
@@ -344,9 +341,9 @@ class Program
             foreach (var dark in new[] { false, true })
             foreach (var width in new[] { 800, 420 })
             {
-                cfg.Theme.Fluent.Theme = dark ? "Dark" : "Light";
+                cfg.Theme.ColorMode = dark ? "Dark" : "Light";
                 var fixture = new RemoteX.UiTesting.SourceGroupFixture(true);
-                FluentWorkspace.SetIsPreview(fixture.Page, true);
+                FluentWorkspace.SetIsCompactList(fixture.Page, true);
                 fixture.ShowTagManagement();
                 Render(fixture.Page, "TagManagement", width, dark, type);
                 fixture.CheckTagManagementTransitions();
@@ -360,11 +357,11 @@ class Program
             foreach (var dark in new[] { false, true })
             foreach (var width in new[] { 800, 420 })
             {
-                cfg.Theme.Fluent.Theme = dark ? "Dark" : "Light";
+                cfg.Theme.ColorMode = dark ? "Dark" : "Light";
                 foreach (var expanded in new[] { false, true })
                 {
                     var fixture = new RemoteX.UiTesting.SourceGroupFixture(expanded);
-                    FluentWorkspace.SetIsPreview(fixture.Page, true);
+                    FluentWorkspace.SetIsCompactList(fixture.Page, true);
                     Render(fixture.Page, expanded ? "Sources-Expanded" : "Sources-Collapsed", width, dark, type, width == 420 ? 20 : 13);
                     foreach (var expander in RemoteX.UiTesting.SourceGroupFixture.Descendants(fixture.Page).OfType<Expander>())
                         Console.WriteLine($"Source={expander.DataContext} expanded={expander.IsExpanded} validation={Validation.GetHasError(expander)} size={expander.ActualWidth}x{expander.ActualHeight}");
@@ -375,26 +372,25 @@ class Program
                 states.VmServerList[3].DataSource.Status = _1RM.Service.DataSource.DAO.EnumDatabaseStatus.LostConnection;
                 states.VmServerList[3].DataSource.ReconnectInfo = "模拟重连信息：暂时无法访问数据源，请检查网络连接。较长说明应当换行，不挤占其他操作按钮。";
                 states.VmServerList.Add(new RemoteX.UiTesting.SourceGroupFixture.Row { DataSource = new() { DataSourceName = "空数据源（模拟占位）" }, IsVisible = false, GroupedIsExpanded = true });
-                FluentWorkspace.SetIsPreview(states.Page, true);
+                FluentWorkspace.SetIsCompactList(states.Page, true);
                 Render(states.Page, "Sources-States", width, dark, type, width == 420 ? 24 : 13);
                 var cardGroups = new RemoteX.UiTesting.SourceGroupFixture(true, 4, true);
                 Render(cardGroups.Page, "Sources-CardView", width, dark, type);
             }
             var interactions = new RemoteX.UiTesting.SourceGroupFixture();
-            FluentPage.SetActive(interactions.Page, true); FluentWorkspace.SetIsPreview(interactions.Page, true);
+            FluentWorkspace.SetIsCompactList(interactions.Page, true);
             interactions.CheckInteractions();
             var large = new RemoteX.UiTesting.SourceGroupFixture(true, 600);
-            FluentPage.SetActive(large.Page, true); FluentWorkspace.SetIsPreview(large.Page, true);
+            FluentWorkspace.SetIsCompactList(large.Page, true);
             large.CheckVirtualization();
             var largeCards = new RemoteX.UiTesting.SourceGroupFixture(true, 600, true);
-            FluentPage.SetActive(largeCards.Page, true);
             largeCards.CheckVirtualization();
             return;
         }
         foreach (var dark in new[] { false, true })
         foreach (var width in new[] { 1000, 600 })
         {
-            cfg.Theme.Fluent.Theme = dark ? "Dark" : "Light";
+            cfg.Theme.ColorMode = dark ? "Dark" : "Light";
             RenderAboutNavigation(dark, width < 720, type);
             RenderNavigationAlignment(dark, width < 720, type);
             RenderSidebarTags(dark, width < 720 ? 140 : 176, type);
@@ -572,7 +568,6 @@ class Program
     {
         using var fixture = new RemoteX.UiTesting.SessionHeaderFixture(width < 800 ? 12 : 3, longTitle: true);
         Render(fixture.View, "SessionHeaders", width, dark, service, width == 600 ? 20 : 13, () => {
-            fixture.SetFluent(true);
             fixture.Layout(width, 60);
             fixture.CheckActionBounds();
         });
@@ -588,7 +583,6 @@ class Program
         FluentLauncher.SetRowHeight(view, Math.Max(40, fontSize * 2.4 + 10));
         service.GetMethod("ApplyPalette", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { view.Resources, dark, false });
         service.GetMethod("ApplyAliases", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { view.Resources });
-        FluentPage.SetActive(view, true);
         FluentPage.SetNarrow(view, width < 720);
         view.Resources["GlobalFontSize"] = fontSize;
         view.Resources["GlobalFontSizeBody"] = fontSize;

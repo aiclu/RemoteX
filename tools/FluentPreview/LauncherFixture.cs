@@ -190,13 +190,12 @@ public sealed class LauncherFixture : IDisposable
             type.GetMethod("ApplyAliases", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, new object[] { element.Resources });
         }
     }
-    public void Prepare(double font = 13, double workWidth = 1920, double workHeight = 1080, string mode = "results", bool note = false, bool fluent = true)
+    public void Prepare(double font = 13, double workWidth = 1920, double workHeight = 1080, string mode = "results", bool note = false)
     {
-        FluentPage.SetActive(View, fluent);
         FluentLauncher.SetQuickMode(Quick, true);
         var metricsType = typeof(FluentLauncher).Assembly.GetType("_1RM.Service.FluentLauncherMetrics")!;
         var family = new FontFamily("Microsoft YaHei");
-        var metrics = Activator.CreateInstance(metricsType, fluent, font, workWidth, workHeight, family.LineSpacing)!;
+        var metrics = Activator.CreateInstance(metricsType, font, workWidth, workHeight, family.LineSpacing)!;
         double Metric(string name) => (double)metricsType.GetProperty(name)!.GetValue(metrics)!;
         double Height(int count, bool action, bool filter) => (double)metricsType.GetMethod("HeightFor")!.Invoke(metrics, new object[] { count, action, filter })!;
         FluentLauncher.SetRowHeight(View, Metric("RowHeight")); FluentLauncher.SetSearchHeight(View, Metric("SearchHeight"));

@@ -34,33 +34,30 @@ namespace _1RM.View.Editor.Forms
                 Background = area.TryFindResource("BackgroundBrush") as Brush ?? Brushes.White,
                 Foreground = area.TryFindResource("BackgroundTextBrush") as Brush ?? Brushes.Black
             };
-            if (FluentPage.GetActive(area))
-            {
-                // A completion window has a separate resource tree; opt it into the local palette.
-                FluentPage.SetScope(popup, true);
-                var fallback = new ResourceDictionary();
-                foreach (var key in new[] { "FluentSurface", "FluentText", "FluentStroke", "FluentHover", "FluentAccent", "FluentAccentText" })
-                    if (area.TryFindResource(key) is Brush brush) fallback[key] = brush;
-                popup.Resources.MergedDictionaries.Add(fallback);
-                popup.SetResourceReference(Control.BackgroundProperty, "FluentSurface");
-                popup.SetResourceReference(Control.ForegroundProperty, "FluentText");
-                popup.SetResourceReference(Control.BorderBrushProperty, "FluentStroke");
-                popup.BorderThickness = new Thickness(1);
-                popup.CompletionList.SetResourceReference(Control.BackgroundProperty, "FluentSurface");
-                popup.CompletionList.SetResourceReference(Control.ForegroundProperty, "FluentText");
-                var list = popup.CompletionList.ListBox;
-                list.SetResourceReference(Control.BackgroundProperty, "FluentSurface");
-                list.SetResourceReference(Control.ForegroundProperty, "FluentText");
-                var style = new Style(typeof(ListBoxItem));
-                style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(8, 4, 8, 4)));
-                style.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 28.0));
-                style.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("FluentText")));
-                var selected = new Trigger { Property = ListBoxItem.IsSelectedProperty, Value = true };
-                selected.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("FluentAccent")));
-                selected.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("FluentAccentText")));
-                style.Triggers.Add(selected);
-                list.ItemContainerStyle = style;
-            }
+            // A completion window has a separate resource tree; opt it into the local palette.
+            FluentPage.SetScope(popup, true);
+            var fallback = new ResourceDictionary();
+            foreach (var key in new[] { "FluentSurface", "FluentText", "FluentStroke", "FluentHover", "FluentAccent", "FluentAccentText" })
+                if (area.TryFindResource(key) is Brush brush) fallback[key] = brush;
+            popup.Resources.MergedDictionaries.Add(fallback);
+            popup.SetResourceReference(Control.BackgroundProperty, "FluentSurface");
+            popup.SetResourceReference(Control.ForegroundProperty, "FluentText");
+            popup.SetResourceReference(Control.BorderBrushProperty, "FluentStroke");
+            popup.BorderThickness = new Thickness(1);
+            popup.CompletionList.SetResourceReference(Control.BackgroundProperty, "FluentSurface");
+            popup.CompletionList.SetResourceReference(Control.ForegroundProperty, "FluentText");
+            var list = popup.CompletionList.ListBox;
+            list.SetResourceReference(Control.BackgroundProperty, "FluentSurface");
+            list.SetResourceReference(Control.ForegroundProperty, "FluentText");
+            var style = new Style(typeof(ListBoxItem));
+            style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(8, 4, 8, 4)));
+            style.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 28.0));
+            style.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("FluentText")));
+            var selected = new Trigger { Property = ListBoxItem.IsSelectedProperty, Value = true };
+            selected.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("FluentAccent")));
+            selected.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("FluentAccentText")));
+            style.Triggers.Add(selected);
+            list.ItemContainerStyle = style;
             foreach (var entry in entries) popup.CompletionList.CompletionData.Add(new RdpFileSettingCompletionData(entry));
 
             var isClosed = false;

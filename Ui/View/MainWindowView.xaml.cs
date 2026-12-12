@@ -158,7 +158,7 @@ namespace _1RM.View
             if (this.DataContext is MainWindowViewModel vm)
             {
                 // Keep keyboard activation on Fluent navigation and row actions.
-                if (vm.IsFluentPreview && e.Key is Key.Tab or Key.Enter or Key.Space or Key.Up or Key.Down or Key.Left or Key.Right)
+                if (e.Key is Key.Tab or Key.Enter or Key.Space or Key.Up or Key.Down or Key.Left or Key.Right)
                     return;
                 if (Keyboard.FocusedElement is TextBox)
                 {
@@ -190,15 +190,6 @@ namespace _1RM.View
             if (e.ClickCount >= 2)
                 return;
             WinTitleBar_OnPreviewMouseDown(sender, e);
-        }
-
-
-        private void MainFilter_OnKeyUp(object sender, KeyEventArgs e)
-        {
-            // When press Esc, clear all the search keywords, but keep selected tags;
-            if (e.Key != Key.Escape || sender is TextBox == false) return;
-            var s = TagAndKeywordEncodeHelper.DecodeKeyword(Vm.MainFilterString);
-            Vm.SetMainFilterString(s.KeyWords.Count == 0 ? null : s.TagFilterList, null);
         }
 
 

@@ -23,11 +23,12 @@
 <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
 
     <Border>
-        <Border.Style><Style TargetType="Border"><Style.Triggers><Trigger Property="fluent:FluentPage.Active" Value="True">
-            <Setter Property="Margin" Value="16"/><Setter Property="Padding" Value="16,0,16,8"/>
-            <Setter Property="CornerRadius" Value="8"/><Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/><Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
-        </Trigger></Style.Triggers></Style></Border.Style>
+        <Border.Style><Style TargetType="Border"><Setter Property="Margin" Value="16"/>
+        <Setter Property="Padding" Value="16,0,16,8"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
+        <Setter Property="Background" Value="{DynamicResource FluentSurface}"/></Style></Border.Style>
     <Grid Background="{DynamicResource BackgroundBrush}" ClipToBounds="True">
         <Grid.Resources>
             <system:Double x:Key="TopHeight">20</system:Double>
@@ -35,8 +36,7 @@
         </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition><RowDefinition.Style><Style TargetType="RowDefinition">
-                <Setter Property="Height" Value="20"/>
-                <Style.Triggers><DataTrigger Binding="{Binding Path=(fluent:FluentPage.Active), RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True"><Setter Property="Height" Value="Auto"/></DataTrigger></Style.Triggers>
+                <Setter Property="Height" Value="Auto"/>
             </Style></RowDefinition.Style></RowDefinition>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
@@ -47,15 +47,14 @@
                     <Setter Property="MinWidth" Value="150"></Setter>
                     <Setter Property="VerticalAlignment" Value="Center"></Setter>
                     <Setter Property="HorizontalAlignment" Value="Left"></Setter>
-                    <Setter Property="TextAlignment" Value="Right"></Setter>
                     <Setter Property="TextWrapping" Value="WrapWithOverflow"></Setter>
                     <Setter Property="Margin">
                         <Setter.Value>
                             <Thickness Right="30"></Thickness>
                         </Setter.Value>
                     </Setter>
+                    <Setter Property="TextAlignment" Value="Left"/>
                     <Style.Triggers>
-                        <Trigger Property="fluent:FluentPage.Active" Value="True"><Setter Property="TextAlignment" Value="Left"/></Trigger>
                         <Trigger Property="fluent:FluentPage.Narrow" Value="True"><Setter Property="MinWidth" Value="0"/><Setter Property="Margin" Value="0,4,0,8"/></Trigger>
                     </Style.Triggers>
                 </Style>
@@ -383,17 +382,17 @@
             <Border BorderThickness="0 0 0 1" BorderBrush="{DynamicResource AccentMidBrush}" Background="{DynamicResource PrimaryTextBrush}" Height="{StaticResource TopHeight}">
                 <Border.Style><Style TargetType="Border">
                     <Setter Property="Effect"><Setter.Value><DropShadowEffect ShadowDepth="3" Direction="270" Opacity="0.6" Color="Black"/></Setter.Value></Setter>
-                    <Style.Triggers><Trigger Property="fluent:FluentPage.Active" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+                    <Setter Property="Visibility" Value="Collapsed"/>
                 </Style></Border.Style>
             </Border>
 
             <Border>
                 <Border.Style><Style TargetType="Border">
-                    <Setter Property="BorderThickness" Value="0,0,0,2"/><Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}"/><Setter Property="Background" Value="{DynamicResource PrimaryMidBrush}"/>
-                    <Style.Triggers><Trigger Property="fluent:FluentPage.Active" Value="True">
-                        <Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/><Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
-                        <Setter Property="MinHeight" Value="36"/>
-                    </Trigger></Style.Triggers>
+
+                    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
+                    <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
+                    <Setter Property="MinHeight" Value="36"/>
                 </Style></Border.Style>
                 <Grid MinHeight="{StaticResource TopHeight}">
                     <!-- buck edit title -->
@@ -444,7 +443,6 @@
                                      Padding="0">
                                 <ListBox.Style>
                                     <Style TargetType="ListBox">
-                                        <Setter Property="Background" Value="{StaticResource PrimaryMidBrush}"/>
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBox">
@@ -452,53 +450,16 @@
                                                 </ControlTemplate>
                                             </Setter.Value>
                                         </Setter>
-                                        <Style.Triggers><Trigger Property="fluent:FluentPage.Active" Value="True"><Setter Property="Background" Value="{DynamicResource FluentSurface}"/></Trigger></Style.Triggers>
+                                        <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
                                     </Style>
                                 </ListBox.Style>
                                 <ListBox.Resources>
                                     <Style TargetType="ListBoxItem">
                                         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                                        <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"></Setter>
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="ListBoxItem">
-                                                    <Border BorderThickness="0" Margin="{TemplateBinding Margin}"
-                                                            Padding="{TemplateBinding Control.Padding}"
-                                                            Background="{TemplateBinding Panel.Background}"
-                                                            Name="Bd"
-                                                            SnapsToDevicePixels="True">
-                                                        <ContentPresenter Content="{TemplateBinding ContentControl.Content}"
-                                                                          ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}"
-                                                                          ContentStringFormat="{TemplateBinding ContentControl.ContentStringFormat}"
-                                                                          HorizontalAlignment="Center"
-                                                                          VerticalAlignment="Center"
-                                                                          SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="Selector.IsSelected" Value="True">
-                                                            <Setter Property="Opacity" TargetName="Bd" Value="1"></Setter>
-                                                            <Setter Property="Background" TargetName="Bd" Value="{DynamicResource AccentMidBrush}"></Setter>
-                                                            <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}"></Setter>
-                                                        </Trigger>
-                                                        <MultiTrigger>
-                                                            <MultiTrigger.Conditions>
-                                                                <Condition Property="Selector.IsSelected" Value="False"></Condition>
-                                                                <Condition Property="UIElement.IsMouseOver" Value="True"></Condition>
-                                                            </MultiTrigger.Conditions>
-                                                            <MultiTrigger.Setters>
-                                                                <Setter Property="Background" TargetName="Bd" Value="{DynamicResource AccentLightBrush}"></Setter>
-                                                                <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}"></Setter>
-                                                            </MultiTrigger.Setters>
-                                                        </MultiTrigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                        <Style.Triggers><Trigger Property="fluent:FluentPage.Active" Value="True">
-                                            <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
-                                            <Setter Property="MinHeight" Value="36"/><Setter Property="Padding" Value="0,6"/>
-                                            <Setter Property="Template" Value="{StaticResource FluentProtocolItemTemplate}"/>
-                                        </Trigger></Style.Triggers>
+                                        <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+                                        <Setter Property="MinHeight" Value="36"/>
+                                        <Setter Property="Padding" Value="0,6"/>
+                                        <Setter Property="Template" Value="{StaticResource FluentProtocolItemTemplate}"/>
                                     </Style>
                                 </ListBox.Resources>
                                 <ListBox.ItemsPanel>
@@ -544,7 +505,7 @@
 
         <Grid Grid.RowSpan="2" VerticalAlignment="Bottom">
             <Border BorderThickness="0 0 0 1" BorderBrush="{DynamicResource AccentMidBrush}" Background="{DynamicResource PrimaryTextBrush}" Height="{StaticResource BottomHeight}">
-                <Border.Style><Style TargetType="Border"><Setter Property="Effect"><Setter.Value><DropShadowEffect ShadowDepth="3" Direction="90" Opacity="0.6" Color="Black"/></Setter.Value></Setter><Style.Triggers><Trigger Property="fluent:FluentPage.Active" Value="True"><Setter Property="Effect" Value="{x:Null}"/></Trigger></Style.Triggers></Style></Border.Style>
+                <Border.Style><Style TargetType="Border"><Setter Property="Effect" Value="{x:Null}"/></Style></Border.Style>
             </Border>
 
             <Border BorderThickness="0 2 0 0" BorderBrush="{DynamicResource AccentMidBrush}" Background="{DynamicResource PrimaryMidBrush}">

@@ -21,9 +21,8 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentServerViews.xaml"/></ResourceDictionary.MergedDictionaries>
             <Style x:Key="SelectedCheckBoxStyle" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-                <Setter Property="Visibility" Value="Hidden"></Setter>
+                <Setter Property="Visibility" Value="Visible"/>
                 <Style.Triggers>
-                    <Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Visibility" Value="Visible"/></Trigger>
                     <DataTrigger Binding="{Binding ElementName=GridNode,Path=IsMouseOver}" Value="True">
                         <Setter Property="Visibility" Value="Visible"></Setter>
                     </DataTrigger>
@@ -173,27 +172,18 @@
                             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                             <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
                             <Setter Property="Foreground" Value="{DynamicResource BackgroundTextBrush}"/>
-                            <Setter Property="Focusable" Value="False" />
                             <Setter Property="Padding" Value="2,1"/>
-                            <Setter Property="Margin" Value="0"/>
                             <Setter Property="AllowDrop" Value="True"/>
                             <!--<Setter Property="KeyboardNavigation.TabNavigation" Value="Continue"/>-->
                             <EventSetter Event="DragOver" Handler="TreeViewItem_OnDragOver"/>
                             <EventSetter Event="Drop" Handler="TreeViewItem_OnDrop"/>
+                            <Setter Property="Template" Value="{StaticResource FluentTreeItemTemplate}"/>
+                            <Setter Property="Margin" Value="0,2"/>
+                            <Setter Property="Focusable" Value="True"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                             <Style.Triggers>
                                 <!-- Add bottom margin for folder items to create spacing -->
-                                <DataTrigger Binding="{Binding IsFolder}" Value="True">
-                                    <Setter Property="Margin" Value="0,0,0,12"/>
-                                </DataTrigger>
                                 <!-- Add extra spacing for root folders -->
-                                <DataTrigger Binding="{Binding IsRootFolder}" Value="True">
-                                    <Setter Property="Margin" Value="0,0,0,16"/>
-                                </DataTrigger>
-                                <Trigger Property="view:FluentPage.Active" Value="True">
-                                    <Setter Property="Template" Value="{StaticResource FluentTreeItemTemplate}"/>
-                                    <Setter Property="Margin" Value="0,2"/><Setter Property="Focusable" Value="True"/>
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                </Trigger>
                             </Style.Triggers>
                         </Style>
                     </TreeView.ItemContainerStyle>
@@ -232,14 +222,6 @@
                                         <Setter Property="Background" Value="Transparent"/>
                                         <Style.Triggers>
                                             <!-- highlight when mouseover -->
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background">
-                                                    <Setter.Value>
-                                                        <SolidColorBrush Color="{DynamicResource BackgroundTextColor}" Opacity="0.3"/>
-                                                    </Setter.Value>
-                                                </Setter>
-                                            </Trigger>
-                                            <Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Background" Value="Transparent"/></Trigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Grid.Style>

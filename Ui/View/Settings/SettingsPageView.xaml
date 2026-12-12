@@ -16,7 +16,8 @@
     <UserControl.Resources>
  <ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/></ResourceDictionary.MergedDictionaries>
  <Style x:Key="NarrowOnly" TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><Trigger Property="view:FluentPage.Narrow" Value="True"><Setter Property="Visibility" Value="Visible"/></Trigger></Style.Triggers></Style>
- <Style x:Key="FluentSettingsBack" TargetType="Button" BasedOn="{StaticResource ButtonBarAccentStyle}"><Setter Property="Width" Value="200"/><Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Width" Value="176"/></Trigger><Trigger Property="view:FluentPage.Narrow" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style>
+ <Style x:Key="FluentSettingsBack" TargetType="Button" BasedOn="{StaticResource ButtonBarAccentStyle}"><Setter Property="Width" Value="176"/>
+        <Style.Triggers><Trigger Property="view:FluentPage.Narrow" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style>
  </ResourceDictionary>
  </UserControl.Resources>
  <Grid>
@@ -33,7 +34,7 @@
  </ComboBox>
  </DockPanel>
     <Grid Grid.Row="1" Grid.IsSharedSizeScope="True">
-<Grid.Style><Style TargetType="Grid"><Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/><Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Background" Value="{DynamicResource FluentCanvas}"/></Trigger></Style.Triggers></Style></Grid.Style>
+<Grid.Style><Style TargetType="Grid"><Setter Property="Background" Value="{DynamicResource FluentCanvas}"/></Style></Grid.Style>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"></ColumnDefinition>
             <ColumnDefinition Width="*"></ColumnDefinition>
@@ -44,10 +45,6 @@
             <StackPanel.Resources>
                 <Style x:Key="TabButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonBarPrimaryStyle}">
                     <Setter Property="Cursor" Value="Hand"></Setter>
-                    <Setter Property="Width" Value="200"></Setter>
-                    <Setter Property="Height" Value="40"></Setter>
-                    <Setter Property="BorderThickness" Value="0"></Setter>
-                    <Setter Property="BorderBrush" Value="Transparent"></Setter>
                     <Setter Property="attachProperty:VisionElement.BorderCornerRadius" Value="6"></Setter>
                     <Setter Property="Margin" Value="6 2 6 2"></Setter>
                     <Setter Property="attachProperty:VisionElement.BorderBrushOnMouseOver" Value="Transparent"></Setter>
@@ -58,7 +55,14 @@
                     <Setter Property="attachProperty:VisionElement.BorderOpacity" Value="1"></Setter>
                     <Setter Property="attachProperty:VisionElement.BorderOpacityOnMouseDown" Value="1"></Setter>
                     <Setter Property="attachProperty:VisionElement.BorderOpacityOnMouseDown" Value="1"></Setter>
-                <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Padding" Value="12,6"/><Setter Property="Template" Value="{StaticResource FluentPageButtonTemplate}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/><Setter Property="Width" Value="168"/><Setter Property="Height" Value="Auto"/><Setter Property="MinHeight" Value="36"/><Setter Property="HorizontalContentAlignment" Value="Left"/></Trigger></Style.Triggers></Style>
+                <Setter Property="Padding" Value="12,6"/>
+                <Setter Property="Template" Value="{StaticResource FluentPageButtonTemplate}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
+                <Setter Property="Width" Value="168"/>
+                <Setter Property="Height" Value="Auto"/>
+                <Setter Property="MinHeight" Value="36"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/></Style>
             </StackPanel.Resources>
 
 
@@ -228,10 +232,15 @@
         </Button>
 
         <Border Grid.Column="1">
- <Border.Style><Style TargetType="Border"><Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Background" Value="{DynamicResource FluentSurface}"/><Setter Property="Margin" Value="12"/><Setter Property="Padding" Value="16"/><Setter Property="CornerRadius" Value="8"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/></Trigger></Style.Triggers></Style></Border.Style>
+ <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
+        <Setter Property="Margin" Value="12"/>
+        <Setter Property="Padding" Value="16"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/></Style></Border.Style>
  <DockPanel>
  <TextBlock DockPanel.Dock="Top" Text="{Binding SelectedItem.Content, ElementName=PageSelector}" FontWeight="SemiBold" FontSize="{DynamicResource GlobalFontSizeTitle}" Margin="0,0,0,16">
- <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Setter Property="Foreground" Value="{DynamicResource BackgroundTextBrush}"/><Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Visibility" Value="Visible"/></Trigger></Style.Triggers></Style></TextBlock.Style>
+ <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource BackgroundTextBrush}"/><Setter Property="Visibility" Value="Visible"/></Style></TextBlock.Style>
  </TextBlock>
  <ContentControl x:Name="SettingsContent" s:View.Model="{Binding SelectedViewModel}"/>
  </DockPanel></Border>

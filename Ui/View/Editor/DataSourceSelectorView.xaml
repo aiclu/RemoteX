@@ -7,11 +7,8 @@
         <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentDialogs.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
         <Style.Triggers>
-          <Trigger Property="fluent:FluentPage.Active" Value="True">
-            <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-          </Trigger>
           <Trigger Property="fluent:FluentPage.Narrow" Value="True">
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Width" Value="Auto" />

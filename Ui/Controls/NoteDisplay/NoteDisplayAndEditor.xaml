@@ -14,24 +14,24 @@
         <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="../../View/Launcher/FluentLauncher.xaml"/></ResourceDictionary.MergedDictionaries>
         <Style x:Key="LauncherNoteIcon" TargetType="Button" BasedOn="{StaticResource ButtonBarPrimaryStyle}">
             <Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/>
-            <Style.Triggers><MultiTrigger><MultiTrigger.Conditions><Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="view:FluentLauncher.IsNotePane" Value="True"/></MultiTrigger.Conditions>
+            <Style.Triggers><Trigger Property="view:FluentLauncher.IsNotePane" Value="True">
                 <Setter Property="Width" Value="28"/><Setter Property="Height" Value="28"/><Setter Property="Padding" Value="6"/>
                 <Setter Property="Template" Value="{StaticResource LauncherButtonTemplate}"/><Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
-            </MultiTrigger></Style.Triggers>
+            </Trigger></Style.Triggers>
         </Style>
         <Style x:Key="LauncherNoteSave" TargetType="Button" BasedOn="{StaticResource ButtonAccentStyle}">
             <Setter Property="Padding" Value="0,1,0,0"/><Setter Property="MinHeight" Value="25"/>
-            <Style.Triggers><MultiTrigger><MultiTrigger.Conditions><Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="view:FluentLauncher.IsNotePane" Value="True"/></MultiTrigger.Conditions>
+            <Style.Triggers><Trigger Property="view:FluentLauncher.IsNotePane" Value="True">
                 <Setter Property="Template" Value="{StaticResource LauncherButtonTemplate}"/><Setter Property="Padding" Value="12,4"/><Setter Property="MinHeight" Value="32"/>
                 <Setter Property="Foreground" Value="{DynamicResource FluentText}"/><Setter Property="Background" Value="{DynamicResource FluentSelection}"/>
-            </MultiTrigger></Style.Triggers>
+            </Trigger></Style.Triggers>
         </Style>
         <Style x:Key="LauncherNoteCancel" TargetType="Button" BasedOn="{StaticResource ButtonPrimaryStyle}">
             <Setter Property="Padding" Value="0,1,0,0"/><Setter Property="MinHeight" Value="25"/>
-            <Style.Triggers><MultiTrigger><MultiTrigger.Conditions><Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="view:FluentLauncher.IsNotePane" Value="True"/></MultiTrigger.Conditions>
+            <Style.Triggers><Trigger Property="view:FluentLauncher.IsNotePane" Value="True">
                 <Setter Property="Template" Value="{StaticResource LauncherButtonTemplate}"/><Setter Property="Padding" Value="12,4"/><Setter Property="MinHeight" Value="32"/>
                 <Setter Property="Foreground" Value="{DynamicResource FluentText}"/><Setter Property="Background" Value="{DynamicResource FluentHover}"/>
-            </MultiTrigger></Style.Triggers>
+            </Trigger></Style.Triggers>
         </Style>
         <system:Double x:Key="LauncherGridKeywordHeight">46</system:Double>
         <system:Double x:Key="LauncherOutlineCornerRadius">8</system:Double>
@@ -41,9 +41,9 @@
 
     <Border Padding="0 " Margin="0" Background="Transparent">
         <Border CornerRadius="{StaticResource LauncherOutlineCornerRadiusObj}" Background="{DynamicResource PrimaryMidBrush}">
-            <Border.Style><Style TargetType="Border"><Style.Triggers><MultiTrigger><MultiTrigger.Conditions><Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="view:FluentLauncher.IsNotePane" Value="True"/></MultiTrigger.Conditions>
+            <Border.Style><Style TargetType="Border"><Style.Triggers><Trigger Property="view:FluentLauncher.IsNotePane" Value="True">
                 <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
-            </MultiTrigger></Style.Triggers></Style></Border.Style>
+            </Trigger></Style.Triggers></Style></Border.Style>
             <Grid Name="Main">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"></RowDefinition>
@@ -55,9 +55,9 @@
                 <Border Grid.Row="0" Background="{DynamicResource PrimaryMidBrush}"
                         BorderThickness="0 0 0 1">
                     <Border.Style><Style TargetType="Border"><Setter Property="Height" Value="46"/><Setter Property="BorderBrush"><Setter.Value><SolidColorBrush Color="{DynamicResource PrimaryTextColor}" Opacity="0.5"/></Setter.Value></Setter>
-                        <Style.Triggers><MultiTrigger><MultiTrigger.Conditions><Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="view:FluentLauncher.IsNotePane" Value="True"/></MultiTrigger.Conditions>
+                        <Style.Triggers><Trigger Property="view:FluentLauncher.IsNotePane" Value="True">
                             <Setter Property="Height" Value="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentLauncher.SearchHeight)}"/><Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
-                        </MultiTrigger></Style.Triggers></Style></Border.Style>
+                        </Trigger></Style.Triggers></Style></Border.Style>
                     <Border.CornerRadius>
                         <CornerRadius TopLeft="{StaticResource LauncherOutlineCornerRadius}" TopRight="{StaticResource LauncherOutlineCornerRadius}"></CornerRadius>
                     </Border.CornerRadius>
@@ -65,9 +65,9 @@
                         <TextBlock Text="{DynamicResource Note}" 
                                    VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}">
                             <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}"><Setter Property="FontSize" Value="{DynamicResource GlobalFontSizeTitle}"/><Setter Property="HorizontalAlignment" Value="Center"/>
-                                <Style.Triggers><MultiTrigger><MultiTrigger.Conditions><Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="view:FluentLauncher.IsNotePane" Value="True"/></MultiTrigger.Conditions>
+                                <Style.Triggers><Trigger Property="view:FluentLauncher.IsNotePane" Value="True">
                                     <Setter Property="FontSize" Value="{DynamicResource GlobalFontSizeBody}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="Margin" Value="12,0,80,0"/>
-                                </MultiTrigger></Style.Triggers></Style></TextBlock.Style>
+                                </Trigger></Style.Triggers></Style></TextBlock.Style>
                         </TextBlock>
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -145,10 +145,10 @@
                                      AcceptsTab="True"
                                      Tag="&#13;# Markdown support&#13;&#13;- write your note here&#13;- foo&#13;&#13;![pic](http://x/structure.png)&#13;&#13;[link](http://x/readme.md)" xml:space="preserve">
                                 <TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Style.Triggers>
-                                    <MultiTrigger><MultiTrigger.Conditions><Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="view:FluentLauncher.IsNotePane" Value="True"/></MultiTrigger.Conditions>
+                                    <Trigger Property="view:FluentLauncher.IsNotePane" Value="True">
                                         <Setter Property="Padding" Value="8"/><Setter Property="Foreground" Value="{DynamicResource FluentText}"/><Setter Property="Background" Value="{DynamicResource FluentSurface}"/><Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
                                         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
-                                    </MultiTrigger>
+                                    </Trigger>
                                 </Style.Triggers></Style></TextBox.Style>
                             </TextBox>
 

@@ -7,15 +7,6 @@ namespace Tests.ViewModel
     [TestClass]
     public class FluentLauncherMetricsTests
     {
-        [TestMethod]
-        public void ClassicSizesRemainFixed()
-        {
-            var metrics = new FluentLauncherMetrics(false, 24, 320, 240);
-            Assert.AreEqual(400, metrics.Width);
-            Assert.AreEqual(40, metrics.RowHeight);
-            Assert.AreEqual(46, metrics.SearchHeight);
-            Assert.AreEqual(34, metrics.ActionHeight);
-        }
         [DataTestMethod]
         [DataRow(-1, 46.0)]
         [DataRow(0, 46.0)]
@@ -24,12 +15,12 @@ namespace Tests.ViewModel
         [DataRow(10000, 406.0)]
         public void FluentShowsAtMostEightRows(int count, double height)
         {
-            Assert.AreEqual(height, new FluentLauncherMetrics(true, 12, 1920, 1080).HeightFor(count));
+            Assert.AreEqual(height, new FluentLauncherMetrics(12, 1920, 1080).HeightFor(count));
         }
         [TestMethod]
         public void LargerFontsIncreaseBothRowTypesAndSearchArea()
         {
-            var metrics = new FluentLauncherMetrics(true, 24, 1920, 1080);
+            var metrics = new FluentLauncherMetrics(24, 1920, 1080);
             Assert.IsTrue(metrics.RowHeight > 40);
             Assert.IsTrue(metrics.ActionHeight > 34);
             Assert.IsTrue(metrics.SearchHeight > 46);
@@ -38,29 +29,26 @@ namespace Tests.ViewModel
         [TestMethod]
         public void SmallWorkAreaBoundsLauncher()
         {
-            var metrics = new FluentLauncherMetrics(true, 24, 320, 300);
+            var metrics = new FluentLauncherMetrics(24, 320, 300);
             Assert.AreEqual(280, metrics.Width);
             Assert.AreEqual(200, metrics.HeightFor(100));
         }
         [TestMethod]
         public void InvalidFontFallsBackToDefault()
         {
-            Assert.AreEqual(44, new FluentLauncherMetrics(true, double.NaN, 1920, 1080).RowHeight);
+            Assert.AreEqual(44, new FluentLauncherMetrics(double.NaN, 1920, 1080).RowHeight);
         }
         [TestMethod]
-        public void FiltersUseOneLineOnlyAndNeverChangeActionOrClassicHeight()
+        public void FiltersUseOneLineOnlyAndKeepActionHeight()
         {
-            var metrics = new FluentLauncherMetrics(true, 13, 1920, 1080);
+            var metrics = new FluentLauncherMetrics(13, 1920, 1080);
             Assert.AreEqual(metrics.HeightFor(8) + metrics.FilterHeight, metrics.HeightFor(8, hasFilters: true));
             Assert.AreEqual(metrics.HeightFor(6, true), metrics.HeightFor(6, true, true));
-            var classic = new FluentLauncherMetrics(false, 20, 1920, 1080);
-            Assert.AreEqual(classic.HeightFor(8), classic.HeightFor(8, hasFilters: true));
-            Assert.AreEqual(366.0, classic.HeightFor(8));
         }
         [TestMethod]
         public void MetricsRespectFontLineSpacingAndWorkingAreaWithFilters()
         {
-            var tall = new FluentLauncherMetrics(true, 20, 340, 340, 1.8);
+            var tall = new FluentLauncherMetrics(20, 340, 340, 1.8);
             Assert.AreEqual(300.0, tall.Width);
             Assert.IsTrue(tall.RowHeight >= 36 + 33 + 12);
             Assert.AreEqual(240.0, tall.HeightFor(5000, hasFilters: true));

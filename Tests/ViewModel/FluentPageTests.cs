@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using System.Threading;
@@ -68,7 +69,7 @@ namespace Tests.ViewModel
             Assert.AreEqual("Label", labelColumn.SharedSizeGroup);
         });
         [TestMethod]
-        public void NarrowStackRestoresClassicOrientation() => Sta(() =>
+        public void NarrowStackRestoresWideOrientation() => Sta(() =>
         {
             var stack = new StackPanel { Orientation = Orientation.Horizontal };
             FluentFieldLayout.SetEnabled(stack, true);
@@ -92,15 +93,11 @@ namespace Tests.ViewModel
                 "Virtualization must measure the full row, including minimum height and padding, not only its text.");
         });
         [TestMethod]
-        public void TreeLayoutFallbackIsLimitedToFluentAndRestoresClassic() => Sta(() =>
+        public void TreeUsesStableHierarchicalLayout() => Sta(() =>
         {
             System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
             var tree = new TreeView { Style = (Style)ServerViewResources()["FluentTreeLayout"] };
-            Assert.IsTrue(VirtualizingPanel.GetIsVirtualizing(tree));
-            FluentPage.SetActive(tree, true);
             Assert.IsFalse(VirtualizingPanel.GetIsVirtualizing(tree));
-            FluentPage.SetActive(tree, false);
-            Assert.IsTrue(VirtualizingPanel.GetIsVirtualizing(tree));
             Assert.AreEqual(VirtualizationMode.Recycling, VirtualizingPanel.GetVirtualizationMode(tree));
         });
         private static ResourceDictionary ServerViewResources() => new ResourceDictionary {
@@ -116,30 +113,24 @@ namespace Tests.ViewModel
                 var surface = new Border();
                 FluentPage.SetScope(surface, true);
                 surface.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
-                Assert.IsFalse(FluentPage.GetActive(surface));
+                Assert.IsNotNull(surface.TryFindResource("FluentText"));
                 FluentPage.SetScope(surface, false);
             }
             finally { IoC.GetByType = previous; }
         });
         [TestMethod]
-        public void CardSizingRestoresClassicDimensions() => Sta(() =>
+        public void CardsGrowWithContent() => Sta(() =>
         {
             var resources = ServerViewResources();
             var card = new Grid { Style = (Style)resources["FluentCardBody"] };
-            Assert.AreEqual(144.0, card.Width); Assert.AreEqual(144.0, card.Height);
-            FluentPage.SetActive(card, true);
             Assert.AreEqual(184.0, card.Width); Assert.IsTrue(double.IsNaN(card.Height)); Assert.IsNull(card.Clip);
-            FluentPage.SetActive(card, false);
-            Assert.AreEqual(144.0, card.Width); Assert.AreEqual(144.0, card.Height); Assert.IsNotNull(card.Clip);
         });
         [TestMethod]
-        public void CardCellPreservesClassicSpacing() => Sta(() =>
+        public void CardCellsIncludeRowSpacing() => Sta(() =>
         {
             var cell = new Grid { Style = (Style)ServerViewResources()["FluentCardCell"] };
-            FluentPage.SetActive(cell, true);
             Assert.AreEqual(200.0, cell.Width); Assert.IsTrue(double.IsNaN(cell.Height));
-            FluentPage.SetActive(cell, false);
-            Assert.AreEqual(165.0, cell.Width); Assert.AreEqual(164.0, cell.Height); Assert.AreEqual(new Thickness(), cell.Margin);
+            Assert.AreEqual(new Thickness(0, 0, 0, 12), cell.Margin);
         });
         [TestMethod]
         public void TreeTemplatePreservesExpansionAndSelectionIndicators() => Sta(() =>
@@ -175,11 +166,11 @@ namespace Tests.ViewModel
             Assert.IsNotNull(input.GetBindingExpression(TextBox.TextProperty));
         });
         [TestMethod]
-        public void ScopeSynchronizesAndUnsubscribesWithoutChangingClassicResources() => WpfTestHost.Run(() =>
+        public void ScopeSynchronizesAndUnsubscribesWithoutChangingParentResources() => WpfTestHost.Run(() =>
         {
 #pragma warning disable SYSLIB0050
             var cfg = (_1RM.Service.Configuration)FormatterServices.GetUninitializedObject(typeof(_1RM.Service.Configuration));
-            cfg.Theme = new ThemeConfig(); cfg.Theme.Fluent.Enabled = true;
+            cfg.Theme = new ThemeConfig();
             var config = (ConfigurationService)FormatterServices.GetUninitializedObject(typeof(ConfigurationService));
 #pragma warning restore SYSLIB0050
             typeof(ConfigurationService).GetField("_cfg", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(config, cfg);
@@ -194,13 +185,12 @@ namespace Tests.ViewModel
                 FluentPage.SetScope(first, true); FluentPage.SetScope(second, true);
                 first.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
                 second.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
-                cfg.Theme.Fluent.Theme = "Dark";
+                cfg.Theme.ColorMode = "Dark";
                 AppearanceType.GetMethod("NotifyChanged")!.Invoke(service, null);
                 Assert.AreEqual(((SolidColorBrush)first.FindResource("BackgroundBrush")).Color,
                     ((SolidColorBrush)second.FindResource("BackgroundBrush")).Color);
-                cfg.Theme.Fluent.Enabled = false;
-                AppearanceType.GetMethod("NotifyChanged")!.Invoke(service, null);
-                Assert.IsFalse(FluentPage.GetActive(first));
+                FluentPage.SetScope(first, false);
+                Assert.IsFalse(FluentPage.GetScope(first));
                 Assert.AreSame(Brushes.Purple, first.FindResource("BackgroundBrush"));
                 Assert.AreSame(Brushes.Purple, classic["BackgroundBrush"]);
                 first.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
@@ -209,20 +199,18 @@ namespace Tests.ViewModel
                 FluentPage.SetScope(first, false); FluentPage.SetScope(second, false);
                 // Session windows expose only new palette tokens, never legacy aliases
                 // or inherited form-style activation to the protocol content.
-                cfg.Theme.Fluent.Enabled = true;
+
                 var session = new Window();
                 session.Resources["PrimaryMidBrush"] = Brushes.Purple;
                 var remoteSurface = new Border(); session.Content = remoteSurface;
                 _1RM.View.Host.FluentSessionAppearance.SetEnabled(session, true);
                 session.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
-                Assert.IsTrue(_1RM.View.Host.FluentSessionAppearance.GetActive(session));
-                Assert.IsFalse(FluentPage.GetActive(remoteSurface));
+                Assert.IsTrue(session.Resources.MergedDictionaries.Any(d => d.Contains("FluentCanvas")));
+                Assert.IsFalse(FluentPage.GetScope(remoteSurface));
                 Assert.AreSame(Brushes.Purple, remoteSurface.FindResource("PrimaryMidBrush"));
                 Assert.IsNotNull(session.TryFindResource("FluentCanvas"));
-                cfg.Theme.Fluent.Enabled = false;
-                AppearanceType.GetMethod("NotifyChanged")!.Invoke(service, null);
-                Assert.IsFalse(_1RM.View.Host.FluentSessionAppearance.GetActive(session));
-                Assert.IsNull(session.TryFindResource("FluentCanvas"));
+                _1RM.View.Host.FluentSessionAppearance.SetEnabled(session, false);
+                Assert.IsFalse(session.Resources.MergedDictionaries.Any(d => d.Contains("FluentCanvas")));
                 session.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
                 Assert.IsNull(AppearanceType.GetField("_changed", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(service));
                 _1RM.View.Host.FluentSessionAppearance.SetEnabled(session, false);

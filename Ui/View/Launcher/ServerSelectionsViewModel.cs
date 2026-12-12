@@ -216,18 +216,9 @@ namespace _1RM.View.Launcher
         {
             if (this.View is not ServerSelectionsView view) return LauncherWindowViewModel.MAX_WINDOW_HEIGHT;
             if (IoC.TryGet<LauncherWindowView>()?.IsClosing != false) return LauncherWindowViewModel.MAX_WINDOW_HEIGHT;
-            double ret = LauncherWindowViewModel.MAX_WINDOW_HEIGHT;
-            if (IoC.Get<ConfigurationService>().Theme.Fluent?.Enabled == true)
-                return IoC.Get<LauncherWindowViewModel>().FluentMetrics.HeightFor(
+            return IoC.Get<LauncherWindowViewModel>().FluentMetrics.HeightFor(
                     view.GridActionsList.Visibility == Visibility.Visible ? Actions.Count : VmServerList.Count,
                     view.GridActionsList.Visibility == Visibility.Visible, TagFilters.Count > 0);
-            // show server list
-            if (view.GridActionsList.Visibility != Visibility.Visible)
-            {
-                var tmp = LauncherWindowViewModel.LAUNCHER_SERVER_LIST_ITEM_HEIGHT * Math.Min(VmServerList.Count, LauncherWindowViewModel.LAUNCHER_OUTLINE_CORNER_RADIUS);
-                ret = LauncherWindowViewModel.LAUNCHER_GRID_KEYWORD_HEIGHT + tmp;
-            }
-            return ret;
         }
 
 

@@ -224,13 +224,6 @@ public sealed class SourceGroupFixture : NotifyPropertyChangedBase
         Require(!FluentWorkspace.GetHasSourceGroups(Page), "Removing grouping must restore the outer surface.");
         Collection.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Row.DataSource))); Layout();
         Require(FluentWorkspace.GetHasSourceGroups(Page), "Regrouping must restore source cards.");
-        FluentPage.SetActive(Page, false); Layout();
-        Require(Descendants(Page).OfType<Expander>().All(e => e.Template != Page.FindResource("FluentSourceExpanderTemplate")), "Classic template must be preserved.");
-        var classic = Descendants(Page).OfType<Expander>().First();
-        var classicToggle = (ToggleButton)classic.Template.FindName("HeaderSite", classic);
-        var classicProvider = (IToggleProvider)new ToggleButtonAutomationPeer(classicToggle).GetPattern(PatternInterface.Toggle);
-        classicProvider.Toggle(); classicProvider.Toggle(); Layout();
-        Require(!Validation.GetHasError(classic), "Shared null-conversion fix must also preserve classic expansion.");
         // Simulate filtering, source removal and a new empty group without touching a real data source.
         var saved = VmServerList.ToArray();
         VmServerList.Clear(); Layout();

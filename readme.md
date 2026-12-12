@@ -19,11 +19,11 @@ RemoteX is a modern personal remote session manager and launcher. It is a single
 - **Consistent credential forms** with adaptive Fluent panels, compact mode selectors, aligned credential dialogs, and validation messages below the inputs.
 - **Protected terminal initialization** with restart guidance for missing dependencies, connection cleanup and a dismissible/retryable in-tab error. Error reports now point exclusively to this repository's GitHub Issues.
 - **Terminal Tab completion** keeps keyboard focus in the SSH terminal and forwards Tab / Shift+Tab to the remote session, while preserving application shortcuts and focus navigation outside the terminal.
-- **Classic mode remains available**. Existing installations keep their classic appearance by default; classic colors and view preferences are preserved separately.
+- Classic profiles migrate to the Windows theme, keeping the last active list, card or tree view. Existing Fluent profiles keep their theme and view.
 - **.NET 10** powers the desktop app. Automatic updates prefer the smaller package when the .NET 10 Desktop Runtime (x64) is installed.
 - Fixes for language resource loading, search caret positioning, RDP editor completion dismissal, and SSH private-key preservation during sensitive-field encryption.
 
-To enable Fluent, open **Settings → Theme**, choose **Fluent preview**, then select light, dark, or system. In Fluent mode, the sidebar **Appearance** menu switches themes or returns to classic.
+Choose **Light**, **Dark** or **Follow system** in **Settings → Theme** or the sidebar **Appearance** menu.
 
 See the [2.0.11 release notes](docs/releases/2.0.11.md) and the [development guide](DEVELOP.md).
 

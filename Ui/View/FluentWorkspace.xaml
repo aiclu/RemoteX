@@ -53,8 +53,6 @@
          <DataTrigger Binding="{Binding FluentTheme}" Value="Dark"><Setter Property="IsChecked" Value="True"/><Setter Property="Tag" Value="✓"/></DataTrigger>
         </Style.Triggers></Style></MenuItem.Style>
        </MenuItem>
-        <Separator/>
-        <MenuItem Header="{DynamicResource FluentClassic}" Command="{Binding CmdClassicAppearance}"/>
        </ContextMenu>
       </Button.ContextMenu>
       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE790;" Style="{StaticResource FluentNavigationIcon}"/><TextBlock x:Name="AppearanceLabel" Text="{DynamicResource FluentAppearance}" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel>
@@ -186,14 +184,12 @@
      <Setter Property="Background" Value="Transparent"/>
      <Style.Triggers>
       <MultiDataTrigger><MultiDataTrigger.Conditions>
-       <Condition Binding="{Binding IsFluentPreview}" Value="True"/>
        <Condition Binding="{Binding IsShownList}" Value="True"/>
       </MultiDataTrigger.Conditions>
        <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
        <Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="8"/>
       </MultiDataTrigger>
       <MultiDataTrigger><MultiDataTrigger.Conditions>
-       <Condition Binding="{Binding IsFluentPreview}" Value="True"/>
        <Condition Binding="{Binding IsShownList}" Value="True"/>
        <Condition Binding="{Binding Content.(local:FluentWorkspace.HasSourceGroups), ElementName=ServerPresenter, FallbackValue=False}" Value="True"/>
        <Condition Binding="{Binding ActiveServerViewModel.TagListViewModel, FallbackValue={x:Null}}" Value="{x:Null}"/>
@@ -213,7 +209,6 @@
         <Style.Triggers>
          <MultiDataTrigger>
           <MultiDataTrigger.Conditions>
-           <Condition Binding="{Binding IsFluentPreview}" Value="True"/>
            <Condition Binding="{Binding ActiveServerViewModel.IsAddToolTipShow}" Value="True"/>
            <Condition Binding="{Binding ActiveServerViewModel.TagListViewModel, FallbackValue={x:Null}}" Value="{x:Null}"/>
           </MultiDataTrigger.Conditions>

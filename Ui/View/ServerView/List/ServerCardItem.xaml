@@ -29,33 +29,28 @@
 
         <Style x:Key="ButtonLayerStyle" TargetType="Border">
             <Setter Property="Background" Value="Transparent"></Setter>
-            <Setter Property="BorderBrush" Value="Transparent"></Setter>
+            <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding ElementName=CardNameBarMask,Path=IsMouseOver}" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}"></Setter>
                     <Setter Property="Background" Value="#14FFFFFF"></Setter>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding ElementName=PopupCardSettingMenu,Path=IsOpen}" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}"></Setter>
                     <Setter Property="Background" Value="#14FFFFFF"></Setter>
                 </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}"></Setter>
                     <Setter Property="Background" Value="#14FFFFFF"></Setter>
                 </Trigger>
-                <Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/></Trigger>
                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
                     <Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}"></Setter>
                     <Setter Property="Background" Value="#1FFFFFFF"></Setter>
                 </DataTrigger>
-                <MultiTrigger><MultiTrigger.Conditions><Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions><Setter Property="BorderBrush" Value="{DynamicResource FluentAccent}"/><Setter Property="Background" Value="{DynamicResource FluentHover}"/></MultiTrigger>
-                <MultiTrigger><MultiTrigger.Conditions><Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="IsKeyboardFocusWithin" Value="True"/></MultiTrigger.Conditions><Setter Property="BorderBrush" Value="{DynamicResource FluentAccent}"/></MultiTrigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource FluentAccent}"/><Setter Property="Background" Value="{DynamicResource FluentHover}"/></Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource FluentAccent}"/></Trigger>
             </Style.Triggers>
         </Style>
 
 
         <Style x:Key="CheckBoxSelectedStyle" TargetType="CheckBox" BasedOn="{StaticResource CheckBoxAccentStyle}">
-            <Setter Property="Visibility" Value="Hidden"></Setter>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
@@ -83,8 +78,8 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <Setter Property="Visibility" Value="Visible"/>
             <Style.Triggers>
-                <Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Visibility" Value="Visible"/></Trigger>
                 <DataTrigger Binding="{Binding ElementName=CardRealBorder,Path=IsMouseOver}" Value="True">
                     <Setter Property="Visibility" Value="Visible"></Setter>
                 </DataTrigger>
@@ -99,54 +94,31 @@
 
 
         <Style x:Key="TextNameStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"></Setter>
+            <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding ElementName=CardRealBorder,Path=IsMouseOver}" Value="True">
-                    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"></Setter>
-                </DataTrigger>
-                <DataTrigger Binding="{Binding ElementName=CardNameBarMask,Path=IsMouseOver}" Value="True">
-                    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"></Setter>
-                </DataTrigger>
-                <DataTrigger Binding="{Binding ElementName=PopupCardSettingMenu,Path=IsOpen}" Value="True">
-                    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"></Setter>
-                </DataTrigger>
-            <Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Foreground" Value="{DynamicResource FluentText}"/></Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="GridNameStyle" TargetType="Grid">
             <Setter Property="Background" Value="Transparent"></Setter>
+            <Setter Property="Visibility" Value="Collapsed"/>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding ElementName=CardRealBorder,Path=IsMouseOver}" Value="True">
-                    <Setter Property="Visibility" Value="Hidden"></Setter>
-                </DataTrigger>
-                <DataTrigger Binding="{Binding ElementName=CardNameBarMask,Path=IsMouseOver}" Value="True">
-                    <Setter Property="Visibility" Value="Hidden"></Setter>
-                </DataTrigger>
-                <DataTrigger Binding="{Binding ElementName=PopupCardSettingMenu,Path=IsOpen}" Value="True">
-                    <Setter Property="Visibility" Value="Hidden"></Setter>
-                </DataTrigger>
-            <Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="ButtonSettingStyle" TargetType="Button" BasedOn="{StaticResource ButtonBarAccentStyle}">
-            <Setter Property="Width" Value="22"/><Setter Property="Height" Value="22"/>
+
             <Setter Property="Background" Value="Transparent"></Setter>
-            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"></Setter>
-            <Setter Property="Visibility" Value="Hidden"></Setter>
             <Setter Property="attachProperty:VisionElement.BackgroundAccent" Value="{StaticResource PrimaryMidBrush}"></Setter>
             <Setter Property="attachProperty:VisionElement.BorderCornerRadius" Value="4"></Setter>
+            <Setter Property="Visibility" Value="Visible"/>
+            <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding ElementName=CardRealBorder,Path=IsMouseOver}" Value="True">
-                    <Setter Property="Visibility" Value="Visible"></Setter>
-                </DataTrigger>
                 <DataTrigger Binding="{Binding ElementName=PopupCardSettingMenu,Path=IsOpen}" Value="True">
-                    <Setter Property="Visibility" Value="Visible"></Setter>
                     <Setter Property="Background" Value="{StaticResource PrimaryMidBrush}"></Setter>
-                    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"></Setter>
                 </DataTrigger>
-            <Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Visibility" Value="Visible"/><Setter Property="Foreground" Value="{DynamicResource FluentText}"/><Setter Property="Width" Value="28"/><Setter Property="Height" Value="28"/></Trigger>
             </Style.Triggers>
         </Style>
 
@@ -189,8 +161,8 @@
     </UserControl.Resources>
     <Grid Style="{StaticResource FluentCardBody}">
         <!-- Card Content: icon centered, thin color bar at bottom -->
-        <Border CornerRadius="8" Background="{DynamicResource FluentSurface}"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Visibility" Value="Visible"/></Trigger></Style.Triggers></Style></Border.Style></Border>
-        <Grid Name="CardContent"><Grid.Style><Style TargetType="Grid"><Setter Property="Background" Value="{DynamicResource PrimaryMidBrush}"/><Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Background" Value="Transparent"/></Trigger></Style.Triggers></Style></Grid.Style>
+        <Border CornerRadius="8" Background="{DynamicResource FluentSurface}"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Visible"/></Style></Border.Style></Border>
+        <Grid Name="CardContent"><Grid.Style><Style TargetType="Grid"><Setter Property="Background" Value="Transparent"/></Style></Grid.Style>
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"></RowDefinition>
                 <RowDefinition Height="3"></RowDefinition>
@@ -200,7 +172,8 @@
                 <Image Source="{Binding Server.IconImg, Mode=OneWay}" 
                        RenderOptions.BitmapScalingMode="LowQuality"
                        Width="72" Height="72"
-                       Stretch="UniformToFill"><Image.Style><Style TargetType="Image"><Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="VerticalAlignment" Value="Top"/><Setter Property="Margin" Value="0,28,0,0"/></Trigger></Style.Triggers></Style></Image.Style></Image>
+                       Stretch="UniformToFill"><Image.Style><Style TargetType="Image"><Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Margin" Value="0,28,0,0"/></Style></Image.Style></Image>
             </Grid>
 
             <!-- thin server-color bar at bottom of icon area -->
@@ -220,7 +193,7 @@
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"></RowDefinition>
-                    <RowDefinition><RowDefinition.Style><Style TargetType="RowDefinition"><Setter Property="Height" Value="38"/><Style.Triggers><DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=(view:FluentPage.Active)}" Value="True"><Setter Property="Height" Value="Auto"/></DataTrigger></Style.Triggers></Style></RowDefinition.Style></RowDefinition>
+                    <RowDefinition><RowDefinition.Style><Style TargetType="RowDefinition"><Setter Property="Height" Value="Auto"/></Style></RowDefinition.Style></RowDefinition>
                 </Grid.RowDefinitions>
 
                 <CheckBox Width="20" Height="20"
@@ -248,7 +221,7 @@
                                    Foreground="{DynamicResource PrimaryTextBrush}"
                                    Text="{Binding Server.ProtocolDisplayName, Mode=OneWay}">
                         </TextBlock>
-                    <TextBlock Text="{Binding Server.SubTitle}" ToolTip="{Binding Server.SubTitle}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource FluentMuted}" FontSize="{DynamicResource GlobalFontSizeSmall}" Margin="0,4,24,4"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Visibility" Value="Visible"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                    <TextBlock Text="{Binding Server.SubTitle}" ToolTip="{Binding Server.SubTitle}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource FluentMuted}" FontSize="{DynamicResource GlobalFontSizeSmall}" Margin="0,4,24,4"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Visible"/></Style></TextBlock.Style></TextBlock>
                     </StackPanel>
                     <Grid>
                         <!-- setting menu button - VSCode-style more icon -->

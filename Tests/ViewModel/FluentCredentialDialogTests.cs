@@ -142,7 +142,7 @@ public class FluentCredentialDialogTests
     });
 
     [TestMethod]
-    public void FluentPalettesUpdateShellFieldsAndErrorsWithoutChangingClassic() => Sta(() =>
+    public void FluentPalettesUpdateShellFieldsAndErrorsAcrossThemes() => Sta(() =>
     {
         using var fixture = new CredentialDialogFixture();
         fixture.Data.Name = "";
@@ -156,16 +156,6 @@ public class FluentCredentialDialogTests
             var error = CredentialDialogFixture.Descendants<TextBlock>(fixture.Find<ItemsControl>("NameErrors")).Single();
             Assert.AreEqual(ColorOf((Brush)fixture.View.FindResource("FluentError")), ColorOf(error.Foreground));
         }
-        fixture.Prepare(900, fluent: false);
-        Assert.IsFalse(FluentPage.GetActive(fixture.View));
-        Assert.AreEqual(3, fixture.Find<Grid>("NameRow").ColumnDefinitions.Count);
-        Assert.AreEqual(2, fixture.Find<Grid>("NameRow").RowDefinitions.Count);
-        Assert.AreEqual(100, fixture.Find<TextBlock>("NameLabel").Width);
-        Assert.AreEqual(26, fixture.Find<TextBox>("TbName").Height);
-        Assert.AreEqual(Visibility.Collapsed, fixture.Find<ItemsControl>("NameErrors").Visibility);
-        Assert.AreNotSame(fixture.View.FindResource("CredentialDialogErrorOutline"), Validation.GetErrorTemplate(fixture.Find<TextBox>("TbName")));
-        fixture.Prepare();
-        Assert.AreEqual(0, fixture.Find<Grid>("NameRow").ColumnDefinitions.Count);
     });
 
     [TestMethod]

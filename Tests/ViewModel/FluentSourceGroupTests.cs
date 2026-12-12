@@ -63,7 +63,7 @@ public class FluentSourceGroupTests
         body.RowDefinitions.Add(spacer); Layout(body);
         foreach (var fluentList in new[] { false, true, false, true })
         {
-            FluentWorkspace.SetIsPreview(body, fluentList); Drain(); body.UpdateLayout();
+            FluentWorkspace.SetIsCompactList(body, fluentList); Drain(); body.UpdateLayout();
             Assert.AreEqual(new Thickness(0, fluentList ? 0 : 21, 0, 0), body.Margin);
             Assert.AreEqual(fluentList ? 0.0 : 20.0, spacer.Height.Value);
         }
@@ -76,7 +76,7 @@ public class FluentSourceGroupTests
         var presenter = (ContentControl)workspace.FindName("ServerPresenter");
         BindingOperations.ClearBinding(presenter, Stylet.Xaml.View.ModelProperty);
         var state = new State();
-        workspace.DataContext = new { IsFluentPreview = true, IsShownList = true, ActiveServerViewModel = state };
+        workspace.DataContext = new { IsShownList = true, ActiveServerViewModel = state };
         var page = new Border(); presenter.Content = page;
         FluentWorkspace.SetHasSourceGroups(page, true);
         var surface = (Border)workspace.FindName("ListSurface");
@@ -147,7 +147,7 @@ public class FluentSourceGroupTests
     public void WorkspaceRestoresSingleSourceSurfaceOnGroupingAndViewChanges() => Sta(() =>
     {
         var workspace = new FluentWorkspace();
-        workspace.DataContext = new { IsFluentPreview = true, IsShownList = true };
+        workspace.DataContext = new { IsShownList = true };
         var presenter = (ContentControl)workspace.FindName("ServerPresenter");
         BindingOperations.ClearBinding(presenter, Stylet.Xaml.View.ModelProperty);
         var sourcePage = new Border(); presenter.Content = sourcePage;
@@ -161,7 +161,7 @@ public class FluentSourceGroupTests
         }
         presenter.Content = new Border(); Drain(); // A tree or a single-source view must not inherit stale grouping.
         Assert.AreEqual(new Thickness(1), surface.BorderThickness);
-        workspace.DataContext = new { IsFluentPreview = false, IsShownList = true }; Drain();
+        workspace.DataContext = new { IsShownList = false }; Drain();
         Assert.AreEqual(new Thickness(0), surface.BorderThickness);
         Assert.AreEqual(Colors.Transparent, ((SolidColorBrush)surface.Background).Color);
     });

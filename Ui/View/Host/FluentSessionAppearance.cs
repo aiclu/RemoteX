@@ -12,10 +12,6 @@ namespace _1RM.View.Host
             "Enabled", typeof(bool), typeof(FluentSessionAppearance), new PropertyMetadata(false, Changed));
         public static bool GetEnabled(DependencyObject target) => (bool)target.GetValue(EnabledProperty);
         public static void SetEnabled(DependencyObject target, bool value) => target.SetValue(EnabledProperty, value);
-        public static readonly DependencyProperty ActiveProperty = DependencyProperty.RegisterAttached(
-            "Active", typeof(bool), typeof(FluentSessionAppearance), new PropertyMetadata(false));
-        public static bool GetActive(DependencyObject target) => (bool)target.GetValue(ActiveProperty);
-        public static void SetActive(DependencyObject target, bool value) => target.SetValue(ActiveProperty, value);
         private static readonly DependencyProperty StateProperty = DependencyProperty.RegisterAttached("State", typeof(State), typeof(FluentSessionAppearance));
         private static void Changed(DependencyObject target, DependencyPropertyChangedEventArgs args)
         {
@@ -49,14 +45,8 @@ namespace _1RM.View.Host
             }
             private void Refresh(object? sender, EventArgs args)
             {
-                var active = _service?.Enabled == true;
-                if (active)
-                {
-                    _service!.ApplyPalette(_palette);
-                    if (!_window.Resources.MergedDictionaries.Contains(_palette)) _window.Resources.MergedDictionaries.Add(_palette);
-                }
-                else _window.Resources.MergedDictionaries.Remove(_palette);
-                SetActive(_window, active);
+                _service!.ApplyPalette(_palette);
+                if (!_window.Resources.MergedDictionaries.Contains(_palette)) _window.Resources.MergedDictionaries.Add(_palette);
             }
             private void Detach() { if (_service != null) _service.Changed -= Refresh; _service = null; }
             private void Closed(object? sender, EventArgs args) => Dispose();
@@ -64,7 +54,7 @@ namespace _1RM.View.Host
             {
                 Detach(); _window.Loaded -= Loaded; _window.Unloaded -= Unloaded;
                 _window.IsVisibleChanged -= VisibleChanged; _window.Closed -= Closed;
-                _window.Resources.MergedDictionaries.Remove(_palette); SetActive(_window, false);
+                _window.Resources.MergedDictionaries.Remove(_palette);
             }
         }
     }

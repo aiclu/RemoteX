@@ -3,37 +3,17 @@
                     xmlns:view="clr-namespace:_1RM.View">
     <!-- Header-only surfaces: never alias resources on the protocol content. -->
     <Style x:Key="SessionHeaderSurface" TargetType="Panel">
-        <Setter Property="Background" Value="{DynamicResource PrimaryMidBrush}"/>
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-            <Setter Property="Background" Value="{DynamicResource FluentCanvas}"/>
-        </Trigger></Style.Triggers>
+        <Setter Property="Background" Value="{DynamicResource FluentCanvas}"/>
     </Style>
     <Style x:Key="SessionHeaderPrefix" TargetType="StackPanel" BasedOn="{StaticResource SessionHeaderSurface}">
-        <Setter Property="Margin" Value="5,0"/>
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-            <Setter Property="Margin" Value="8,0,6,0"/>
-        </Trigger></Style.Triggers>
-    </Style>
-    <Style x:Key="SessionHeaderLegacyColorBorder" TargetType="Border">
-        <Setter Property="BorderThickness" Value="0,0,0,5"/>
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-            <Setter Property="Visibility" Value="Collapsed"/>
-        </Trigger></Style.Triggers>
-    </Style>
-    <Style x:Key="SessionClassicGlyph" TargetType="Path">
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-            <Setter Property="Visibility" Value="Collapsed"/>
-        </Trigger></Style.Triggers>
+        <Setter Property="Margin" Value="8,0,6,0"/>
     </Style>
     <Style x:Key="SessionFluentGlyph" TargetType="Path">
-        <Setter Property="Visibility" Value="Collapsed"/>
         <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
         <Setter Property="StrokeThickness" Value="1.25"/>
         <Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/>
         <Setter Property="StrokeLineJoin" Value="Round"/><Setter Property="Stretch" Value="Uniform"/>
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-            <Setter Property="Visibility" Value="Visible"/>
-        </Trigger></Style.Triggers>
+        <Setter Property="Visibility" Value="Visible"/>
     </Style>
     <ControlTemplate x:Key="SessionHeaderActionTemplate" TargetType="Button">
         <Border x:Name="Chrome" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="4">
@@ -61,30 +41,25 @@
                 </ControlTemplate.Triggers>
             </ControlTemplate>
     <Style x:Key="SessionChromeButton" TargetType="Button" BasedOn="{StaticResource ButtonBarPrimaryStyle}">
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-            <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
-            <Setter Property="Template" Value="{StaticResource SessionButtonTemplate}"/>
-        </Trigger></Style.Triggers>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+        <Setter Property="Template" Value="{StaticResource SessionButtonTemplate}"/>
     </Style>
     <Style x:Key="SessionTabButton" TargetType="Button" BasedOn="{StaticResource ButtonBarAccentStyle}">
-        <Setter Property="Width" Value="13"/><Setter Property="Height" Value="13"/>
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-            <Setter Property="Width" Value="24"/><Setter Property="Height" Value="24"/>
-            <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
-            <Setter Property="Template" Value="{StaticResource SessionHeaderActionTemplate}"/>
-        </Trigger></Style.Triggers>
+
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+        <Setter Property="Template" Value="{StaticResource SessionHeaderActionTemplate}"/>
     </Style>
     <Style x:Key="SessionLauncherButton" TargetType="Button" BasedOn="{StaticResource SessionChromeButton}">
-        <Setter Property="Width" Value="25"/><Setter Property="Height" Value="30"/>
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-            <Setter Property="Width" Value="24"/><Setter Property="Height" Value="24"/>
-            <Setter Property="Margin" Value="4,0"/>
-            <Setter Property="Template" Value="{StaticResource SessionHeaderActionTemplate}"/>
-        </Trigger></Style.Triggers>
+
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Margin" Value="4,0"/>
+        <Setter Property="Template" Value="{StaticResource SessionHeaderActionTemplate}"/>
     </Style>
     <Style TargetType="MenuItem" BasedOn="{StaticResource MenuItemPrimaryStyle}">
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-            <Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="8,4"/>
-        </Trigger></Style.Triggers>
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="Padding" Value="8,4"/>
     </Style>
 </ResourceDictionary>

@@ -1,5 +1,7 @@
 # Fluent main-window preview
 
+This is a historical testing record for the dual-appearance releases. The current app uses Fluent throughout. On upgrade, classic profiles follow Windows and keep their active view. Existing Fluent profiles keep their color mode and view.
+
 ## Run locally
 
 Build Debug to a separate directory:

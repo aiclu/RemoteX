@@ -18,65 +18,25 @@
         <Setter Property="IsTabStop" Value="True" />
         <Setter Property="TabIndex" Value="0" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Height" Value="44" />
-        <Setter Property="FontSize" Value="18" />
         <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="AllowDrop" Value="true" />
         <Setter Property="ScrollViewer.PanningMode" Value="VerticalFirst" />
         <Setter Property="Stylus.IsFlicksEnabled" Value="False" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="TextBox">
-                    <Border x:Name="border" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
-                        <ScrollViewer x:Name="PART_ContentHost" Focusable="false" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
         <Setter Property="Background" Value="Transparent" />
-    <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-<Setter Property="Height" Value="Auto"/><Setter Property="FontSize" Value="{DynamicResource GlobalFontSizeBody}"/>
-<Setter Property="Margin" Value="0"/><Setter Property="Tag" Value="{DynamicResource FluentLauncherSearchHint}"/>
-<Setter Property="Template" Value="{StaticResource LauncherSearchTemplate}"/></Trigger></Style.Triggers></Style>
+    <Setter Property="Height" Value="Auto"/>
+    <Setter Property="FontSize" Value="{DynamicResource GlobalFontSizeBody}"/>
+    <Setter Property="Margin" Value="0"/>
+    <Setter Property="Tag" Value="{DynamicResource FluentLauncherSearchHint}"/>
+    <Setter Property="Template" Value="{StaticResource LauncherSearchTemplate}"/></Style>
 
 
 
 
     <Style x:Key="ListBoxItemStyleForServer" TargetType="ListBoxItem">
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Template" Value="{StaticResource LauncherItemTemplate}"/></Trigger></Style.Triggers>
+        <Setter Property="Template" Value="{StaticResource LauncherItemTemplate}"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ListBoxItem">
-                    <Grid>
-                        <Grid x:Name="GridColor" Opacity="0.4" Background="{Binding Server.ColorHex,Converter={StaticResource ConverterColorHexString2Brush}, Mode=OneWay}"></Grid>
-                        <Border x:Name="GridHighLight"></Border>
-                        <Grid x:Name="GridColorOnSelected"
-                              Visibility="Collapsed"
-                              Width="40"
-                              HorizontalAlignment="Left"
-                              Background="{Binding Server.ColorHex, Converter={StaticResource ConverterColorHexString2Brush}, Mode=OneWay}"></Grid>
-                        <ContentPresenter x:Name="ContentPresenter"/>
-                    </Grid>
-                    <ControlTemplate.Triggers>
-<Trigger Property="view:FluentPage.Active" Value="True"><Setter TargetName="GridHighLight" Property="CornerRadius" Value="6"/><Setter TargetName="GridHighLight" Property="Margin" Value="4,1"/><Setter TargetName="GridColor" Property="Opacity" Value="0.1"/><Setter TargetName="GridColorOnSelected" Property="Width" Value="3"/></Trigger>
-<MultiTrigger><MultiTrigger.Conditions><Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="IsKeyboardFocusWithin" Value="True"/></MultiTrigger.Conditions><Setter TargetName="GridHighLight" Property="BorderThickness" Value="1"/><Setter TargetName="GridHighLight" Property="BorderBrush" Value="{DynamicResource FluentText}"/></MultiTrigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" TargetName="GridHighLight" Value="{DynamicResource PrimaryTextBrush}"></Setter>
-                            <Setter Property="Opacity" Value="0.2" TargetName="GridHighLight" />
-                        </Trigger>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="Opacity" Value="1" TargetName="GridHighLight" />
-                            <Setter Property="Background" Value="{DynamicResource AccentMidBrush}" TargetName="GridHighLight" />
-                            <Setter TargetName="GridColorOnSelected" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="GridColor" Property="Visibility" Value="Collapsed" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
 
     <Style x:Key="SearchBoxSelectionList" TargetType="{x:Type ListBox}">
@@ -109,36 +69,23 @@
                 </ItemsPanelTemplate>
             </Setter.Value>
         </Setter>
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True">
-            <Setter Property="Padding" Value="0,4"/>
-            <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
-            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        </Trigger></Style.Triggers>
+        <Setter Property="Padding" Value="0,4"/>
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     </Style>
 
 
 
     <Style x:Key="TextBlockDataTemplateForProtocolActionStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-        <Setter Property="Opacity" Value="0.8"></Setter>
-        <Setter Property="FontSize" Value="14"></Setter>
         <Setter Property="VerticalAlignment" Value="Center"></Setter>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"></Setter>
         <Setter Property="Margin" Value="5 0 10 0"></Setter>
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"></Setter>
+        <Setter Property="Opacity" Value="1"/>
+        <Setter Property="FontSize" Value="{DynamicResource GlobalFontSizeBody}"/>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ListBoxItem}}, Path=IsSelected}" Value="True">
-                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"></Setter>
-                <Setter Property="Opacity" Value="1"></Setter>
-            </DataTrigger>
-            <Trigger Property="view:FluentPage.Active" Value="True">
-                <Setter Property="Opacity" Value="1"/><Setter Property="FontSize" Value="{DynamicResource GlobalFontSizeBody}"/>
-                <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
-            </Trigger>
-            <MultiDataTrigger><MultiDataTrigger.Conditions>
-                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentPage.Active)}" Value="True"/>
-                <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
-            </MultiDataTrigger.Conditions><Setter Property="Foreground" Value="{DynamicResource FluentSelectionText}"/></MultiDataTrigger>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter Property="Foreground" Value="{DynamicResource FluentSelectionText}"/></DataTrigger>
         </Style.Triggers>
     </Style>
 
@@ -163,28 +110,8 @@
 
 
     <Style x:Key="ListBoxItemStyleForAction" TargetType="ListBoxItem">
-        <Style.Triggers><Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Template" Value="{StaticResource LauncherItemTemplate}"/></Trigger></Style.Triggers>
+        <Setter Property="Template" Value="{StaticResource LauncherItemTemplate}"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ListBoxItem">
-                    <Grid>
-                        <Border x:Name="GridHighLight"></Border>
-                        <ContentPresenter x:Name="ContentPresenter"></ContentPresenter>
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="GridHighLight" Property="Background" Value="{DynamicResource PrimaryTextBrush}"></Setter>
-                            <Setter TargetName="GridHighLight" Property="Opacity" Value="0.2"/>
-                        </Trigger>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="GridHighLight" Property="Opacity" Value="1" />
-                            <Setter TargetName="GridHighLight" Property="Background" Value="{DynamicResource AccentMidBrush}"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
 
     <Style x:Key="SearchBoxActionList" TargetType="{x:Type ListBox}" BasedOn="{StaticResource SearchBoxSelectionList}">

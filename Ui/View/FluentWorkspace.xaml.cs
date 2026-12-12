@@ -13,11 +13,11 @@ namespace _1RM.View
 {
     public partial class FluentWorkspace : UserControl
     {
-        public static readonly DependencyProperty IsPreviewProperty = DependencyProperty.RegisterAttached(
-            "IsPreview", typeof(bool), typeof(FluentWorkspace),
+        public static readonly DependencyProperty IsCompactListProperty = DependencyProperty.RegisterAttached(
+            "IsCompactList", typeof(bool), typeof(FluentWorkspace),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
-        public static bool GetIsPreview(DependencyObject target) => (bool)target.GetValue(IsPreviewProperty);
-        public static void SetIsPreview(DependencyObject target, bool value) => target.SetValue(IsPreviewProperty, value);
+        public static bool GetIsCompactList(DependencyObject target) => (bool)target.GetValue(IsCompactListProperty);
+        public static void SetIsCompactList(DependencyObject target, bool value) => target.SetValue(IsCompactListProperty, value);
         public static readonly DependencyProperty IsCompactProperty = DependencyProperty.RegisterAttached(
             "IsCompact", typeof(bool), typeof(FluentWorkspace),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
@@ -32,7 +32,6 @@ namespace _1RM.View
         private MainWindowViewModel? _vm;
         private ServerView.ServerPageViewModelBase? _tagPage;
         private FluentTagView? _tagView;
-        private readonly ResourceDictionary _listPalette = new ResourceDictionary();
         private bool _listening;
 
         public FluentWorkspace()
@@ -65,7 +64,7 @@ namespace _1RM.View
         }
         private void OnVmChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName is nameof(MainWindowViewModel.IsFluentPreview) or nameof(MainWindowViewModel.FluentTheme)
+            if (e.PropertyName is nameof(MainWindowViewModel.FluentTheme)
                 or nameof(MainWindowViewModel.CurrentView) or nameof(MainWindowViewModel.IsShownList))
                 Refresh();
             if (e.PropertyName == nameof(MainWindowViewModel.ActiveServerViewModel)) RefreshTags();
@@ -80,7 +79,7 @@ namespace _1RM.View
         }
         private void RefreshTags()
         {
-            var page = Enabled ? _vm?.ActiveServerViewModel : null;
+            var page = IsHomeVisible ? _vm?.ActiveServerViewModel : null;
             if (ReferenceEquals(page, _tagPage) && _tagView != null &&
                 ReferenceEquals(_tagView.View.SourceCollection, page?.HeaderTags)) return;
             DetachTags();
@@ -104,7 +103,7 @@ namespace _1RM.View
             if (!Dispatcher.HasShutdownStarted)
                 Dispatcher.BeginInvoke(new Action(() => { if (_listening) Refresh(); }));
         }
-        private bool Enabled => _vm?.IsFluentPreview == true && _vm.IsShownList;
+        private bool IsHomeVisible => _vm?.IsShownList == true;
 
         private void Refresh()
         {
@@ -112,27 +111,15 @@ namespace _1RM.View
             IoC.Get<FluentAppearanceService>().ApplyPalette(Resources);
             RefreshTags();
 
-            ServerPresenter.Resources.MergedDictionaries.Remove(_listPalette);
-            var listEnabled = Enabled && _vm?.CurrentView == EnumServerViewStatus.List;
-            SetIsPreview(ServerPresenter, listEnabled);
-            if (listEnabled)
-            {
-                foreach (var entry in new[] {
-                    ("BackgroundBrush", "FluentSurface"), ("BackgroundTextBrush", "FluentText"),
-                    ("PrimaryMidBrush", "FluentSurface"), ("PrimaryLightBrush", "FluentHover"),
-                    ("PrimaryDarkBrush", "FluentCanvas"), ("PrimaryTextBrush", "FluentText"),
-                    ("AccentMidBrush", "FluentAccent"), ("AccentTextBrush", "FluentAccentText") })
-                    _listPalette[entry.Item1] = Resources[entry.Item2];
-                ServerPresenter.Resources.MergedDictionaries.Add(_listPalette);
-            }
+            SetIsCompactList(ServerPresenter, IsHomeVisible && _vm?.CurrentView == EnumServerViewStatus.List);
             RefreshLayout();
         }
 
         private void RefreshLayout()
         {
-            ApplyHomeLayout(Enabled, ActualWidth);
+            ApplyHomeLayout(IsHomeVisible, ActualWidth);
             if (Window.GetWindow(this) is MainWindowView main)
-                main.ApplyFluentChrome(_vm?.IsFluentPreview == true, (Brush)Resources["FluentCanvas"],
+                main.ApplyFluentChrome((Brush)Resources["FluentCanvas"],
                     (Brush)Resources["FluentText"], (Brush)Resources["FluentHover"]);
         }
 

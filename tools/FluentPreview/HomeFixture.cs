@@ -18,7 +18,6 @@ namespace RemoteX.UiTesting;
 public sealed class HomeFixture
 {
     public SourceGroupFixture ActiveServerViewModel { get; } = new(true, 5, realRows: true);
-    public bool IsFluentPreview => true;
     public bool IsShownList => true;
     public string FluentTheme => "System";
     public EnumServerViewStatus CurrentView => EnumServerViewStatus.List;
@@ -30,7 +29,6 @@ public sealed class HomeFixture
     public SourceGroupFixture.Command CmdGoSysOptionsPage { get; } = new();
     public SourceGroupFixture.Command CmdGoAboutPage { get; } = new();
     public SourceGroupFixture.Command CmdFluentTheme { get; } = new();
-    public SourceGroupFixture.Command CmdClassicAppearance { get; } = new();
     public SourceGroupFixture.Command CmdToggleListView { get; } = new();
     public SourceGroupFixture.Command CmdToggleCardView { get; } = new();
     public SourceGroupFixture.Command CmdToggleTreeView { get; } = new();
@@ -66,7 +64,7 @@ public sealed class HomeFixture
         // only its binding contract; use the same presentation-only layout method without bootstrapping services.
         typeof(FluentWorkspace).GetMethod("ApplyHomeLayout", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(View, new object[] { true, (double)width });
         Named<ListBox>("Tags").ItemsSource = Tags;
-        FluentWorkspace.SetIsPreview(ActiveServerViewModel.Page, true);
+        FluentWorkspace.SetIsCompactList(ActiveServerViewModel.Page, true);
         service.GetMethod("ApplyPalette", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { ActiveServerViewModel.Page.Resources, dark, false });
         service.GetMethod("ApplyAliases", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { ActiveServerViewModel.Page.Resources });
         foreach (var key in new[] { "GlobalFontSize", "GlobalFontSizeBody", "TextFontSize", "GlobalFontSizeTitle", "GlobalFontSizeSubtitle", "GlobalFontSizeSmall" })

@@ -215,7 +215,6 @@ public class TerminalFailureUiTests
         {
             FluentAppearanceService.ApplyPalette(window.Resources, dark, false);
             FluentAppearanceService.ApplyAliases(window.Resources);
-            FluentPage.SetActive(window, true);
             var button = Find<Button>(window, "GitHubFeedbackButton");
             Assert.AreEqual("https://github.com/aiclu/RemoteX/issues", button.ToolTip);
             Assert.AreEqual("github.com/aiclu/RemoteX", Find<TextBlock>(window, "GitHubFeedbackAddress").Text);

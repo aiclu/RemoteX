@@ -6,11 +6,8 @@
         <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentDialogs.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
         <Style.Triggers>
-          <Trigger Property="fluent:FluentPage.Active" Value="True">
-            <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-          </Trigger>
           <Trigger Property="fluent:FluentPage.Narrow" Value="True">
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Width" Value="Auto" />
@@ -52,13 +49,8 @@
         <ListView BorderThickness="0" Height="150" SelectedItem="{Binding SelectedIcon}" ItemsSource="{Binding Source={x:Static icons:ServerIcons.Instance}, Path=Icons}" MouseDoubleClick="{s:Action ServerIconsOnDoubleClick}" Background="Transparent">
           <ListView.Style>
             <Style TargetType="ListView">
-              <Setter Property="Width" Value="510" />
-              <Style.Triggers>
-                <Trigger Property="fluent:FluentPage.Active" Value="True">
-                  <Setter Property="Width" Value="Auto" />
-                  <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
-                </Trigger>
-              </Style.Triggers>
+              <Setter Property="Width" Value="Auto" />
+              <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
             </Style>
           </ListView.Style>
           <ListView.ItemsPanel>
@@ -66,12 +58,7 @@
               <WrapPanel>
                 <WrapPanel.Style>
                   <Style TargetType="WrapPanel">
-                    <Setter Property="Width" Value="500" />
-                    <Style.Triggers>
-                      <Trigger Property="fluent:FluentPage.Active" Value="True">
-                        <Setter Property="Width" Value="Auto" />
-                      </Trigger>
-                    </Style.Triggers>
+                    <Setter Property="Width" Value="Auto" />
                   </Style>
                 </WrapPanel.Style>
               </WrapPanel>

@@ -89,18 +89,16 @@ public class FluentCredentialTests
         }
     });
     [TestMethod]
-    public void ClassicDimensionsAndTemplateRestoreAfterFluentMode() => Sta(() =>
-    {
-        using var fixture = new CredentialFixture(); fixture.Prepare(fluent: false);
-        var classic = fixture.Manual.Template;
-        Assert.AreEqual(700, fixture.Panel.Width, 0.1);
-        Assert.AreEqual(new Thickness(2), fixture.Panel.BorderThickness);
-        fixture.Prepare(300); fixture.Prepare(fluent: false);
-        Assert.AreSame(classic, fixture.Manual.Template);
-        Assert.AreEqual(700, fixture.Panel.Width, 0.1);
-        Assert.AreEqual(new Thickness(20, 0, 20, 0), fixture.Panel.Margin);
-        Assert.AreEqual(32, fixture.Find<PasswordInput>("CredentialPasswordInput").Height, 0.1);
-    });
+    public void ResizingKeepsCredentialTemplate()
+        => Sta(() =>
+        {
+            using var fixture = new CredentialFixture();
+            fixture.Prepare();
+            var template = fixture.Manual.Template;
+            fixture.Prepare(300);
+            fixture.Prepare(800);
+            Assert.AreSame(template, fixture.Manual.Template);
+        });
     [TestMethod]
     public void VaultSelectionAndUnavailableSourceKeepTheirBindingsInNarrowLayout() => Sta(() =>
     {

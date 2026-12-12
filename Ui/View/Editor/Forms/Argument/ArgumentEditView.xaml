@@ -6,16 +6,13 @@
         <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentDialogs.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"></Setter>
         <Setter Property="VerticalAlignment" Value="Center"></Setter>
         <Setter Property="HorizontalAlignment" Value="Right"></Setter>
         <Setter Property="TextWrapping" Value="Wrap"></Setter>
         <Setter Property="Margin" Value="15 0 0 0"></Setter>
         <Setter Property="Width" Value="100"></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
         <Style.Triggers>
-          <Trigger Property="fluent:FluentPage.Active" Value="True">
-            <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-          </Trigger>
           <Trigger Property="fluent:FluentPage.Narrow" Value="True">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="TextAlignment" Value="Left" />
@@ -26,21 +23,13 @@
       </Style>
       <Style TargetType="TextBox" BasedOn="{StaticResource TextBoxAccentStyle}">
         <Setter Property="Height" Value="26"></Setter>
-        <Style.Triggers>
-          <Trigger Property="fluent:FluentPage.Active" Value="True">
-            <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-            <Setter Property="MinHeight" Value="32" />
-          </Trigger>
-        </Style.Triggers>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
+        <Setter Property="MinHeight" Value="32" />
       </Style>
       <Style TargetType="PasswordBox" BasedOn="{StaticResource PasswordBoxAccentStyle}">
         <Setter Property="Height" Value="26"></Setter>
-        <Style.Triggers>
-          <Trigger Property="fluent:FluentPage.Active" Value="True">
-            <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-            <Setter Property="MinHeight" Value="32" />
-          </Trigger>
-        </Style.Triggers>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
+        <Setter Property="MinHeight" Value="32" />
       </Style>
       <Style TargetType="CheckBox" BasedOn="{StaticResource CheckBoxAccentStyle}">
         <Setter Property="Margin" Value="10 0 0 0"></Setter>
@@ -49,9 +38,6 @@
         <Setter Property="TextWrapping" Value="WrapWithOverflow"></Setter>
         <Setter Property="Margin" Value="0 3 0 0"></Setter>
         <Setter Property="Foreground" Value="Red"></Setter>
-        <Style.Triggers>
-          <Trigger Property="fluent:FluentPage.Active" Value="True"></Trigger>
-        </Style.Triggers>
       </Style>
     </ResourceDictionary>
   </Window.Resources>

@@ -371,7 +371,7 @@ namespace _1RM
                             { $"App start with - ServerViewStatus", $"{ConfigurationServiceObj.General.ServerViewStatus}" },
                             { $"App start with - ConfirmBeforeClosingSession", $"{ConfigurationServiceObj.General.ConfirmBeforeClosingSession}" },
                             { $"App start with - LauncherEnabled", $"{ConfigurationServiceObj.Launcher.LauncherEnabled}" },
-                            { $"App start with - Theme", $"{ConfigurationServiceObj.Theme.ThemeName}" },
+                            { $"App start with - Theme", $"{ConfigurationServiceObj.Theme.ColorMode}" },
                             { $"App start with - Tray + ShowRecentlySessionInTray", $"{ConfigurationServiceObj.General.ShowRecentlySessionInTray}" },
                             { $"App start with - Windows Hello Enabled", $"{await SecondaryVerificationHelper.GetEnabled()}" },
                             { $"App start with - Language", $"{ConfigurationServiceObj.General.CurrentLanguageCode}" },

@@ -25,15 +25,15 @@
 
     <Style x:Key="Block" TargetType="Grid">
         <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"></Setter>
-        <Setter Property="Width" Value="520"></Setter>
-        <Setter Property="HorizontalAlignment" Value="Left"></Setter>
-        <Setter Property="Margin" Value="15 10 20 10"></Setter>
         <!--<Setter Property="Effect">
             <Setter.Value>
                 <DropShadowEffect BlurRadius="10" Opacity="0.5" ShadowDepth="5"></DropShadowEffect>
             </Setter.Value>
         </Setter>-->
-    <Style.Triggers><Trigger Property="fluent:FluentPage.Active" Value="True"><Setter Property="Width" Value="Auto"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="Margin" Value="0,8"/><Setter Property="MinWidth" Value="0"/></Trigger></Style.Triggers></Style>
+    <Setter Property="Width" Value="Auto"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="Margin" Value="0,8"/>
+    <Setter Property="MinWidth" Value="0"/></Style>
 
     <Style TargetType="controls:BindableAvalonEditor">
         <Setter Property="MinWidth" Value="100"></Setter>
@@ -42,13 +42,11 @@
     </Style>
 
     <Style x:Key="FluentTextBlockTitleColumn" TargetType="TextBlock" BasedOn="{StaticResource TextBlockTitleColumn}">
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+        <Setter Property="TextAlignment" Value="Left"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Margin" Value="0,4,16,4"/>
         <Style.Triggers>
-            <Trigger Property="fluent:FluentPage.Active" Value="True">
-                <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
-                <Setter Property="TextAlignment" Value="Left"/>
-                <Setter Property="HorizontalAlignment" Value="Left"/>
-                <Setter Property="Margin" Value="0,4,16,4"/>
-            </Trigger>
             <Trigger Property="fluent:FluentPage.Narrow" Value="True">
                 <Setter Property="Width" Value="Auto"/>
                 <Setter Property="Margin" Value="0,4,0,8"/>

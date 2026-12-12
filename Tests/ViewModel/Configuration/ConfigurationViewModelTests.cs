@@ -18,7 +18,7 @@ namespace Tests.ViewModel.Configuration
                 SqliteDatabasePath = databasePath, DatabaseCheckPeriod = 73, DatabaseReconnectPeriod = 121
             };
             configuration.PinnedTags.Add("unit-test");
-            configuration.Theme.Fluent.Enabled = true;
+            configuration.Theme.ColorMode = "Dark";
             var service = new ConfigurationService(new KeywordMatchService(), configuration);
             service.Save();
             Assert.IsTrue(File.Exists(AppPathHelper.Instance.ProfileJsonPath));
@@ -28,7 +28,7 @@ namespace Tests.ViewModel.Configuration
             Assert.AreEqual(73, loaded.DatabaseCheckPeriod);
             Assert.AreEqual(121, loaded.DatabaseReconnectPeriod);
             CollectionAssert.AreEqual(configuration.PinnedTags, loaded.PinnedTags);
-            Assert.IsTrue(loaded.Theme.Fluent.Enabled);
+            Assert.AreEqual("Dark", loaded.Theme.ColorMode);
             var reloadedService = ConfigurationService.LoadFromAppPath(new KeywordMatchService());
             Assert.AreEqual(databasePath, reloadedService.LocalDataSource.Path);
             Assert.IsFalse(File.Exists(databasePath), "Saving configuration must not create/open the database.");

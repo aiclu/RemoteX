@@ -33,8 +33,7 @@ public class FluentDataSourceSelectorTests
             var profile = TestInit.CreateDirectory();
             AppPathHelper.Instance = new AppPathHelper(profile, profile);
             var configuration = new _1RM.Service.Configuration();
-            configuration.Theme.Fluent.Enabled = true;
-            configuration.Theme.Fluent.Theme = "Light";
+            configuration.Theme.ColorMode = "Light";
             appearance = new FluentAppearanceService(new ConfigurationService(new KeywordMatchService(), configuration));
             IoC.GetByType = (type, key) => type == typeof(FluentAppearanceService) ? appearance : previousIoC(type, key);
 
@@ -47,7 +46,7 @@ public class FluentDataSourceSelectorTests
             window.Show();
             window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
 
-            Assert.IsTrue(FluentPage.GetActive(window));
+            Assert.IsTrue(FluentPage.GetScope(window));
             var availableWidth = ScreenInfoEx.GetCurrentScreen(window).VirtualWorkingArea.Width - 24;
             Assert.IsTrue(window.ActualWidth >= Math.Min(500, availableWidth) - 1,
                 $"The selector opened at {window.ActualWidth} DIP even though the display had room for the full dialog.");
@@ -64,10 +63,10 @@ public class FluentDataSourceSelectorTests
     });
 
     [DataTestMethod]
-    [DataRow(560.0, 13.0, true)]
-    [DataRow(320.0, 20.0, true)]
-    [DataRow(500.0, 20.0, false)]
-    public void SelectButtonsFitBesideLongSourceDetails(double width, double fontSize, bool fluent) => WpfTestHost.Run(() =>
+    [DataRow(560.0, 13.0)]
+    [DataRow(320.0, 20.0)]
+    [DataRow(500.0, 20.0)]
+    public void SelectButtonsFitBesideLongSourceDetails(double width, double fontSize) => WpfTestHost.Run(() =>
     {
         var resources = CreateResources(fontSize);
         Application.Current.Resources.MergedDictionaries.Add(resources);
@@ -79,13 +78,9 @@ public class FluentDataSourceSelectorTests
             dialog.DataContext = window.DataContext;
             window.Content = null;
             dialog.Resources.MergedDictionaries.Add(window.Resources);
-            if (fluent)
-            {
-                FluentAppearanceService.ApplyPalette(dialog.Resources, dark: false, highContrast: false);
-                FluentAppearanceService.ApplyAliases(dialog.Resources);
-            }
-            FluentPage.SetActive(dialog, fluent);
-            FluentPage.SetNarrow(dialog, fluent && width < 720);
+            FluentAppearanceService.ApplyPalette(dialog.Resources, dark: false, highContrast: false);
+            FluentAppearanceService.ApplyAliases(dialog.Resources);
+            FluentPage.SetNarrow(dialog, width < 720);
             dialog.Resources["FluentDialogBodyMaxHeight"] = 400.0;
 
             dialog.Measure(new Size(width, double.PositiveInfinity));

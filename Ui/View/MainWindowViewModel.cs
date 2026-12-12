@@ -63,8 +63,7 @@ namespace _1RM.View
             {
                 if (SetAndNotifyIfChanged(ref _currentView, value) || ActiveServerViewModel == null)
                 {
-                    FluentOptions.RememberView(value.ToString(),
-                        _ => ConfigurationService.General.ServerViewStatus = value);
+                    ConfigurationService.General.ServerViewStatus = value;
                     IoC.Get<ConfigurationService>().Save();
                     // When switching to TreeView, force rebuild the tree to ensure data is displayed
                     ActiveServerViewModel?.Release();
@@ -88,11 +87,6 @@ namespace _1RM.View
                     }
                     RaisePropertyChanged(nameof(ActiveServerViewModel));
                 }
-                Execute.OnUIThread(() =>
-                {
-                    if (this.View is MainWindowView v)
-                        v.PopupMenu.IsOpen = false;
-                });
             }
         }
 
@@ -192,9 +186,7 @@ namespace _1RM.View
             _appData = appData;
             SourceService = sourceService;
             ConfigurationService = configurationService;
-            CurrentView = IsFluentPreview
-                ? (EnumServerViewStatus)Enum.Parse(typeof(EnumServerViewStatus), FluentPreferences.NormalizeView(FluentOptions.View))
-                : configurationService.General.ServerViewStatus;
+            CurrentView = configurationService.General.ServerViewStatus;
         }
 
         public Action? OnMainWindowViewLoaded = null;
@@ -359,8 +351,6 @@ namespace _1RM.View
                     ShowSetting = true;
                     EditorViewModel = null;
                     IoC.Get<GeneralSettingViewModel>().AppStartAutomatically = SetSelfStartingHelper.IsSelfStart(Assert.APP_NAME);
-                    if (this.View is MainWindowView v)
-                        v.PopupMenu.IsOpen = false;
                 }, o => IsShownList);
             }
         }
@@ -372,8 +362,6 @@ namespace _1RM.View
             {
                 return _cmdGoAboutPage ??= new RelayCommand((o) =>
                 {
-                    if (this.View is MainWindowView v)
-                        v.PopupMenu.IsOpen = false;
                     MaskLayerController.ShowWindowWithMask(AboutViewModel, this);
                 });
             }
@@ -426,8 +414,6 @@ namespace _1RM.View
                 {
                     SetServerOrderBy(o);
                     ActiveServerViewModel.ApplySort();
-                    if (this.View is MainWindowView v)
-                        v.PopupMenu.IsOpen = false;
                 });
             }
         }

@@ -17,94 +17,14 @@
         <StackPanel>
             <TextBlock Text="{DynamicResource FluentAppearance}" Style="{StaticResource FluentBlockTitleColumn}"/>
             <StackPanel Margin="0,0,0,16">
-                <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Appearance.IsFluentPreview, Mode=TwoWay}" MinWidth="200" MaxWidth="300" HorizontalAlignment="Left">
- <ComboBoxItem Content="{DynamicResource FluentClassic}"><ComboBoxItem.Tag><system:Boolean>False</system:Boolean></ComboBoxItem.Tag></ComboBoxItem>
- <ComboBoxItem Content="{DynamicResource FluentPreview}"><ComboBoxItem.Tag><system:Boolean>True</system:Boolean></ComboBoxItem.Tag></ComboBoxItem>
- </ComboBox>
                 <ComboBox Margin="0,8,0,0" MaxWidth="300" HorizontalAlignment="Left" MinWidth="200"
-                          IsEnabled="{Binding Appearance.IsFluentPreview}" SelectedValuePath="Tag"
+                          SelectedValuePath="Tag"
                           SelectedValue="{Binding Appearance.FluentTheme, Mode=TwoWay}">
                     <ComboBoxItem Tag="System" Content="{DynamicResource FluentSystem}"/>
                     <ComboBoxItem Tag="Light" Content="{DynamicResource FluentLight}"/>
                     <ComboBoxItem Tag="Dark" Content="{DynamicResource FluentDark}"/>
                 </ComboBox>
-                <TextBlock Text="{DynamicResource FluentClassicThemeHint}" TextWrapping="Wrap" Margin="0,12,0,0"
-                           Foreground="{DynamicResource BackgroundTextBrush}"/>
             </StackPanel>
-
-            <TextBlock Text="{DynamicResource Theme}" Style="{StaticResource FluentBlockTitleColumn}" />
-
-            <Grid Style="{StaticResource FluentGridOneRow}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                    <ColumnDefinition MinWidth="280" SharedSizeGroup="ThemeColumn2"></ColumnDefinition>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-
-                <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="{DynamicResource Theme}"></TextBlock>
-
-                <ComboBox Grid.Column="1"
-                          ItemsSource="{Binding ThemeList}"
-                          SelectedItem="{Binding ThemeName}">
-                </ComboBox>
-
-                <Button Grid.Column="2" HorizontalAlignment="Left" Margin="5 0 0 0" Style="{StaticResource FluentPageButton}" Content="{DynamicResource Reset}" Command="{Binding CmdResetTheme}"></Button>
-            </Grid>
-
-
-            <TextBlock Text="{DynamicResource Custom}" Style="{StaticResource FluentBlockTitleColumn}" />
-
-            <Grid Width="450" HorizontalAlignment="Left">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="40"></RowDefinition>
-                    <RowDefinition Height="40"></RowDefinition>
-                    <RowDefinition Height="40"></RowDefinition>
-                    <RowDefinition Height="40"></RowDefinition>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                    <ColumnDefinition Width="50"></ColumnDefinition>
-                    <ColumnDefinition></ColumnDefinition>
-                    <ColumnDefinition></ColumnDefinition>
-                    <ColumnDefinition></ColumnDefinition>
-                    <ColumnDefinition></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <Grid.Resources>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-                        <Setter Property="TextAlignment" Value="Center"></Setter>
-                        <Setter Property="VerticalAlignment" Value="Center"></Setter>
-                        <Setter Property="HorizontalAlignment" Value="Left"></Setter>
-                    </Style>
-                    <Style TargetType="{x:Type colorPickerWpf:ColorPickRowPopup}">
-                        <Setter Property="VerticalAlignment" Value="Center"></Setter>
-                        <Setter Property="HorizontalAlignment" Value="Left"></Setter>
-                        <Setter Property="HexVisible" Value="Collapsed"></Setter>
-                    </Style>
-                </Grid.Resources>
-
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="{DynamicResource Normal}"></TextBlock>
-                <TextBlock Grid.Row="0" Grid.Column="3" Text="{DynamicResource Lighter}"></TextBlock>
-                <TextBlock Grid.Row="0" Grid.Column="4" Text="{DynamicResource Darker}"></TextBlock>
-                <TextBlock Grid.Row="0" Grid.Column="5" Text="{DynamicResource Font}"></TextBlock>
-
-                <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Grid.Row="1" Grid.Column="0" Text="{DynamicResource Color1}"></TextBlock>
-                <colorPickerWpf:ColorPickRowPopup Grid.Row="1" Grid.Column="2" HexColor="{Binding PrimaryMidColor}" />
-                <colorPickerWpf:ColorPickRowPopup Grid.Row="1" Grid.Column="3" HexColor="{Binding PrimaryLightColor}" />
-                <colorPickerWpf:ColorPickRowPopup Grid.Row="1" Grid.Column="4" HexColor="{Binding PrimaryDarkColor}" />
-                <colorPickerWpf:ColorPickRowPopup Grid.Row="1" Grid.Column="5" HexColor="{Binding PrimaryTextColor}" />
-
-                <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Grid.Row="2" Grid.Column="0" Text="{DynamicResource Color2}"></TextBlock>
-                <colorPickerWpf:ColorPickRowPopup Grid.Row="2" Grid.Column="2" HexColor="{Binding AccentMidColor}" />
-                <colorPickerWpf:ColorPickRowPopup Grid.Row="2" Grid.Column="3" HexColor="{Binding AccentLightColor}" />
-                <colorPickerWpf:ColorPickRowPopup Grid.Row="2" Grid.Column="4" HexColor="{Binding AccentDarkColor}" />
-                <colorPickerWpf:ColorPickRowPopup Grid.Row="2" Grid.Column="5" HexColor="{Binding AccentTextColor}" />
-
-                <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Grid.Row="3" Grid.Column="0" Text="{DynamicResource Background}"></TextBlock>
-                <colorPickerWpf:ColorPickRowPopup Grid.Row="3" Grid.Column="2" HexColor="{Binding BackgroundColor}" />
-                <colorPickerWpf:ColorPickRowPopup Grid.Row="3" Grid.Column="5" HexColor="{Binding BackgroundTextColor}" />
-            </Grid>
-
-
 
             <TextBlock Text="Font" Style="{StaticResource FluentBlockTitleColumn}" />
 

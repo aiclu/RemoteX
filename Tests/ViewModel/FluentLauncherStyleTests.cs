@@ -214,8 +214,6 @@ public class FluentLauncherStyleTests
                 using var file = File.Create(path); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(image)); encoder.Save(file); TestContext.AddResultFile(path);
             }
         }
-        fixture.Prepare(fluent: false);
-        Assert.IsNotNull(fixture.Result(0).Template.FindName("GridHighLight", fixture.Result(0)), "Classic template must be restored.");
-        Assert.AreEqual(40.0, FluentLauncher.GetRowHeight(fixture.View));
+        Assert.IsTrue(FluentLauncher.GetRowHeight(fixture.View) >= 44);
     });
 }

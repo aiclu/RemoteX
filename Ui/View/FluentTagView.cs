@@ -6,7 +6,7 @@ using _1RM.Model;
 
 namespace _1RM.View;
 
-// Never sort the default view: classic tag bars share the source collection.
+// Never sort the default view: other tag views share the source collection.
 internal sealed class FluentTagView : IDisposable
 {
     internal ListCollectionView View { get; }

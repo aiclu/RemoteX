@@ -17,7 +17,7 @@
 
             <StackPanel>
 
-                <TextBlock Text="{DynamicResource system_options_general_title}"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource FluentBlockTitleColumn}"><Style.Triggers><Trigger Property="fluent:FluentPage.Active" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                <TextBlock Text="{DynamicResource system_options_general_title}"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource FluentBlockTitleColumn}"><Setter Property="Visibility" Value="Collapsed"/></Style></TextBlock.Style></TextBlock>
 
                 <Grid Style="{StaticResource FluentGridOneRow}" Margin="0">
                     <Grid.ColumnDefinitions>

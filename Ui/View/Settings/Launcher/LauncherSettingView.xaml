@@ -19,7 +19,7 @@
 
         <StackPanel>
 
-            <TextBlock Text="{DynamicResource Launcher}"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource FluentBlockTitleColumn}"><Style.Triggers><Trigger Property="fluent:FluentPage.Active" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+            <TextBlock Text="{DynamicResource Launcher}"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource FluentBlockTitleColumn}"><Setter Property="Visibility" Value="Collapsed"/></Style></TextBlock.Style></TextBlock>
 
             <Grid Style="{StaticResource FluentGridOneRow}">
                 <Grid.ColumnDefinitions>
@@ -84,7 +84,7 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" >
-                        <Grid><Grid.Style><Style TargetType="Grid"><Setter Property="MinWidth" Value="650"/><Style.Triggers><Trigger Property="fluent:FluentPage.Active" Value="True"><Setter Property="MinWidth" Value="0"/></Trigger></Style.Triggers></Style></Grid.Style>
+                        <Grid><Grid.Style><Style TargetType="Grid"><Setter Property="MinWidth" Value="0"/></Style></Grid.Style>
                             <Grid.Resources>
                                 <DataTemplate x:Key="DataTemplateForMatcher" DataType="service:MatchProviderInfo">
                                     <Grid Margin=" 0 0 5 15">

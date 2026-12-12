@@ -10,5 +10,5 @@
                    ResizeMode="NoResize"
                    WindowStartupLocation="CenterScreen"
                    Title="FullScreenWindowView" Height="480" Width="600">
-    <Window.Style><Style TargetType="{x:Type styles:WindowBase}"><Setter Property="Background" Value="{DynamicResource PrimaryMidBrush}"/><Style.Triggers><Trigger Property="host:FluentSessionAppearance.Active" Value="True"><Setter Property="Background" Value="{DynamicResource FluentCanvas}"/></Trigger></Style.Triggers></Style></Window.Style>
+    <Window.Style><Style TargetType="{x:Type styles:WindowBase}"><Setter Property="Background" Value="{DynamicResource FluentCanvas}"/></Style></Window.Style>
 </styles:WindowBase>

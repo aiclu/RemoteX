@@ -148,40 +148,11 @@ namespace _1RM.Service
 
     public class ThemeConfig
     {
-        public FluentPreferences Fluent { get; set; } = new FluentPreferences();
-
-        public string ThemeName = "Dark";
-
-        public string PrimaryMidColor = "#323233";
-        public string PrimaryLightColor = "#474748";
-        public string PrimaryDarkColor = "#2d2d2d";
-        public string PrimaryTextColor = "#cccccc";
-
-        public string AccentMidColor = "#FF007ACC";
-        public string AccentLightColor = "#FF32A7F4";
-        public string AccentDarkColor = "#FF0061A3";
-        public string AccentTextColor = "#FFFFFFFF";
-
-        public string BackgroundColor = "#1e1e1e";
-        public string BackgroundTextColor = "#cccccc";
+        public string ColorMode { get; set; } = "System";
 
         public string FontFamily = "Microsoft YaHei";
         public int FontSize = 12;
 
-        #region GetColor
-        public System.Windows.Media.Color GetPrimaryMidColor => ColorAndBrushHelper.HexColorToMediaColor(PrimaryMidColor);
-        public System.Windows.Media.Color GetPrimaryLightColor => ColorAndBrushHelper.HexColorToMediaColor(PrimaryLightColor);
-        public System.Windows.Media.Color GetPrimaryDarkColor => ColorAndBrushHelper.HexColorToMediaColor(PrimaryDarkColor);
-        public System.Windows.Media.Color GetPrimaryTextColor => ColorAndBrushHelper.HexColorToMediaColor(PrimaryTextColor);
-
-        public System.Windows.Media.Color GetAccentMidColor => ColorAndBrushHelper.HexColorToMediaColor(AccentMidColor);
-        public System.Windows.Media.Color GetAccentLightColor => ColorAndBrushHelper.HexColorToMediaColor(AccentLightColor);
-        public System.Windows.Media.Color GetAccentDarkColor => ColorAndBrushHelper.HexColorToMediaColor(AccentDarkColor);
-        public System.Windows.Media.Color GetAccentTextColor => ColorAndBrushHelper.HexColorToMediaColor(AccentTextColor);
-
-        public System.Windows.Media.Color GetBackgroundColor => ColorAndBrushHelper.HexColorToMediaColor(BackgroundColor);
-        public System.Windows.Media.Color GetBackgroundTextColor => ColorAndBrushHelper.HexColorToMediaColor(BackgroundTextColor);
-        #endregion
     }
 
     public class Configuration
@@ -204,15 +175,29 @@ namespace _1RM.Service
         public List<string> PinnedTags { get; set; } = new List<string>();
         public static Configuration? Load(string path)
         {
-            var tmp = JsonConvert.DeserializeObject<Configuration>(File.ReadAllText(path));
+            var json = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(path));
+            var tmp = json.ToObject<Configuration>();
+            if (tmp != null)
+            {
+                tmp.General ??= new GeneralConfig();
+                tmp.Theme ??= new ThemeConfig();
+                // Prior versions kept independent home views for classic and Fluent.
+                if ((json["Theme"] as Newtonsoft.Json.Linq.JObject)?["Fluent"] is Newtonsoft.Json.Linq.JObject legacy &&
+                    (bool?)legacy["Enabled"] == true)
+                {
+                    tmp.Theme.ColorMode = FluentPreferences.NormalizeTheme((string?)legacy["Theme"]);
+                    tmp.General.ServerViewStatus = Enum.Parse<EnumServerViewStatus>(
+                        FluentPreferences.NormalizeView((string?)legacy["View"]));
+                }
+            }
             tmp?.RegulateTheme();
             return tmp;
         }
 
         private void RegulateTheme()
         {
-            if (string.IsNullOrEmpty(Theme.ThemeName))
-                Theme.ThemeName = "Dark";
+            Theme.ColorMode = FluentPreferences.NormalizeTheme(Theme.ColorMode);
+            if (!Enum.IsDefined(General.ServerViewStatus)) General.ServerViewStatus = EnumServerViewStatus.List;
 
             if (Theme.FontSize < 10)
                 Theme.FontSize = 10;

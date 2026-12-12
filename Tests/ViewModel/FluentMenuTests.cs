@@ -33,31 +33,15 @@ namespace Tests.ViewModel
             if (failure != null) throw failure;
         }
         [TestMethod]
-        public void ActualMenuStyleCollapsesWithoutPlaceholderAndRestoresClassic() => Sta(() =>
+        public void TitleBarHasOnlyWindowControls()
         {
-            var source = ReadView("MainWindowView.xaml");
-            var element = source.Descendants(Presentation + "Grid").Single(e => (string?)e.Attribute(Xaml + "Name") == "MainMenuChrome");
-            var styleXml = new XElement(element.Element(Presentation + "Grid.Style")!.Element(Presentation + "Style")!);
-            var grid = new Grid { Width = 45, Height = 35, Style = (Style)XamlReader.Parse(styleXml.ToString()) };
-            foreach (var enabled in new[] { false, true, false })
-            {
-                grid.DataContext = new { IsFluentPreview = enabled };
-                grid.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-                grid.Measure(new Size(100, 100));
-                Assert.AreEqual(enabled ? Visibility.Collapsed : Visibility.Visible, grid.Visibility);
-                Assert.AreEqual(enabled ? 0.0 : 45.0, grid.DesiredSize.Width);
-            }
-        });
-        [TestMethod]
-        public void ResetKeepsPopupBindingAndClearsToggleWithoutExecutingCommands() => Sta(() =>
-        {
-            var popup = new Popup();
-            popup.SetBinding(Popup.IsOpenProperty, new Binding("Value") { Source = new { Value = false }, Mode = BindingMode.OneWay });
-            var toggle = new CheckBox { IsChecked = true };
-            MainWindowView.ResetClassicMenu(popup, toggle);
-            Assert.IsFalse(popup.IsOpen); Assert.AreEqual(false, toggle.IsChecked);
-            Assert.IsNotNull(BindingOperations.GetBindingExpression(popup, Popup.IsOpenProperty));
-        });
+            var view = ReadView("MainWindowView.xaml");
+            var chrome = view.Descendants(Presentation + "StackPanel").Single(e => (string?)e.Attribute(Xaml + "Name") == "ChromeButtons");
+            CollectionAssert.AreEqual(new[] { "BtnMinimize", "BtnMaximize", "BtnClose" },
+                chrome.Elements().Select(e => (string?)e.Attribute("Name")).ToArray());
+            Assert.IsFalse(view.Descendants(Presentation + "Popup").Any());
+        }
+
         [TestMethod]
         public void FluentMenuReusesExitAndIdSortCommands()
         {
@@ -197,7 +181,7 @@ namespace Tests.ViewModel
             Assert.AreEqual("研发 #RDP", search.Text);
         });
         [TestMethod]
-        public void ProtocolStyleUsesDynamicPaletteAndRestoresClassicTemplate() => Sta(() =>
+        public void ProtocolStyleUsesDynamicPaletteAndTracksSelection() => Sta(() =>
         {
             var forms = ReadView("../Resources/Theme/FluentForms.xaml");
             var template = (ControlTemplate)ParseElement(forms.Root!.Elements().Single(e => (string?)e.Attribute(Xaml + "Key") == "FluentProtocolItemTemplate"), forms);
@@ -211,12 +195,9 @@ namespace Tests.ViewModel
             wrapper.AddFirst(new XElement(Presentation + "ControlTemplate", new XAttribute(Xaml + "Key", "FluentProtocolItemTemplate"), new XAttribute("TargetType", "ListBoxItem")));
             var resources = (ResourceDictionary)ParseElement(wrapper, source);
             var style = (Style)resources[typeof(ListBoxItem)];
-            var fluentTrigger = (Trigger)style.Triggers[0];
-            ((Setter)fluentTrigger.Setters.Cast<Setter>().Single(s => s.Property == Control.TemplateProperty)).Value = template;
+            ((Setter)style.Setters.Cast<Setter>().Single(s => s.Property == Control.TemplateProperty)).Value = template;
             var item = new ListBoxItem { Resources = resources, Style = style, Content = "SSH" };
             item.Resources["FluentText"] = System.Windows.Media.Brushes.Black;
-            var classic = item.Template;
-            FluentPage.SetActive(item, true);
             Assert.AreSame(template, item.Template);
             Assert.AreSame(System.Windows.Media.Brushes.Black, item.Foreground);
             item.Resources["FluentText"] = System.Windows.Media.Brushes.White;
@@ -228,8 +209,8 @@ namespace Tests.ViewModel
             Assert.AreEqual(Visibility.Visible, mark.Visibility);
             Assert.AreEqual(FontWeights.SemiBold, item.FontWeight);
             Assert.IsTrue(item.MinHeight >= 36);
-            FluentPage.SetActive(item, false);
-            Assert.AreSame(classic, item.Template);
+            item.IsSelected = false;
+            Assert.AreEqual(Visibility.Collapsed, mark.Visibility);
         });
     }
 }

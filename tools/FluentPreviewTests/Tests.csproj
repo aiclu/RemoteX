@@ -1,13 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><IsPackable>false</IsPackable><NuGetAudit>false</NuGetAudit></PropertyGroup>
+ <PropertyGroup><TargetFramework>net10.0-windows10.0.19041.0</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><IsPackable>false</IsPackable><NuGetAudit>false</NuGetAudit></PropertyGroup>
  <ItemGroup>
-  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.11.0"/>
-  <PackageReference Include="MSTest.TestAdapter" Version="2.2.7"/>
-  <PackageReference Include="MSTest.TestFramework" Version="2.2.7"/>
-  <Reference Include="RemoteX"><HintPath>../../Ui/bin/FluentDialogsTest/RemoteX.dll</HintPath></Reference>
-  <Reference Include="Stylet"><HintPath>../../Ui/bin/FluentDialogsTest/Stylet.dll</HintPath></Reference>
-  <Reference Include="Shawn.Utils"><HintPath>../../Ui/bin/FluentDialogsTest/Shawn.Utils.dll</HintPath></Reference>
-  <Reference Include="Shawn.Utils.WpfResources"><HintPath>../../Ui/bin/FluentDialogsTest/Shawn.Utils.WpfResources.dll</HintPath></Reference>
+  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0"/>
+  <PackageReference Include="MSTest.TestAdapter" Version="3.6.4"/>
+  <PackageReference Include="MSTest.TestFramework" Version="3.6.4"/>
+  <ProjectReference Include="../../Ui/Ui.csproj"/>
+  <Compile Include="../../Tests/WpfTestHost.cs" Link="WpfTestHost.cs"/>
   <Compile Include="../../Tests/ViewModel/FluentPageTests.cs" Link="FluentPageTests.cs"/>
   <Compile Include="../../Tests/ViewModel/FluentMenuTests.cs" Link="FluentMenuTests.cs"/>
   <Compile Include="../../Tests/ViewModel/FluentLauncherMetricsTests.cs" Link="FluentLauncherMetricsTests.cs"/>

@@ -6,13 +6,10 @@
         <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentDialogs.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-        <Setter Property="Foreground" Value="{DynamicResource BackgroundTextBrush}"></Setter>
         <Setter Property="VerticalAlignment" Value="Center"></Setter>
         <Setter Property="TextWrapping" Value="Wrap"></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
         <Style.Triggers>
-          <Trigger Property="fluent:FluentPage.Active" Value="True">
-            <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-          </Trigger>
           <Trigger Property="fluent:FluentPage.Narrow" Value="True">
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Width" Value="Auto" />
@@ -21,12 +18,8 @@
       </Style>
       <Style TargetType="TextBox" BasedOn="{StaticResource TextBoxAccentStyle}">
         <Setter Property="Margin" Value="0 5 0 15"></Setter>
-        <Style.Triggers>
-          <Trigger Property="fluent:FluentPage.Active" Value="True">
-            <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-            <Setter Property="MinHeight" Value="32" />
-          </Trigger>
-        </Style.Triggers>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
+        <Setter Property="MinHeight" Value="32" />
       </Style>
     </ResourceDictionary>
   </Window.Resources>
@@ -79,13 +72,11 @@
             <TextBlock Text="{Binding ValidateMessage}" Margin="5" Foreground="Red" HorizontalAlignment="Center">
               <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
+                  <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
                   <Style.Triggers>
                     <DataTrigger Binding="{Binding ValidateMessage}" Value="">
                       <Setter Property="Visibility" Value="Collapsed"></Setter>
                     </DataTrigger>
-                    <Trigger Property="fluent:FluentPage.Active" Value="True">
-                      <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-                    </Trigger>
                     <Trigger Property="fluent:FluentPage.Narrow" Value="True">
                       <Setter Property="TextWrapping" Value="Wrap" />
                       <Setter Property="Width" Value="Auto" />

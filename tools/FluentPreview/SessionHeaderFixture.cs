@@ -128,13 +128,6 @@ public sealed class SessionHeaderFixture : IDisposable
         SelectedItem = Items[0];
         View.DataContext = this;
     }
-    public void SetFluent(bool enabled)
-    {
-        // Just like production: scope the header, not the remote-content presenter.
-        FluentPage.SetActive(View, false);
-        FluentPage.SetActive(Header, enabled);
-        FluentPage.SetActive(WindowButtons, enabled);
-    }
     public void Layout(double width = 1080, double height = 120)
     {
         View.Measure(new Size(width, height)); View.Arrange(new Rect(0, 0, width, height)); View.UpdateLayout();

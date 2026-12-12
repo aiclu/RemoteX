@@ -15,44 +15,34 @@
     </ControlTemplate.Triggers>
   </ControlTemplate>
   <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-    <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-      </Trigger>
-    </Style.Triggers>
+    <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
   </Style>
   <Style x:Key="FluentEditorRowGrid" TargetType="Grid" BasedOn="{StaticResource EditorRowGrid}">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Margin" Value="0,0,0,12" />
     <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="MinWidth" Value="0" />
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Margin" Value="0,0,0,12" />
-      </Trigger>
       <Trigger Property="view:FluentPage.Narrow" Value="True">
         <Setter Property="view:FluentFieldLayout.Enabled" Value="True" />
       </Trigger>
     </Style.Triggers>
   </Style>
   <Style x:Key="FluentGridOneRow" TargetType="Grid" BasedOn="{StaticResource GridOneRow}">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Margin" Value="0,0,0,12" />
     <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="MinWidth" Value="0" />
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Margin" Value="0,0,0,12" />
-      </Trigger>
       <Trigger Property="view:FluentPage.Narrow" Value="True">
         <Setter Property="view:FluentFieldLayout.Enabled" Value="True" />
       </Trigger>
     </Style.Triggers>
   </Style>
   <Style x:Key="FluentEditorRowGridTitle" TargetType="TextBlock" BasedOn="{StaticResource EditorRowGridTitle}">
+    <Setter Property="Height" Value="Auto" />
+    <Setter Property="TextAlignment" Value="Left" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,4,16,4" />
     <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="Height" Value="Auto" />
-        <Setter Property="TextAlignment" Value="Left" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="0,4,16,4" />
-      </Trigger>
       <Trigger Property="view:FluentPage.Narrow" Value="True">
         <Setter Property="Width" Value="Auto" />
         <Setter Property="Margin" Value="0,4,0,8" />
@@ -60,13 +50,11 @@
     </Style.Triggers>
   </Style>
   <Style x:Key="FluentEditorRowGridTitle2" TargetType="TextBlock" BasedOn="{StaticResource EditorRowGridTitle2}">
+    <Setter Property="Height" Value="Auto" />
+    <Setter Property="TextAlignment" Value="Left" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,4,16,4" />
     <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="Height" Value="Auto" />
-        <Setter Property="TextAlignment" Value="Left" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="0,4,16,4" />
-      </Trigger>
       <Trigger Property="view:FluentPage.Narrow" Value="True">
         <Setter Property="Width" Value="Auto" />
         <Setter Property="Margin" Value="0,4,0,8" />
@@ -74,13 +62,11 @@
     </Style.Triggers>
   </Style>
   <Style x:Key="FluentEditorRowGridTitleFollowing" TargetType="TextBlock" BasedOn="{StaticResource EditorRowGridTitleFollowing}">
+    <Setter Property="Height" Value="Auto" />
+    <Setter Property="TextAlignment" Value="Left" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,4,16,4" />
     <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="Height" Value="Auto" />
-        <Setter Property="TextAlignment" Value="Left" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="0,4,16,4" />
-      </Trigger>
       <Trigger Property="view:FluentPage.Narrow" Value="True">
         <Setter Property="Width" Value="Auto" />
         <Setter Property="Margin" Value="0,4,0,8" />
@@ -88,13 +74,11 @@
     </Style.Triggers>
   </Style>
   <Style x:Key="FluentTextBlockTitleColumn" TargetType="TextBlock" BasedOn="{StaticResource TextBlockTitleColumn}">
+    <Setter Property="Height" Value="Auto" />
+    <Setter Property="TextAlignment" Value="Left" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,4,16,4" />
     <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="Height" Value="Auto" />
-        <Setter Property="TextAlignment" Value="Left" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="0,4,16,4" />
-      </Trigger>
       <Trigger Property="view:FluentPage.Narrow" Value="True">
         <Setter Property="Width" Value="Auto" />
         <Setter Property="Margin" Value="0,4,0,8" />
@@ -102,15 +86,13 @@
     </Style.Triggers>
   </Style>
   <Style x:Key="FluentBlockTitleColumn" TargetType="TextBlock" BasedOn="{StaticResource BlockTitleColumn}">
+    <Setter Property="Height" Value="Auto" />
+    <Setter Property="TextAlignment" Value="Left" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,16,0,12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Width" Value="Auto" />
     <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="Height" Value="Auto" />
-        <Setter Property="TextAlignment" Value="Left" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="0,16,0,12" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Width" Value="Auto" />
-      </Trigger>
       <Trigger Property="view:FluentPage.Narrow" Value="True">
         <Setter Property="Width" Value="Auto" />
         <Setter Property="Margin" Value="0,4,0,8" />
@@ -118,15 +100,13 @@
     </Style.Triggers>
   </Style>
   <Style x:Key="FluentEditorGroupTextBlockTitle" TargetType="TextBlock" BasedOn="{StaticResource EditorGroupTextBlockTitle}">
+    <Setter Property="Height" Value="Auto" />
+    <Setter Property="TextAlignment" Value="Left" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,16,0,12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Width" Value="Auto" />
     <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="Height" Value="Auto" />
-        <Setter Property="TextAlignment" Value="Left" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="0,16,0,12" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Width" Value="Auto" />
-      </Trigger>
       <Trigger Property="view:FluentPage.Narrow" Value="True">
         <Setter Property="Width" Value="Auto" />
         <Setter Property="Margin" Value="0,4,0,8" />
@@ -150,46 +130,30 @@
     </Style.Triggers>
   </Style>
   <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-    <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-        <Setter Property="Background" Value="{DynamicResource FluentSurface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}" />
-      </Trigger>
-    </Style.Triggers>
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
+    <Setter Property="Background" Value="{DynamicResource FluentSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}" />
   </Style>
   <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-    <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-        <Setter Property="Background" Value="{DynamicResource FluentSurface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}" />
-      </Trigger>
-    </Style.Triggers>
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
+    <Setter Property="Background" Value="{DynamicResource FluentSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}" />
   </Style>
   <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-    <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-      </Trigger>
-    </Style.Triggers>
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
   </Style>
   <Style TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
-    <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-        <Setter Property="Background" Value="{DynamicResource FluentSurface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}" />
-      </Trigger>
-    </Style.Triggers>
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
+    <Setter Property="Background" Value="{DynamicResource FluentSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}" />
   </Style>
   <ControlTemplate x:Key="FluentPageButtonTemplate" TargetType="Button">
     <Border x:Name="Chrome" CornerRadius="6" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
@@ -211,15 +175,11 @@
     </ControlTemplate.Triggers>
   </ControlTemplate>
   <Style x:Key="FluentPageButton" TargetType="Button" BasedOn="{StaticResource ButtonPrimaryStyle}">
-    <Style.Triggers>
-      <Trigger Property="view:FluentPage.Active" Value="True">
-        <Setter Property="Template" Value="{StaticResource FluentPageButtonTemplate}" />
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Padding" Value="10,4" />
-        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-        <Setter Property="Background" Value="{DynamicResource FluentSurface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}" />
-      </Trigger>
-    </Style.Triggers>
+    <Setter Property="Template" Value="{StaticResource FluentPageButtonTemplate}" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
+    <Setter Property="Background" Value="{DynamicResource FluentSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}" />
   </Style>
 </ResourceDictionary>

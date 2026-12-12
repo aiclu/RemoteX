@@ -65,6 +65,7 @@ namespace _1RM
         protected override void OnStartup(StartupEventArgs e)
         {
             ResourceDictionary = this.Resources;
+            _1RM.Service.FluentAppearanceService.ApplyColors(Resources, "System");
             base.OnStartup(e);
 
             // First, make a sound (one second of silence) in the main window

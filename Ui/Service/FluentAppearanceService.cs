@@ -13,7 +13,6 @@ namespace _1RM.Service
         private EventHandler? _changed;
         private bool _disposed;
         public FluentAppearanceService(ConfigurationService configuration) => _configuration = configuration;
-        public bool Enabled => _configuration.Theme.Fluent?.Enabled == true;
         public event EventHandler Changed
         {
             add
@@ -39,10 +38,11 @@ namespace _1RM.Service
             var dispatcher = Application.Current?.Dispatcher;
             if (_disposed || dispatcher == null || dispatcher.HasShutdownStarted) return;
             if (!dispatcher.CheckAccess()) { dispatcher.BeginInvoke(new Action(NotifyChanged)); return; }
+            if (Application.Current is { } app) ApplyColors(app.Resources, _configuration.Theme.ColorMode);
             _changed?.Invoke(this, EventArgs.Empty);
         }
         public void ApplyPalette(ResourceDictionary resources) => ApplyPalette(resources,
-            FluentPreferences.UseDark(_configuration.Theme.Fluent?.Theme, SystemUsesLight()), SystemParameters.HighContrast);
+            FluentPreferences.UseDark(_configuration.Theme.ColorMode, SystemUsesLight()), SystemParameters.HighContrast);
 
         internal static void ApplyPalette(ResourceDictionary resources, bool dark, bool highContrast)
         {
@@ -59,6 +59,14 @@ namespace _1RM.Service
             resources["FluentSelection"] = highContrast ? SystemColors.HighlightBrush : ColorBrush(dark ? "#293F49" : "#E7F0F8");
             resources["FluentSelectionText"] = highContrast ? SystemColors.HighlightTextBrush : resources["FluentText"];
         }
+        internal static void ApplyColors(ResourceDictionary resources, string? mode)
+        {
+            ApplyPalette(resources, FluentPreferences.UseDark(mode, SystemUsesLight()), SystemParameters.HighContrast);
+            ApplyAliases(resources);
+            resources["PrimaryColor"] = resources["AccentMidColor"];
+            resources["DarkPrimaryColor"] = resources["AccentDarkColor"];
+        }
+
         internal static void ApplyAliases(ResourceDictionary resources)
         {
             foreach (var pair in new[] {

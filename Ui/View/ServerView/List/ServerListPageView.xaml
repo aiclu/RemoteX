@@ -126,13 +126,13 @@
                                                   SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
                             </Grid>
                             <ControlTemplate.Triggers>
-                                <Trigger Property="view:FluentWorkspace.IsPreview" Value="True">
+                                <Trigger Property="view:FluentWorkspace.IsCompactList" Value="True">
                                     <Setter TargetName="SelectedIndicator" Property="Opacity" Value="0.10"/>
                                     <Setter TargetName="SelectedIndicator" Property="CornerRadius" Value="4"/>
                                 </Trigger>
                                 <MultiTrigger>
                                     <MultiTrigger.Conditions>
-                                        <Condition Property="view:FluentWorkspace.IsPreview" Value="True"/>
+                                        <Condition Property="view:FluentWorkspace.IsCompactList" Value="True"/>
                                         <Condition Property="IsMouseOver" Value="True"/>
                                     </MultiTrigger.Conditions>
                                     <Setter TargetName="GridContainer" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
@@ -140,7 +140,7 @@
                                 </MultiTrigger>
                                 <MultiTrigger>
                                     <MultiTrigger.Conditions>
-                                        <Condition Property="view:FluentWorkspace.IsPreview" Value="True"/>
+                                        <Condition Property="view:FluentWorkspace.IsCompactList" Value="True"/>
                                         <Condition Property="IsKeyboardFocusWithin" Value="True"/>
                                     </MultiTrigger.Conditions>
                                     <Setter TargetName="GridContainer" Property="BorderBrush" Value="{DynamicResource AccentMidBrush}"/>
@@ -218,7 +218,7 @@
                                                     CacheLengthUnit="Item">
                                 <VirtualizingStackPanel.Style><Style TargetType="VirtualizingStackPanel">
                                     <Setter Property="Margin" Value="0,0,0,30"/>
-                                    <Style.Triggers><Trigger Property="view:FluentWorkspace.IsPreview" Value="True"><Setter Property="Margin" Value="0"/></Trigger></Style.Triggers>
+                                    <Style.Triggers><Trigger Property="view:FluentWorkspace.IsCompactList" Value="True"><Setter Property="Margin" Value="0"/></Trigger></Style.Triggers>
                                 </Style></VirtualizingStackPanel.Style>
                             </VirtualizingStackPanel>
                         </ItemsPanelTemplate>
@@ -232,13 +232,11 @@
                 </Setter>
 
                 <Style.Triggers>
-                    <MultiTrigger><MultiTrigger.Conditions>
-                        <Condition Property="view:FluentPage.Active" Value="True"/><Condition Property="IsGrouping" Value="True"/>
-                    </MultiTrigger.Conditions>
+                    <Trigger Property="IsGrouping" Value="True">
                         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
                         <Setter Property="Padding" Value="0"/><Setter Property="Template" Value="{DynamicResource FluentHomeItemsTemplate}"/>
-                    </MultiTrigger>
-                    <Trigger Property="view:FluentWorkspace.IsPreview" Value="True">
+                    </Trigger>
+                    <Trigger Property="view:FluentWorkspace.IsCompactList" Value="True">
                         <Setter Property="ItemTemplate" Value="{StaticResource FluentListTemplate}"/>
                         <Setter Property="Margin" Value="0"/>
                         <Setter Property="Padding" Value="0"/><Setter Property="Template" Value="{DynamicResource FluentHomeItemsTemplate}"/>
@@ -253,13 +251,10 @@
                                         <controls2:VirtualizingWrapPanel.Style><Style TargetType="controls2:VirtualizingWrapPanel">
                                             <Setter Property="Margin" Value="15,10,0,20"/>
                                             <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ListBox}}"/>
-                                            <Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions>
-                                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentPage.Active)}" Value="True"/>
-                                                <Condition Binding="{Binding IsGrouping, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True"/>
-                                            </MultiDataTrigger.Conditions>
+                                            <Style.Triggers><DataTrigger Binding="{Binding IsGrouping, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True">
                                                 <!-- Use the card body's measured width, excluding the source border, padding and scrollbar. -->
                                                 <Setter Property="Width" Value="Auto"/><Setter Property="Margin" Value="4,8,4,8"/>
-                                            </MultiDataTrigger></Style.Triggers>
+                                            </DataTrigger></Style.Triggers>
                                         </Style></controls2:VirtualizingWrapPanel.Style>
                                     </controls2:VirtualizingWrapPanel>
                                 </ItemsPanelTemplate>
@@ -271,10 +266,10 @@
                 </Style.Triggers>
             </Style>
             <serverView:NameMaxWidthConverter x:Key="NameMaxWidthConverter" />
-            <Style x:Key="ClassicOnboarding" TargetType="Border">
+            <Style x:Key="CardOnboarding" TargetType="Border">
                 <Setter Property="Visibility" Value="{Binding IsAddToolTipShow, Converter={StaticResource ConverterBool2Visible}}"/>
                 <Style.Triggers>
-                    <Trigger Property="view:FluentWorkspace.IsPreview" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                    <Trigger Property="view:FluentWorkspace.IsCompactList" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
                 </Style.Triggers>
             </Style>
             <serverView:NoteMaxWidthConverter x:Key="NoteMaxWidthConverter" />
@@ -289,10 +284,7 @@
     <Grid Grid.IsSharedSizeScope="True">
         <Grid.Style><Style TargetType="Grid">
             <Setter Property="Background" Value="{DynamicResource PrimaryMidBrush}"/>
-            <Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions>
-                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentPage.Active)}" Value="True"/>
-                <Condition Binding="{Binding IsGrouping, ElementName=LvServerCards}" Value="True"/>
-            </MultiDataTrigger.Conditions><Setter Property="Background" Value="Transparent"/></MultiDataTrigger></Style.Triggers>
+            <Style.Triggers><DataTrigger Binding="{Binding IsGrouping, ElementName=LvServerCards}" Value="True"><Setter Property="Background" Value="Transparent"/></DataTrigger></Style.Triggers>
         </Style></Grid.Style>
         <Grid x:Name="ConnectionsPanel">
             <Grid.Style>
@@ -300,11 +292,8 @@
                     <Setter Property="Margin" Value="0,21,0,0"/>
                     <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
                     <Style.Triggers>
-                        <Trigger Property="view:FluentWorkspace.IsPreview" Value="True"><Setter Property="Margin" Value="0"/></Trigger>
-                        <MultiDataTrigger><MultiDataTrigger.Conditions>
-                            <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentPage.Active)}" Value="True"/>
-                            <Condition Binding="{Binding IsGrouping, ElementName=LvServerCards}" Value="True"/>
-                        </MultiDataTrigger.Conditions><Setter Property="Background" Value="Transparent"/></MultiDataTrigger>
+                        <Trigger Property="view:FluentWorkspace.IsCompactList" Value="True"><Setter Property="Margin" Value="0"/></Trigger>
+                        <DataTrigger Binding="{Binding IsGrouping, ElementName=LvServerCards}" Value="True"><Setter Property="Background" Value="Transparent"/></DataTrigger>
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
@@ -315,7 +304,7 @@
                         <Style TargetType="RowDefinition">
                             <Setter Property="MinHeight" Value="300"/>
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=serverView:ServerViewBase}, Path=(view:FluentWorkspace.IsPreview)}" Value="True">
+                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=serverView:ServerViewBase}, Path=(view:FluentWorkspace.IsCompactList)}" Value="True">
                                     <Setter Property="MinHeight" Value="0"/>
                                 </DataTrigger>
                             </Style.Triggers>
@@ -437,7 +426,7 @@
                     <Grid.Style>
                         <Style TargetType="Grid">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentWorkspace.IsPreview)}" Value="True">
+                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentWorkspace.IsCompactList)}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsAddToolTipShow}" Value="True">
@@ -652,191 +641,7 @@
                                     <Setter Property="AllowDrop" Value="true"/>
                                     <!--drop end event-->
                                     <EventSetter Event="Drop" Handler="ServerList_OnDrop"/>
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="{x:Type GroupItem}">
-                                                <Grid>
-                                                    <Expander IsExpanded="{Binding Items[0].GroupedIsExpanded, Mode=TwoWay, FallbackValue=False}"
-                                                              Background="{DynamicResource BackgroundBrush}" 
-                                                              Foreground="{DynamicResource BackgroundTextBrush}" 
-                                                              Style="{StaticResource ExpanderWithAnEye}"
-                                                              BorderThickness="0">
-                                                        <Expander.Header>
-                                                            <StackPanel Orientation="Horizontal" AllowDrop="True">
-                                                                <CheckBox Margin="6 0 0 0" Width="20" Height="20" HorizontalAlignment="Left"
-                                                                          x:Name="HeaderCheckBox" 
-                                                                          Click="ItemsCheckBox_OnClick"
-                                                                >
-                                                                </CheckBox>
-
-
-                                                                <StackPanel Background="Transparent" 
-                                                                            Orientation="Horizontal">
-                                                                    <!--drag this element to sort groups-->
-                                                                    <Grid Background="Transparent"
-                                                                          Cursor="SizeNS"
-                                                                          ToolTip="Drag to reorder groups"
-                                                                          PreviewMouseDown="ServerListExpanderIcon_OnPreviewMouseDown"
-                                                                          PreviewMouseMove="ServerList_PreviewMouseMoveEvent">
-                                                                        <Grid.Style>
-                                                                            <Style TargetType="Grid">
-                                                                                <Setter Property="Opacity" Value="0.2"></Setter>
-                                                                                <Style.Triggers>
-                                                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                                                        <Setter Property="Opacity" Value="1"></Setter>
-                                                                                    </Trigger>
-                                                                                </Style.Triggers>
-                                                                            </Style>
-                                                                        </Grid.Style>
-                                                                        <Path Fill="{DynamicResource PrimaryTextBrush}"
-                                                                              Width="15" Height="15"
-                                                                              Stretch="Uniform"
-                                                                              Data="M108.208681 670.888449c20.874205-16.374376 50.998058-12.87451 67.372434 7.999695l124.495258 158.368968V48.03717c0-26.498991 21.499181-47.998172 47.998172-47.998171S396.072717 21.53818 396.072717 48.03717v927.964658c0 20.499219-12.999505 38.623529-32.373767 45.373272-4.99981 1.749933-10.374605 2.6249-15.624405 2.6249-14.499448 0-28.498915-6.499752-37.748562-18.3743L100.08399 738.260883C83.709614 717.511673 87.334476 687.262825 108.208681 670.888449zM634.063653 2.663899c19.249267-6.749743 40.748448-0.374986 53.372967 15.7494l210.241993 267.364817c16.374376 20.74921 12.749514 50.998058-8.12469 67.372434-20.74921 16.374376-50.998058 12.87451-67.372434-7.999695l-124.495259-158.368969v789.219942c0 26.498991-21.499181 47.998172-47.998172 47.998172s-47.998172-21.499181-47.998172-47.998172V48.03717c0.124995-20.374224 13.1245-38.623529 32.373767-45.373271z m0 0"></Path>
-                                                                    </Grid>
-
-                                                                    <TextBlock FontWeight="Bold" 
-                                                                               Style="{StaticResource TextBlockBase}"
-                                                                               FontSize="{DynamicResource GlobalFontSizeSubtitle}"
-                                                                               Text="{Binding Path=Name}" 
-                                                                               Margin="0,0,0,0"/>
-
-
-                                                                    <!--Show database status-->
-                                                                    <Button Margin="10 0 0 0"
-                                                                            x:Name="ButtonDbStatus"
-                                                                            Background="Transparent"
-                                                                            attachProperty:VisionElement.BackgroundAccent="Transparent"
-                                                                            attachProperty:VisionElement.BackgroundOnMouseDown="Transparent"
-                                                                            Command="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=serverView:ServerViewBase}, Path=DataContext.CmdRefreshDataSource}"
-                                                                            CommandParameter="{Binding Name}"
-                                                                            ToolTip="{Binding Name.StatusInfo}">
-                                                                        <Button.Style>
-                                                                            <Style TargetType="Button" BasedOn="{StaticResource ButtonBarAccentStyle}">
-                                                                                <Setter Property="Content">
-                                                                                    <Setter.Value>
-                                                                                        <Path Height="20" Width="20" 
-                                                                                                UseLayoutRounding="True" Stretch="Uniform">
-                                                                                            <Path.Style>
-                                                                                                <Style TargetType="Path">
-                                                                                                    <Setter Property="Data" Value="{StaticResource GeometryCloudDisconnected}"></Setter>
-                                                                                                    <Setter Property="Fill" Value="Red"></Setter>
-                                                                                                    <Style.Triggers>
-                                                                                                        <MultiDataTrigger>
-                                                                                                            <MultiDataTrigger.Conditions>
-                                                                                                                <Condition Binding="{Binding Name.Status}" Value="{x:Static dao:EnumDatabaseStatus.OK}"/>
-                                                                                                                <Condition Binding="{Binding Name.IsWritable}" Value="True"/>
-                                                                                                            </MultiDataTrigger.Conditions>
-                                                                                                            <MultiDataTrigger.Setters>
-                                                                                                                <Setter Property="Data" Value="{StaticResource GeometryCloudConnected}"></Setter>
-                                                                                                                <Setter Property="Opacity" Value="0.2"></Setter>
-                                                                                                                <Setter Property="Fill" Value="Green"></Setter>
-                                                                                                            </MultiDataTrigger.Setters>
-                                                                                                        </MultiDataTrigger>
-                                                                                                        <MultiDataTrigger>
-                                                                                                            <MultiDataTrigger.Conditions>
-                                                                                                                <Condition Binding="{Binding Name.Status}" Value="{x:Static dao:EnumDatabaseStatus.OK}"/>
-                                                                                                                <Condition Binding="{Binding Name.IsWritable}" Value="False"/>
-                                                                                                            </MultiDataTrigger.Conditions>
-                                                                                                            <MultiDataTrigger.Setters>
-                                                                                                                <Setter Property="Data" Value="{StaticResource GeometryCloudConnectedReadonly}"></Setter>
-                                                                                                                <Setter Property="Opacity" Value="0.2"></Setter>
-                                                                                                                <Setter Property="Fill" Value="Green"></Setter>
-                                                                                                            </MultiDataTrigger.Setters>
-                                                                                                        </MultiDataTrigger>
-                                                                                                    </Style.Triggers>
-                                                                                                </Style>
-                                                                                            </Path.Style>
-                                                                                        </Path>
-                                                                                    </Setter.Value>
-                                                                                </Setter>
-                                                                                <Style.Triggers>
-                                                                                    <!--Show reconnect button when hover-->
-                                                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                                                        <Setter Property="Content">
-                                                                                            <Setter.Value>
-                                                                                                <Grid Height="20" Width="20" >
-                                                                                                    <Path Height="16" Width="16" UseLayoutRounding="True" Stretch="Uniform">
-                                                                                                        <Path.Style>
-                                                                                                            <Style TargetType="Path">
-                                                                                                                <Setter Property="Data" Value="{StaticResource GeometryRefresh}"></Setter>
-                                                                                                                <Setter Property="Fill" Value="{DynamicResource PrimaryTextBrush}"></Setter>
-                                                                                                            </Style>
-                                                                                                        </Path.Style>
-                                                                                                    </Path>
-                                                                                                </Grid>
-                                                                                            </Setter.Value>
-                                                                                        </Setter>
-                                                                                    </Trigger>
-                                                                                </Style.Triggers>
-                                                                            </Style>
-                                                                        </Button.Style>
-                                                                    </Button>
-
-
-                                                                    <Button Command="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=serverView:ServerViewBase}, Path=DataContext.CmdAdd}"
-                                                                            CommandParameter="{Binding Name}"
-                                                                            IsEnabled="{Binding Name.IsWritable}"
-                                                                            Visibility="{Binding Name.Status, Converter={StaticResource ConverterEqual2Visible}, ConverterParameter={x:Static dao:EnumDatabaseStatus.OK}}"
-                                                                            Background="Transparent"
-                                                                            Margin="5 0 0 0"
-                                                                            attachProperty:VisionElement.BackgroundAccent="Transparent"
-                                                                            attachProperty:VisionElement.BackgroundOnMouseDown="Transparent"
-                                                                            Style="{StaticResource ButtonBarAccentStyle}">
-                                                                        <Grid Height="12" Width="12" >
-                                                                            <Path Data="{StaticResource GeometryCross}" 
-                                                                                  Stretch="Uniform" Name="Path"
-                                                                                  Height="12" Width="12" 
-                                                                                  Fill="{DynamicResource PrimaryTextBrush}">
-                                                                                <Path.Style>
-                                                                                    <Style TargetType="Path">
-                                                                                        <Setter Property="Opacity" Value="0.5"></Setter>
-                                                                                        <Style.Triggers>
-                                                                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=Button}, Path=IsMouseOver}" Value="True">
-                                                                                                <Setter Property="Opacity" Value="1"></Setter>
-                                                                                            </DataTrigger>
-                                                                                        </Style.Triggers>
-                                                                                    </Style>
-                                                                                </Path.Style>
-                                                                            </Path>
-                                                                        </Grid>
-                                                                    </Button>
-
-
-                                                                    <!--Show reconnect info if lost connect-->
-                                                                    <TextBlock FontSize="{DynamicResource GlobalFontSizeBody}" Margin="5 0 0 0" 
-                                                                               Foreground="{DynamicResource PrimaryTextBrush}"
-                                                                               Opacity="0.5"
-                                                                               VerticalAlignment="Center" HorizontalAlignment="Center" Text="{Binding Name.ReconnectInfo}">
-                                                                        <TextBlock.Style>
-                                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-                                                                                <Setter Property="Visibility" Value="Collapsed"></Setter>
-                                                                                <Style.Triggers>
-                                                                                    <DataTrigger Binding="{Binding Name.Status, Converter={StaticResource ConverterIsEqual2Static}, ConverterParameter={x:Static dao:EnumDatabaseStatus.OK}}" Value="False">
-                                                                                        <Setter Property="Visibility" Value="Visible"></Setter>
-                                                                                    </DataTrigger>
-                                                                                    <DataTrigger Binding="{Binding ElementName=ButtonDbStatus, Path=IsMouseOver}" Value="True">
-                                                                                        <Setter Property="Visibility" Value="Visible"></Setter>
-                                                                                    </DataTrigger>
-                                                                                </Style.Triggers>
-                                                                            </Style>
-                                                                        </TextBlock.Style>
-                                                                    </TextBlock>
-
-                                                                </StackPanel>
-                                                            </StackPanel>
-                                                        </Expander.Header>
-                                                        <Expander.Content>
-                                                            <ItemsPresenter />
-                                                        </Expander.Content>
-                                                    </Expander>
-
-                                                </Grid>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <Trigger Property="view:FluentPage.Active" Value="True"><Setter Property="Template" Value="{StaticResource FluentSourceGroupTemplate}"/></Trigger>
-                                    </Style.Triggers>
+                                    <Setter Property="Template" Value="{StaticResource FluentSourceGroupTemplate}"/>
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
@@ -850,7 +655,7 @@
                         <Style TargetType="Grid">
                             <Setter Property="Opacity" Value="0.9"></Setter>
                             <Style.Triggers>
-                                <Trigger Property="view:FluentWorkspace.IsPreview" Value="True">
+                                <Trigger Property="view:FluentWorkspace.IsCompactList" Value="True">
                                     <Setter Property="Opacity" Value="0"/>
                                 </Trigger>
                                 <DataTrigger Binding="{Binding SelectedServerViewModel}" Value="{x:Null}">
@@ -877,7 +682,7 @@
 
 
             <!-- tooltip for how to add -->
-            <Border Grid.Row="1" HorizontalAlignment="Right" Style="{StaticResource ClassicOnboarding}">
+            <Border Grid.Row="1" HorizontalAlignment="Right" Style="{StaticResource CardOnboarding}">
                 <StackPanel>
                     <Path Fill="{DynamicResource BackgroundTextBrush}" 
                           Margin="25 10 30 5" Width="50" HorizontalAlignment="Right"
@@ -902,7 +707,7 @@
 
             <Border Grid.Row="1" HorizontalAlignment="Left" MinHeight="100" MinWidth="100" 
                     Margin="10 0 0 0"
-                    Style="{StaticResource ClassicOnboarding}">
+                    Style="{StaticResource CardOnboarding}">
                 <StackPanel>
                     <Path Fill="{DynamicResource BackgroundTextBrush}" 
                           Margin="80 10 30 5" Width="60" HorizontalAlignment="Left"
@@ -952,7 +757,7 @@
                             </DataTrigger>
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentWorkspace.IsPreview)}" Value="True"/>
+                                    <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentWorkspace.IsCompactList)}" Value="True"/>
                                     <Condition Binding="{Binding IsAnySelected}" Value="False"/>
                                 </MultiDataTrigger.Conditions>
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -1001,7 +806,7 @@
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Style.Triggers>
-                        <Trigger Property="view:FluentWorkspace.IsPreview" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                        <Trigger Property="view:FluentWorkspace.IsCompactList" Value="True"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
                     </Style.Triggers>
                 </Style>
             </Grid.Style>

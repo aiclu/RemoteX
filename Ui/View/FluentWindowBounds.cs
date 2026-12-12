@@ -99,7 +99,6 @@ namespace _1RM.View
             private void Refresh(object? sender, EventArgs args)
             {
                 if (_appearance == null) return;
-                if (!_appearance.Enabled) { Restore(); return; }
                 var area = ScreenInfoEx.GetCurrentScreen(_window).VirtualWorkingArea;
                 var originalWidth = (double)_original[Window.WidthProperty];
                 var preferred = double.IsNaN(originalWidth) ? Math.Min(560, (double)_original[Window.MaxWidthProperty]) : originalWidth;

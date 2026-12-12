@@ -55,7 +55,7 @@ namespace _1RM.View
             private set => SetAndNotifyIfChanged(ref _gridMainWidth, value);
         }
         internal FluentLauncherMetrics FluentMetrics => new FluentLauncherMetrics(
-            _configurationService.Theme.Fluent?.Enabled == true, _configurationService.Theme.FontSize,
+            _configurationService.Theme.FontSize,
             _fluentWorkArea.Width, _fluentWorkArea.Height,
             (Application.Current?.TryFindResource("GlobalFontFamily") as FontFamily)?.LineSpacing ?? 1.2);
         public double GridMainHeight
@@ -79,8 +79,7 @@ namespace _1RM.View
         }
 
 
-        public double GridNoteHeight => _configurationService.Theme.Fluent?.Enabled == true
-            ? FluentMetrics.HeightFor(MAX_SERVER_COUNT) : MAX_WINDOW_HEIGHT;
+        public double GridNoteHeight => FluentMetrics.HeightFor(MAX_SERVER_COUNT);
 
         private double _noteWidth = 500;
 
@@ -178,20 +177,10 @@ namespace _1RM.View
                     _fluentWorkArea = new Rect(screenEx.VirtualWorkingArea.X, screenEx.VirtualWorkingArea.Y,
                         screenEx.VirtualWorkingArea.Width, screenEx.VirtualWorkingArea.Height);
                     ReSetWindowHeight();
-                    window.Top = screenEx.VirtualWorkingAreaCenter.Y - GridMainHeight / 2 - 40; // 40: margin of BorderMainContent
-                    window.Left = screenEx.VirtualWorkingAreaCenter.X - window.BorderMainContent.ActualWidth / 2;
-
-                    var noteWidth = (screenEx.VirtualWorkingArea.Width - window.BorderMainContent.ActualWidth - 100) / 2;
-                    if (noteWidth < 100)
-                        noteWidth = 100;
-                    NoteWidth = Math.Min(noteWidth, NoteWidth);
-                    if (_configurationService.Theme.Fluent?.Enabled == true)
-                    {
-                        NoteWidth = Math.Max(0, Math.Min(500, _fluentWorkArea.Width - GridMainWidth - 60));
-                        window.Top = Math.Max(_fluentWorkArea.Top, _fluentWorkArea.Top + (_fluentWorkArea.Height - GridMainHeight - 80) / 2);
-                        window.Left = Math.Max(_fluentWorkArea.Left, _fluentWorkArea.Left + (_fluentWorkArea.Width - GridMainWidth - 20 -
-                            (ServerSelectionsViewModel.GridNoteVisibility == Visibility.Visible ? NoteWidth + 20 : 0)) / 2);
-                    }
+                    NoteWidth = Math.Max(0, Math.Min(500, _fluentWorkArea.Width - GridMainWidth - 60));
+                    window.Top = Math.Max(_fluentWorkArea.Top, _fluentWorkArea.Top + (_fluentWorkArea.Height - GridMainHeight - 80) / 2);
+                    window.Left = Math.Max(_fluentWorkArea.Left, _fluentWorkArea.Left + (_fluentWorkArea.Width - GridMainWidth - 20 -
+                        (ServerSelectionsViewModel.GridNoteVisibility == Visibility.Visible ? NoteWidth + 20 : 0)) / 2);
 
                     window.Show();
                     window.Visibility = Visibility.Visible;

@@ -106,17 +106,14 @@ public sealed class CredentialFixture : IDisposable
         View.Resources.MergedDictionaries.Add(_palette);
     }
     public T Find<T>(string name) where T : FrameworkElement => (T)View.FindName(name);
-    public void Prepare(double width = 800, double font = 13, bool dark = false, bool fluent = true, bool highContrast = false)
+    public void Prepare(double width = 800, double font = 13, bool dark = false, bool highContrast = false)
     {
         _width = width;
         _palette.Clear();
-        if (fluent)
-        {
-            var appearance = typeof(FluentPage).Assembly.GetType("_1RM.Service.FluentAppearanceService")!;
-            appearance.GetMethod("ApplyPalette", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { _palette, dark, highContrast });
-            appearance.GetMethod("ApplyAliases", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { _palette });
-        }
-        FluentPage.SetActive(View, fluent); FluentPage.SetNarrow(View, fluent && width < 720);
+        var appearance = typeof(FluentPage).Assembly.GetType("_1RM.Service.FluentAppearanceService")!;
+        appearance.GetMethod("ApplyPalette", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { _palette, dark, highContrast });
+        appearance.GetMethod("ApplyAliases", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { _palette });
+        FluentPage.SetNarrow(View, width < 720);
         View.Resources["GlobalFontSize"] = View.Resources["GlobalFontSizeBody"] = font;
         View.Resources["GlobalFontSizeTitle"] = font + 5;
         View.Resources["GlobalFontFamily"] = new FontFamily("Microsoft YaHei");

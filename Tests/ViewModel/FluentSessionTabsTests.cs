@@ -51,7 +51,6 @@ public class FluentSessionTabsTests
         fixture.View.Resources["GlobalFontSizeBody"] = font;
         fixture.View.Resources["GlobalFontFamily"] = new FontFamily("Microsoft YaHei");
         fixture.Layout(width);
-        fixture.SetFluent(true);
         // Only header aliases, as in the application; the protocol content keeps its resources.
         foreach (var element in new FrameworkElement[] { fixture.Header, fixture.WindowButtons })
         {
@@ -84,7 +83,7 @@ public class FluentSessionTabsTests
             Assert.AreEqual(30.0, fixture.Header.ActualHeight, 0.01);
             Assert.AreEqual(90.0, fixture.ContentPanel.ActualHeight, 0.01);
             Assert.AreEqual(30.0, fixture.ContentPanel.TranslatePoint(new Point(), fixture.View).Y, 0.01);
-            Assert.IsFalse(FluentPage.GetActive(fixture.ContentPanel), "Fluent must not leak into the protocol content.");
+            Assert.IsFalse(FluentPage.GetScope(fixture.ContentPanel), "Fluent must not leak into the protocol content.");
             Assert.AreEqual(20.0, fixture.Logo.ActualWidth, 0.01); Centered(fixture.Logo, fixture.Header);
             Assert.AreEqual(24.0, fixture.Add.ActualHeight, 0.01); Centered(fixture.Add, fixture.Header);
             fixture.CheckActionBounds();
@@ -124,8 +123,7 @@ public class FluentSessionTabsTests
             Assert.AreEqual(canvas, ColorOf(fixture.Header.Background));
             foreach (var panel in SessionHeaderFixture.Descendants<Panel>(fixture.Header).Where(x => x.Style == fixture.View.FindResource("SessionHeaderSurface")))
                 Assert.AreEqual(canvas, ColorOf(panel.Background));
-            var legacy = (Border)fixture.Tabs.Template.FindName("HeaderLegacyColorBorder", fixture.Tabs);
-            Assert.AreEqual(Visibility.Collapsed, legacy.Visibility);
+            Assert.IsNull(fixture.Tabs.Template.FindName("HeaderLegacyColorBorder", fixture.Tabs));
             fixture.Tabs.SelectedIndex = 0; fixture.Layout();
             var marker = fixture.Part<Border>(0, "FluentSelectedMark");
             Assert.AreEqual(Visibility.Visible, marker.Visibility);
@@ -162,22 +160,21 @@ public class FluentSessionTabsTests
     });
 
     [TestMethod]
-    public void FluentSuffixReservationMatchesExistingSlotsAndNeverChangesClassic()
+    public void FluentSuffixReservationMatchesExistingSlots()
     {
         var converter = new SessionHeaderReserveConverter();
-        foreach (var fluent in new[] { false, true })
         foreach (var left in new[] { false, true })
         foreach (var launcher in new[] { false, true })
         foreach (var fullScreen in new[] { false, true })
         foreach (var closeAll in new[] { Visibility.Visible, Visibility.Hidden, Visibility.Collapsed })
         {
-            var expected = !fluent ? 0 : (launcher ? 32 : 0) + (left ? 0 : 185 + (fullScreen ? 45 : 0) + (closeAll != Visibility.Collapsed ? 45 : 0));
-            Assert.AreEqual((double)expected, converter.Convert(new object[] { fluent, left, launcher, fullScreen, closeAll }, typeof(double), null!, System.Globalization.CultureInfo.InvariantCulture));
+            var expected = (launcher ? 32 : 0) + (left ? 0 : 185 + (fullScreen ? 45 : 0) + (closeAll != Visibility.Collapsed ? 45 : 0));
+            Assert.AreEqual((double)expected, converter.Convert(new object[] { left, launcher, fullScreen, closeAll }, typeof(double), null!, System.Globalization.CultureInfo.InvariantCulture));
         }
     }
 
     [TestMethod]
-    public void OverflowSettingsCommandsAndClassicRestorationPreserveExistingBehavior() => Sta(() =>
+    public void OverflowKeepsCommandsAndConfiguredActionVisibility() => Sta(() =>
     {
         using var fixture = new SessionHeaderFixture(16, longTitle: true);
         Appearance(fixture, width: 640);
@@ -215,12 +212,6 @@ public class FluentSessionTabsTests
         Assert.AreEqual(Visibility.Collapsed, fixture.Part<Button>(0, "TabReconnect").Visibility);
         Assert.AreEqual(Visibility.Collapsed, fixture.Part<Border>(0, "TabIconBorder").Visibility);
         Assert.AreEqual(Visibility.Collapsed, fixture.Add.Visibility);
-        fixture.SetFluent(false); fixture.Layout(640);
-        Assert.AreEqual(20.0, fixture.Part<Grid>(0, "TabIcon").Width);
-        Assert.AreEqual(13.0, close.Width);
-        Assert.AreEqual(25.0, fixture.Add.Width); Assert.AreEqual(30.0, fixture.Add.Height);
-        Assert.AreEqual(Visibility.Collapsed, fixture.Part<Border>(0, "FluentSelectedMark").Visibility);
-        Assert.AreEqual(Visibility.Visible, ((Border)fixture.Tabs.Template.FindName("HeaderLegacyColorBorder", fixture.Tabs)).Visibility);
         Assert.AreEqual(30.0, fixture.Header.ActualHeight, 0.01);
         Assert.AreEqual(90.0, fixture.ContentPanel.ActualHeight, 0.01);
     });

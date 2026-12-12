@@ -99,7 +99,7 @@ namespace _1RM.View.Launcher
 
         private void ListBoxHistory_OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (FluentPage.GetActive(this) && MyVisualTreeHelper.VisualUpwardSearch<Button>(e.OriginalSource as DependencyObject) != null) return;
+            if (MyVisualTreeHelper.VisualUpwardSearch<Button>(e.OriginalSource as DependencyObject) != null) return;
             if (IoC.TryGet<LauncherWindowView>()?.IsClosing != false) return;
             if (this.DataContext is not QuickConnectionViewModel vm) return;
             
