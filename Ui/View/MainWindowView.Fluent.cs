@@ -1,22 +1,35 @@
-using System.Windows.Controls;
+using System;
+using System.Windows;
 using System.Windows.Media;
+using _1RM.Service;
 
 namespace _1RM.View
 {
     public partial class MainWindowView
     {
-        // Scope colors to the title bar and system buttons, never to editor/dialog resources.
-        internal void ApplyFluentChrome(Brush canvas, Brush text, Brush hover)
-        {
-            MainChrome.Background = canvas;
+        private readonly MainWindowBackdrop _backdrop = new();
+        private FluentAppearanceService? _appearance;
 
-            foreach (var element in new System.Windows.FrameworkElement[] { WinTitleBar, ChromeButtons })
-            {
-                element.Resources["PrimaryMidBrush"] = canvas;
-                element.Resources["PrimaryDarkBrush"] = canvas;
-                element.Resources["PrimaryLightBrush"] = hover;
-                element.Resources["PrimaryTextBrush"] = text;
-            }
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            _appearance = IoC.Get<FluentAppearanceService>();
+            _appearance.Changed += ApplyWindowAppearance;
+            ApplyWindowAppearance(this, EventArgs.Empty);
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            if (_appearance != null) _appearance.Changed -= ApplyWindowAppearance;
+            base.OnClosed(e);
+        }
+
+        private void ApplyWindowAppearance(object? sender, EventArgs args)
+        {
+            if (_backdrop.Apply(this, _appearance!.UsesDarkTheme))
+                Background = Brushes.Transparent;
+            else
+                SetResourceReference(BackgroundProperty, "FluentCanvas");
         }
     }
 }

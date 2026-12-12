@@ -385,4 +385,18 @@
     <s:String x:Key="TerminalDependencyMissing">Зависимости терминала отсутствуют или не могут быть загружены. Завершите активные сеансы и полностью закройте RemoteX, в том числе в системном трее. Затем запустите его и подключитесь снова. Если ошибка повторяется, заново распакуйте полный официальный пакет.</s:String>
     <s:String x:Key="TerminalDependencyInvalid">Зависимости терминала несовместимы или повреждены. Закройте RemoteX и заново распакуйте полный официальный пакет для архитектуры вашей системы.</s:String>
     <s:String x:Key="TerminalInitializationFailed">Не удалось инициализировать терминал. Это соединение закрыто. Повторите попытку или перезапустите RemoteX. Если ошибка повторяется, сообщите о ней на GitHub и приложите журнал.</s:String>
+    <s:String x:Key="RdpDomain">Домен</s:String>
+    <s:String x:Key="RdpLoadBalanceInfo">Балансировка нагрузки</s:String>
+    <s:String x:Key="ScriptPath">Путь к скрипту</s:String>
+    <s:String x:Key="RdpCustomSettings">Дополнительные параметры RDP</s:String>
+    <s:String x:Key="RdpSettingsHint">Вводите по одному параметру в строке. Эти значения заменят соответствующие настройки выше.</s:String>
+    <s:String x:Key="RdpExamples">Примеры</s:String>
+    <s:String x:Key="RdpExampleReconnect">Отключить автоматическое переподключение</s:String>
+    <s:String x:Key="RdpExampleKeys">Отключить сочетание Alt+Tab</s:String>
+    <s:String x:Key="RdpInvalidCommandFormat">Неверный формат. См. примеры.</s:String>
+    <s:String x:Key="RdpDuplicateParameter">Укажите параметр {0} только один раз.</s:String>
+    <s:String x:Key="RdpExpectedInteger">Введите целое число для параметра {0}.</s:String>
+    <s:String x:Key="FieldRequired">Обязательно</s:String>
+    <s:String x:Key="RemoteAppPublishHint">Опубликуйте приложение на сервере и предоставьте текущему пользователю доступ.</s:String>
+    <s:String x:Key="RemoteAppGuide">Руководство по настройке</s:String>
 </ResourceDictionary>

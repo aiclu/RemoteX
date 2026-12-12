@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
 using Microsoft.Win32;
 using _1RM.Service;
 using _1RM.Utils;
@@ -23,11 +22,6 @@ namespace _1RM.View
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
         public static bool GetIsCompact(DependencyObject target) => (bool)target.GetValue(IsCompactProperty);
         public static void SetIsCompact(DependencyObject target, bool value) => target.SetValue(IsCompactProperty, value);
-        // Set by the actual grouped view, not by the number of configured sources (filters can remove groups).
-        public static readonly DependencyProperty HasSourceGroupsProperty = DependencyProperty.RegisterAttached(
-            "HasSourceGroups", typeof(bool), typeof(FluentWorkspace), new PropertyMetadata(false));
-        public static bool GetHasSourceGroups(DependencyObject target) => (bool)target.GetValue(HasSourceGroupsProperty);
-        public static void SetHasSourceGroups(DependencyObject target, bool value) => target.SetValue(HasSourceGroupsProperty, value);
 
         private MainWindowViewModel? _vm;
         private ServerView.ServerPageViewModelBase? _tagPage;
@@ -118,9 +112,6 @@ namespace _1RM.View
         private void RefreshLayout()
         {
             ApplyHomeLayout(IsHomeVisible, ActualWidth);
-            if (Window.GetWindow(this) is MainWindowView main)
-                main.ApplyFluentChrome((Brush)Resources["FluentCanvas"],
-                    (Brush)Resources["FluentText"], (Brush)Resources["FluentHover"]);
         }
 
         internal void ApplyHomeLayout(bool enabled, double width)
@@ -133,10 +124,7 @@ namespace _1RM.View
             foreach (var label in new[] { ConnectionsLabel, SettingsLabel, AboutLabel, AppearanceLabel })
                 label.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
             Tags.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-            Shell.Background = enabled ? (Brush)Resources["FluentCanvas"] : Brushes.Transparent;
-            ListSurface.Margin = enabled ? new Thickness(16, 0, 16, 16) : new Thickness(0);
-            ListSurface.CornerRadius = new CornerRadius(enabled ? 8 : 0);
-            ListSurface.BorderBrush = (Brush)Resources["FluentStroke"];
+            ListSurface.Margin = enabled ? new Thickness(12, 4, 12, 8) : new Thickness(0);
         }
 
         private void OpenMenu(object sender, RoutedEventArgs e)

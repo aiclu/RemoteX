@@ -388,3 +388,17 @@ FluentLauncherQuickHint;Tab  Connessione rapida
 TerminalDependencyMissing;Le dipendenze del terminale mancano o non possono essere caricate. Termina le sessioni attive e chiudi completamente RemoteX, anche nell'area di notifica. Riaprilo e connettiti di nuovo. Se il problema persiste, estrai nuovamente il pacchetto ufficiale completo.
 TerminalDependencyInvalid;Le dipendenze del terminale sono incompatibili o danneggiate. Chiudi RemoteX ed estrai nuovamente il pacchetto ufficiale completo per l'architettura del sistema.
 TerminalInitializationFailed;Impossibile inizializzare il terminale. Questa connessione è stata chiusa. Riprova o riavvia RemoteX. Se il problema persiste, segnalalo su GitHub allegando il registro.
+RdpDomain;Dominio
+RdpLoadBalanceInfo;Bilanciamento del carico
+ScriptPath;Percorso dello script
+RdpCustomSettings;Impostazioni RDP personalizzate
+RdpSettingsHint;Inserisci un parametro per riga. Questi valori sostituiscono le impostazioni corrispondenti indicate sopra.
+RdpExamples;Esempi
+RdpExampleReconnect;Disattiva la riconnessione automatica
+RdpExampleKeys;Disattiva la scorciatoia Alt+Tab
+RdpInvalidCommandFormat;Formato non valido. Consulta gli esempi.
+RdpDuplicateParameter;Specifica {0} una sola volta.
+RdpExpectedInteger;Inserisci un numero intero per {0}.
+FieldRequired;Obbligatorio
+RemoteAppPublishHint;Pubblica l’app sul server e consenti l’accesso all’utente corrente.
+RemoteAppGuide;Guida alla configurazione

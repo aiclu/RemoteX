@@ -6,22 +6,59 @@
              xmlns:controls="clr-namespace:_1RM.Controls"
              xmlns:controls1="clr-namespace:Shawn.Utils.Wpf.Controls;assembly=Shawn.Utils.Wpf"
              xmlns:forms="clr-namespace:_1RM.View.Editor.Forms"
+             xmlns:view="clr-namespace:_1RM.View"
              xmlns:protocol="clr-namespace:_1RM.Model.Protocol"
              xmlns:s="https://github.com/canton7/Stylet"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance forms:RdpFormViewModel}"
              d:DesignHeight="1850" d:DesignWidth="800">
-<UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RemoteX;component/View/Editor/Forms/RdpEditorStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="RdpExamplesButton" TargetType="ToggleButton">
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+                <Setter Property="Margin" Value="0,4,0,0"/>
+                <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="Chrome" BorderBrush="Transparent" BorderThickness="1" Background="Transparent"
+                                    Padding="6,4" CornerRadius="4" MinHeight="28">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path x:Name="Chevron" Data="M 0,0 L 4,4 L 0,8" Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="1.4" Margin="2,0,8,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Chevron" Property="RenderTransform"><Setter.Value><RotateTransform Angle="90"/></Setter.Value></Setter>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource FluentHover}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource FluentAccent}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
     <StackPanel>
 
         <StackPanel>
 
-            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'Connection'}"></TextBlock>
+            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'Connection Info'}"></TextBlock>
             <ContentControl s:View.Model="{Binding HostViewModel}"></ContentControl>
 
             <Grid Style="{StaticResource FluentEditorRowGrid}">
                 <StackPanel Style="{StaticResource FluentFieldStack}">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="Domain"></TextBlock>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource RdpDomain}" ToolTip="Domain"/>
                     <Grid Style="{StaticResource FluentEditorRowGridInput}">
                         <TextBox Text="{Binding New.Domain, UpdateSourceTrigger=PropertyChanged}"></TextBox>
                     </Grid>
@@ -54,9 +91,11 @@
 
             <Grid Style="{StaticResource FluentEditorRowGrid}">
                 <StackPanel Style="{StaticResource FluentFieldStack}">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="LoadBalanceInfo"></TextBlock>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource RdpLoadBalanceInfo}" ToolTip="LoadBalanceInfo"/>
                     <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                        <TextBox Text="{Binding New.LoadBalanceInfo, UpdateSourceTrigger=PropertyChanged}" Tag="tsv://MS Terminal Services Plugin.1.Wortell_sLab_Ses"></TextBox>
+                        <TextBox Text="{Binding New.LoadBalanceInfo, UpdateSourceTrigger=PropertyChanged}"
+                                 Tag="tsv://MS Terminal Services Plugin.1.…"
+                                 ToolTip="tsv://MS Terminal Services Plugin.1.Wortell_sLab_Ses"/>
                     </Grid>
                 </StackPanel>
             </Grid>
@@ -260,123 +299,72 @@
 
 
         <StackPanel>
-            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'mstsc.exe mode'}" Width="500"></TextBlock>
-
-
+            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'mstsc.exe mode'}"/>
             <Grid Style="{StaticResource FluentEditorRowGrid}">
-                <StackPanel Style="{StaticResource FluentFieldStack}">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" VerticalAlignment="Top" Text=""></TextBlock>
-                    <StackPanel>
-                        <CheckBox Margin="0 2"
-                                  IsChecked="{Binding New.MstscModeEnabled}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource TextBlockBase}" TextWrapping="Wrap" Margin="0 0 5 0">
-                                    <Run Text="{DynamicResource Enabled}"></Run>
-                                    <Hyperlink NavigateUri="https://1remote.github.io/usage/protocol/especial/rdp-in-mstsc-mode/" TextDecorations="{x:Null}" 
-                                               controls1:HyperlinkHelper.IsOpenExternal="True">
-                                        (?)
-                                    </Hyperlink>
-                                </TextBlock>
-                            </StackPanel>
-                        </CheckBox>
-                        <TextBlock Width="500" TextWrapping="Wrap" Margin="0 5 0 0">
-                            <Run Foreground="{DynamicResource BackgroundTextBrush}" Text="{DynamicResource 'In this mode RDP will start the session in the way mstsc.exe xxxx.rdp in CMD, it can offer more custom parameters.'}"></Run>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*" MaxWidth="560"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Visibility="Hidden" Height="0" Margin="0,0,16,0"/>
+                <StackPanel Grid.Column="1">
+                    <CheckBox IsChecked="{Binding New.MstscModeEnabled}">
+                        <TextBlock TextWrapping="Wrap">
+                            <Run Text="{DynamicResource Enabled}"/>
+                            <Hyperlink NavigateUri="https://1remote.github.io/usage/protocol/especial/rdp-in-mstsc-mode/"
+                                       Foreground="{DynamicResource FluentAccent}" TextDecorations="{x:Null}"
+                                       controls1:HyperlinkHelper.IsOpenExternal="True">(?)</Hyperlink>
                         </TextBlock>
-                        <TextBlock Width="500" TextWrapping="Wrap" Margin="0 5 0 0" Opacity="0.7">
-                            <Run Foreground="{DynamicResource BackgroundTextBrush}" Text="{DynamicResource 'Note: This mode will be automatically enabled if there are 2+ monitors with different display scaling on your PC and you selected the full screen mode.'}"></Run>
-                        </TextBlock>
-                    </StackPanel>
+                    </CheckBox>
+                    <TextBlock Style="{StaticResource RdpOptionsHint}"
+                               Text="{DynamicResource 'In this mode RDP will start the session in the way mstsc.exe xxxx.rdp in CMD, it can offer more custom parameters.'}"/>
+                    <TextBlock Style="{StaticResource RdpOptionsHint}"
+                               Text="{DynamicResource 'Note: This mode will be automatically enabled if there are 2+ monitors with different display scaling on your PC and you selected the full screen mode.'}"/>
                 </StackPanel>
             </Grid>
 
             <StackPanel Visibility="{Binding New.MstscModeEnabled, Converter={StaticResource ConverterBool2Visible}}">
                 <Grid Style="{StaticResource FluentEditorRowGrid}">
-                    <StackPanel Style="{StaticResource FluentFieldStack}">
-                        <TextBlock Style="{StaticResource FluentEditorRowGridTitle}"
-                                   Text="{DynamicResource 'Additional settings'}" VerticalAlignment="Top" 
-                                   Margin="0 7 30 0"></TextBlock>
-                        <Grid Style="{StaticResource FluentEditorRowGridInput}" Width="500">
-                            <Border>
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="BorderThickness" Value="1" />
-                                        <Setter Property="CornerRadius" Value="5" />
-                                        <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorderBrush}"/>
-                                        <Setter Property="Padding" Value="5 1" />
-                                        <Setter Property="Opacity" Value="1" />
-                                        <Style.Triggers>
-                                            <MultiDataTrigger>
-                                                <MultiDataTrigger.Conditions>
-                                                    <Condition Binding="{Binding ElementName=TextBoxRdpFileAdditionalSettings, Path=IsMouseOver}" Value="True"></Condition>
-                                                    <Condition Binding="{Binding ElementName=TextBoxRdpFileAdditionalSettings, Path=TextArea.IsFocused}" Value="False"></Condition>
-                                                </MultiDataTrigger.Conditions>
-                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}" />
-                                                <Setter Property="Opacity" Value="0.6" />
-                                            </MultiDataTrigger>
-                                            <DataTrigger Binding="{Binding ElementName=TextBoxRdpFileAdditionalSettings, Path=TextArea.IsFocused}" Value="True">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                            </Border>
-                            <controls:BindableAvalonEditor Margin="8 0 4 0"
-                                                           Padding="0 5 0 5"
-                                                           x:Name="TextBoxRdpFileAdditionalSettings"
-                                                           WordWrap="False"
-                                                           ShowLineNumbers="True"
-                                                           Text="{Binding New.RdpFileAdditionalSettings}"
-                                                           FontSize="{DynamicResource TextFontSize}">
-                                <controls:BindableAvalonEditor.Resources>
-                                    <VisualBrush x:Key="HelpBrush" TileMode="None" Opacity="0.3" Stretch="None" AlignmentX="Left">
-                                        <VisualBrush.Visual>
-                                            <TextBlock Style="{StaticResource TextBlockBase}" FontStyle="Italic">tip e.g. selectedmonitors:s:0,2</TextBlock>
-                                        </VisualBrush.Visual>
-                                    </VisualBrush>
-                                </controls:BindableAvalonEditor.Resources>
-                                <controls:BindableAvalonEditor.Style>
-                                    <Style TargetType="controls:BindableAvalonEditor" BasedOn="{StaticResource ControlBase}">
-                                        <Setter Property="Validation.ErrorTemplate" Value="{StaticResource ErrorTemplate}" />
-                                        <Setter Property="Foreground" Value="{DynamicResource BackgroundTextBrush}"/>
-                                        <Setter Property="Background" Value="Transparent"/>
-                                        <Style.Triggers>
-                                            <Trigger Property="Text" Value="{x:Null}">
-                                                <Setter Property="Background" Value="{StaticResource HelpBrush}"/>
-                                            </Trigger>
-                                            <Trigger Property="Text" Value="">
-                                                <Setter Property="Background" Value="{StaticResource HelpBrush}"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </controls:BindableAvalonEditor.Style>
-                            </controls:BindableAvalonEditor>
-                        </Grid>
-
-                        <TextBlock Style="{StaticResource TextBlockBase}" VerticalAlignment="Top" Margin="2 6 2 0">
-                            <Hyperlink NavigateUri="https://1remote.github.io/usage/protocol/especial/rdp-in-mstsc-mode/#additional-settings" TextDecorations="{x:Null}" 
-                                       controls1:HyperlinkHelper.IsOpenExternal="True">
-                                (?)
-                            </Hyperlink>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*" MaxWidth="560"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource RdpOptionsLabel}" TextWrapping="Wrap">
+                        <Run Text="{DynamicResource 'Additional settings'}"/>
+                        <Hyperlink NavigateUri="https://1remote.github.io/usage/protocol/especial/rdp-in-mstsc-mode/#additional-settings"
+                                   Foreground="{DynamicResource FluentAccent}" TextDecorations="{x:Null}"
+                                   controls1:HyperlinkHelper.IsOpenExternal="True">(?)</Hyperlink>
+                    </TextBlock>
+                    <StackPanel Grid.Column="1">
+                        <Border Style="{StaticResource RdpOptionsFrame}">
+                            <controls:BindableAvalonEditor x:Name="TextBoxRdpFileAdditionalSettings"
+                                                           Style="{StaticResource RdpOptionsEditor}"
+                                                           AutomationProperties.Name="{DynamicResource 'Additional settings'}"
+                                                           Text="{Binding New.RdpFileAdditionalSettings}"/>
+                        </Border>
+                        <TextBlock Style="{StaticResource RdpOptionsHint}">
+                            <Run Text="{DynamicResource RdpExamples}"/>
+                            <Run FontFamily="Consolas">selectedmonitors:s:0,2</Run>
                         </TextBlock>
                     </StackPanel>
                 </Grid>
                 <Grid Style="{StaticResource FluentEditorRowGrid}">
-                    <StackPanel Style="{StaticResource FluentFieldStack}">
-                        <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource 'Helper'}"></TextBlock>
-                        <Grid>
-                            <StackPanel Orientation="Horizontal">
-                                <Button Click="ButtonPreviewRdpFile_OnClick" Margin="0 0 5 0" Content="{DynamicResource 'Preview rdp file'}"></Button>
-                                <Button Click="ButtonShowMonitorsNum_OnClick" ToolTip="mstsc.exe /l" Content="{DynamicResource 'Check monitor number'}"></Button>
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Helper}"/>
+                    <WrapPanel Grid.Column="1">
+                        <Button Click="ButtonPreviewRdpFile_OnClick" Style="{StaticResource FluentPageButton}" Margin="0,0,8,4"
+                                Content="{DynamicResource 'Preview rdp file'}"/>
+                        <Button Click="ButtonShowMonitorsNum_OnClick" Style="{StaticResource FluentPageButton}" Margin="0,0,0,4"
+                                ToolTip="mstsc.exe /l" Content="{DynamicResource 'Check monitor number'}"/>
+                    </WrapPanel>
                 </Grid>
             </StackPanel>
         </StackPanel>
 
-
         <StackPanel>
-            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource server_editor_group_title_advantage}" Width="500"></TextBlock>
+            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource server_editor_group_title_advantage}"/>
 
 
             <Grid Style="{StaticResource FluentEditorRowGrid}">
@@ -425,10 +413,27 @@
             <Grid Style="{StaticResource FluentEditorRowGrid}">
                 <StackPanel Style="{StaticResource FluentFieldStack}">
                     <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource server_editor_advantage_resources}"></TextBlock>
-                    <UniformGrid Columns="3" Rows="3" Width="500" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <UniformGrid VerticalAlignment="Center">
+                        <UniformGrid.Style>
+                            <Style TargetType="UniformGrid">
+                                <Setter Property="Width" Value="500"/>
+                                <Setter Property="Columns" Value="3"/>
+                                <Style.Triggers>
+                                    <Trigger Property="view:FluentPage.Narrow" Value="True">
+                                        <Setter Property="Width" Value="Auto"/>
+                                        <Setter Property="Columns" Value="2"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </UniformGrid.Style>
                         <UniformGrid.Resources>
                             <Style TargetType="CheckBox" BasedOn="{StaticResource CheckBoxAccentStyle}">
-                                <Setter Property="Margin" Value="0 5"></Setter>
+                                <Setter Property="Margin" Value="0,4,8,4"/>
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value><DataTemplate>
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                    </DataTemplate></Setter.Value>
+                                </Setter>
                             </Style>
                         </UniformGrid.Resources>
                         <CheckBox Content="{DynamicResource server_editor_advantage_clipboard}" IsChecked="{Binding New.EnableClipboard}"></CheckBox>
@@ -451,168 +456,148 @@
                 <forms:ConverterEGatewayLogonMethod x:Key="ConverterEGatewayLogonMethod" />
             </StackPanel.Resources>
 
-            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource server_editor_group_title_gateway}" Width="500"></TextBlock>
-
+            <TextBlock x:Name="GatewayHeading" Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource server_editor_group_title_gateway}"/>
             <Grid Style="{StaticResource FluentEditorRowGrid}">
                 <StackPanel Style="{StaticResource FluentFieldStack}">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource server_editor_gateway_mode}"></TextBlock>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource server_editor_gateway_mode}"/>
                     <Grid Style="{StaticResource FluentEditorRowGridInput}">
                         <Grid.Resources>
-                            <forms:ConverterEGatewayMode x:Key="ConverterEGatewayMode" />
+                            <forms:ConverterEGatewayMode x:Key="ConverterEGatewayMode"/>
                         </Grid.Resources>
-                        <ComboBox SelectedIndex="{Binding New.GatewayMode, Converter={StaticResource ConverterEGatewayMode}}">
-                            <ComboBoxItem Content="{DynamicResource server_editor_gateway_mode_automatically_detect}" ToolTip="{DynamicResource server_editor_display_rdp_performance_low}" />
-                            <ComboBoxItem Content="{DynamicResource server_editor_gateway_mode_use_these}" ToolTip="{DynamicResource server_editor_display_rdp_performance_middle}" />
-                            <ComboBoxItem Content="{DynamicResource server_editor_gateway_mode_do_not_use}" ToolTip="{DynamicResource server_editor_gateway_mode_do_not_use}" />
-                            <ComboBoxItem Visibility="{Binding New.GatewayMode, Converter={StaticResource ConverterEqual2Visible}, ConverterParameter={x:Null}}" Content="{Binding New.ServerEditorDifferentOptions}" />
+                        <ComboBox x:Name="GatewayModeSelector" SelectedIndex="{Binding New.GatewayMode, Converter={StaticResource ConverterEGatewayMode}}">
+                            <ComboBoxItem Content="{DynamicResource server_editor_gateway_mode_automatically_detect}" ToolTip="{DynamicResource server_editor_gateway_mode_automatically_detect}"/>
+                            <ComboBoxItem Content="{DynamicResource server_editor_gateway_mode_use_these}" ToolTip="{DynamicResource server_editor_gateway_mode_use_these}"/>
+                            <ComboBoxItem Content="{DynamicResource server_editor_gateway_mode_do_not_use}" ToolTip="{DynamicResource server_editor_gateway_mode_do_not_use}"/>
+                            <ComboBoxItem Visibility="{Binding New.GatewayMode, Converter={StaticResource ConverterEqual2Visible}, ConverterParameter={x:Null}}" Content="{Binding New.ServerEditorDifferentOptions}"/>
                         </ComboBox>
                     </Grid>
                 </StackPanel>
             </Grid>
-
-            <Grid>
-                <Grid.Style>
-                    <Style TargetType="Grid" BasedOn="{StaticResource FluentEditorRowGrid}">
+            <StackPanel x:Name="GatewayFields">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding New.GatewayMode}" Value="{x:Static protocol:EGatewayMode.DoNotUseGateway}">
-                                <Setter Property="Visibility" Value="Collapsed"></Setter>
+                                <Setter Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding New.MstscModeEnabled}" Value="True">
-                                <Setter Property="Visibility" Value="Collapsed"></Setter>
+                                <Setter Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </Grid.Style>
-                <StackPanel Margin="70 10 0 0">
-                    <Grid Style="{StaticResource FluentEditorRowGrid}" Margin="0 3 0 0">
-                        <StackPanel Style="{StaticResource FluentFieldStack}">
-                            <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource server_editor_gateway_server_host_name}"></TextBlock>
-                            <TextBox Text="{Binding New.GatewayHostName, UpdateSourceTrigger=PropertyChanged}" Width="200"></TextBox>
-                        </StackPanel>
-                    </Grid>
-                    <Grid Style="{StaticResource FluentEditorRowGrid}" Margin="0 6 0 0">
-                        <StackPanel Style="{StaticResource FluentFieldStack}">
-                            <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource server_editor_gateway_logon_method}"></TextBlock>
-                            <ComboBox SelectedIndex="{Binding New.GatewayLogonMethod, Converter={StaticResource ConverterEGatewayLogonMethod}}" Width="200">
-                                <ComboBoxItem Content="{DynamicResource server_editor_gateway_logon_method_psw}" ToolTip="{DynamicResource server_editor_gateway_logon_method_psw}" />
-                                <ComboBoxItem Content="{DynamicResource server_editor_gateway_logon_method_smart_card}" ToolTip="{DynamicResource server_editor_gateway_logon_method_smart_card}" />
-                                <ComboBoxItem Visibility="{Binding New.GatewayLogonMethod, Converter={StaticResource ConverterEqual2Visible}, ConverterParameter={x:Null}}" Content="{Binding New.ServerEditorDifferentOptions}" />
-                            </ComboBox>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Visibility="{Binding New.GatewayLogonMethod, Converter={StaticResource ConverterEqual2Collapsed}, ConverterParameter={x:Static protocol:EGatewayLogonMethod.SmartCard}}"
-                          Style="{StaticResource FluentEditorRowGrid}"
-                          Margin="0 6 0 0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource User}"></TextBlock>
-                            <TextBox Text="{Binding New.GatewayUserName, UpdateSourceTrigger=PropertyChanged}" Width="200"></TextBox>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Visibility="{Binding New.GatewayLogonMethod, Converter={StaticResource ConverterEqual2Collapsed}, ConverterParameter={x:Static protocol:EGatewayLogonMethod.SmartCard}}"
-                          Style="{StaticResource FluentEditorRowGrid}"
-                          Margin="0 6 0 0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Password}"></TextBlock>
-                            <controls:PasswordInput Height="28" Password="{Binding New.GatewayPassword, UpdateSourceTrigger=PropertyChanged,Mode=TwoWay }" Width="200"/>
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </Grid>
-        </StackPanel>
-
-
-        <StackPanel Visibility="{Binding New.MstscModeEnabled, Converter={StaticResource ConverterBool2VisibleInv}}">
-            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="MISC"></TextBlock>
-
-            <Grid Style="{StaticResource FluentEditorRowGrid}">
-                <StackPanel Style="{StaticResource FluentFieldStack}">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}"
-                               Text="{DynamicResource 'Additional settings'}" VerticalAlignment="Top" 
-                               Margin="0 7 30 0"></TextBlock>
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <Grid Style="{StaticResource FluentEditorRowGridInput}" Width="500">
-                                <Border>
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="BorderThickness" Value="1" />
-                                            <Setter Property="CornerRadius" Value="5" />
-                                            <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorderBrush}"/>
-                                            <Setter Property="Padding" Value="5 1" />
-                                            <Setter Property="Opacity" Value="1" />
-                                            <Style.Triggers>
-                                                <MultiDataTrigger>
-                                                    <MultiDataTrigger.Conditions>
-                                                        <Condition Binding="{Binding ElementName=TextBoxRdpControlAdditionalSettings, Path=IsMouseOver}" Value="True"></Condition>
-                                                        <Condition Binding="{Binding ElementName=TextBoxRdpControlAdditionalSettings, Path=TextArea.IsFocused}" Value="False"></Condition>
-                                                    </MultiDataTrigger.Conditions>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}" />
-                                                    <Setter Property="Opacity" Value="0.6" />
-                                                </MultiDataTrigger>
-                                                <DataTrigger Binding="{Binding ElementName=TextBoxRdpControlAdditionalSettings, Path=TextArea.IsFocused}" Value="True">
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                </Border>
-                                <controls:BindableAvalonEditor Margin="8 0 4 0"
-                                                               Padding="0 5 0 5"
-                                                               x:Name="TextBoxRdpControlAdditionalSettings"
-                                                               WordWrap="False"
-                                                               ShowLineNumbers="True"
-                                                               Text="{Binding New.RdpControlAdditionalSettings, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                                                               FontSize="{DynamicResource TextFontSize}">
-                                    <controls:BindableAvalonEditor.Resources>
-                                        <VisualBrush x:Key="HelpBrush" TileMode="None" Opacity="0.3" Stretch="None" AlignmentX="Left">
-                                            <VisualBrush.Visual>
-                                                <TextBlock Style="{StaticResource TextBlockBase}" FontStyle="Italic" Margin="10 0 0 0">e.g. EnableAutoReconnect:i:0</TextBlock>
-                                            </VisualBrush.Visual>
-                                        </VisualBrush>
-                                    </controls:BindableAvalonEditor.Resources>
-                                    <controls:BindableAvalonEditor.Style>
-                                        <Style TargetType="controls:BindableAvalonEditor" BasedOn="{StaticResource ControlBase}">
-                                            <Setter Property="Validation.ErrorTemplate" Value="{StaticResource ErrorTemplate}" />
-                                            <Setter Property="Foreground" Value="{DynamicResource BackgroundTextBrush}"/>
-                                            <Setter Property="Background" Value="Transparent"/>
-                                            <Style.Triggers>
-                                                <Trigger Property="Text" Value="{x:Null}">
-                                                    <Setter Property="Background" Value="{StaticResource HelpBrush}"/>
-                                                </Trigger>
-                                                <Trigger Property="Text" Value="">
-                                                    <Setter Property="Background" Value="{StaticResource HelpBrush}"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </controls:BindableAvalonEditor.Style>
-                                </controls:BindableAvalonEditor>
-                            </Grid>
-                            <!--TODO: Add a link to the documentation
-                            <TextBlock VerticalAlignment="Top" Margin="2 0">
-                                <Hyperlink NavigateUri="https://1remote.github.io/usage/protocol/especial/rdp-in-mstsc-mode/#additional-settings" TextDecorations="{x:Null}" 
-                                           controls1:HyperlinkHelper.IsOpenExternal="True">
-                                    (?)
-                                </Hyperlink>
-                            </TextBlock>-->
-                        </StackPanel>
-
-
-                        <TextBlock Style="{StaticResource TextBlockBase}" Width="500" TextWrapping="Wrap" Margin="0 5 0 0">
-                            <Run Foreground="{DynamicResource BackgroundTextBrush}" Text="Here you can set options not listed in the UI, enabling richer configuration possibilities, such as disabling automatic reconnection by `EnableAutoReconnect:i:0`, or disabling combination keys by `HotKeyAltTab:i:0`, or pin the connection bar by `PinConnectionBar:i:1`."></Run>
-                        </TextBlock>
-                        <TextBlock Style="{StaticResource TextBlockBase}" Width="500" TextWrapping="Wrap" Margin="0 5 0 0" Opacity="0.7">
-                            <Run Foreground="{DynamicResource BackgroundTextBrush}" Text=" Note that this option has the highest priority and will override previous configurations from UI."></Run>
-                        </TextBlock>
-
+                </StackPanel.Style>
+                <Grid Style="{StaticResource FluentEditorRowGrid}">
+                    <StackPanel Style="{StaticResource FluentFieldStack}">
+                        <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource server_editor_gateway_server_host_name}"/>
+                        <Grid Style="{StaticResource FluentEditorRowGridInput}">
+                            <TextBox x:Name="GatewayHost" Text="{Binding New.GatewayHostName, UpdateSourceTrigger=PropertyChanged}"/>
+                        </Grid>
                     </StackPanel>
+                </Grid>
+                <Grid Style="{StaticResource FluentEditorRowGrid}">
+                    <StackPanel Style="{StaticResource FluentFieldStack}">
+                        <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource server_editor_gateway_logon_method}"/>
+                        <Grid Style="{StaticResource FluentEditorRowGridInput}">
+                            <ComboBox x:Name="GatewayLogin" SelectedIndex="{Binding New.GatewayLogonMethod, Converter={StaticResource ConverterEGatewayLogonMethod}}">
+                                <ComboBoxItem Content="{DynamicResource server_editor_gateway_logon_method_psw}" ToolTip="{DynamicResource server_editor_gateway_logon_method_psw}"/>
+                                <ComboBoxItem Content="{DynamicResource server_editor_gateway_logon_method_smart_card}" ToolTip="{DynamicResource server_editor_gateway_logon_method_smart_card}"/>
+                                <ComboBoxItem Visibility="{Binding New.GatewayLogonMethod, Converter={StaticResource ConverterEqual2Visible}, ConverterParameter={x:Null}}" Content="{Binding New.ServerEditorDifferentOptions}"/>
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+                <StackPanel x:Name="GatewayCredentials" Visibility="{Binding New.GatewayLogonMethod, Converter={StaticResource ConverterEqual2Collapsed}, ConverterParameter={x:Static protocol:EGatewayLogonMethod.SmartCard}}">
+                    <Grid Style="{StaticResource FluentEditorRowGrid}">
+                        <StackPanel Style="{StaticResource FluentFieldStack}">
+                            <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource User}"/>
+                            <Grid Style="{StaticResource FluentEditorRowGridInput}">
+                                <TextBox Text="{Binding New.GatewayUserName, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Style="{StaticResource FluentEditorRowGrid}">
+                        <StackPanel Style="{StaticResource FluentFieldStack}">
+                            <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Password}"/>
+                            <Grid Style="{StaticResource FluentEditorRowGridInput}">
+                                <controls:PasswordInput MinHeight="32" Password="{Binding New.GatewayPassword, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel x:Name="ControlOptions" Visibility="{Binding New.MstscModeEnabled, Converter={StaticResource ConverterBool2VisibleInv}}">
+            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource RdpCustomSettings}"/>
+            <Grid Style="{StaticResource FluentEditorRowGrid}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*" MaxWidth="560"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource RdpOptionsLabel}" Text="{DynamicResource 'Additional settings'}"/>
+                <StackPanel Grid.Column="1">
+                    <Border x:Name="ControlOptionsFrame">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RdpOptionsFrame}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasItems, ElementName=ControlOptionsErrors}" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource FluentError}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <controls:BindableAvalonEditor x:Name="TextBoxRdpControlAdditionalSettings"
+                                                       Style="{StaticResource RdpOptionsEditor}"
+                                                       AutomationProperties.Name="{DynamicResource 'Additional settings'}"
+                                                       Text="{Binding New.RdpControlAdditionalSettings, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+                    </Border>
+                    <ItemsControl x:Name="ControlOptionsErrors" Style="{StaticResource FluentFormErrors}"
+                                  ItemsSource="{Binding ElementName=TextBoxRdpControlAdditionalSettings, Path=(Validation.Errors)}"/>
+                    <TextBlock Style="{StaticResource RdpOptionsHint}" Text="{DynamicResource RdpSettingsHint}"/>
+                    <ToggleButton x:Name="ShowExamples" Style="{StaticResource RdpExamplesButton}" Content="{DynamicResource RdpExamples}"
+                                  Checked="ShowExamples_OnChecked"/>
+                    <Border x:Name="CommandExamples" Margin="0,4,0,0" Padding="12,8" CornerRadius="6"
+                            Background="{DynamicResource FluentCanvas}"
+                            Visibility="{Binding IsChecked, ElementName=ShowExamples, Converter={StaticResource ConverterBool2Visible}}">
+                        <Grid view:FluentFieldLayout.FlattenRows="True"
+                              view:FluentFieldLayout.Enabled="{Binding (view:FluentPage.Narrow), RelativeSource={RelativeSource Self}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.Resources>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
+                                    <Setter Property="Foreground" Value="{DynamicResource FluentMuted}"/>
+                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                    <Setter Property="Margin" Value="0,2"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                                <Style x:Key="ExampleCommand" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+                                    <Setter Property="FontFamily" Value="Consolas"/>
+                                    <Setter Property="Margin" Value="0,2,20,2"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="view:FluentPage.Narrow" Value="True">
+                                            <Setter Property="Margin" Value="0,6,0,0"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Resources>
+                            <TextBlock Grid.Row="0" Style="{StaticResource ExampleCommand}" Text="EnableAutoReconnect:i:0"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{DynamicResource RdpExampleReconnect}"/>
+                            <TextBlock Grid.Row="1" Style="{StaticResource ExampleCommand}" Text="HotKeyAltTab:i:0"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{DynamicResource RdpExampleKeys}"/>
+                            <TextBlock Grid.Row="2" Style="{StaticResource ExampleCommand}" Text="PinConnectionBar:i:1"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{DynamicResource 'Pin the connection bar by default'}"/>
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </Grid>
         </StackPanel>
-
-
-        <Grid Style="{StaticResource FluentEditorRowGrid}">
-        </Grid>
     </StackPanel>
 </UserControl>

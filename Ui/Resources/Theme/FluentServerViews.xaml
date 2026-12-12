@@ -35,8 +35,8 @@
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <ControlTemplate x:Key="FluentSourceExpanderTemplate" TargetType="Expander">
-        <Border x:Name="SourceCard" Background="{DynamicResource FluentSurface}" BorderBrush="{DynamicResource FluentStroke}"
-                BorderThickness="1" CornerRadius="8" SnapsToDevicePixels="True">
+        <Border x:Name="SourceSection" Background="Transparent" BorderBrush="{DynamicResource FluentStroke}"
+                BorderThickness="0,0,0,1" SnapsToDevicePixels="True">
             <DockPanel LastChildFill="True">
                 <ToggleButton x:Name="HeaderSite" DockPanel.Dock="Top" MinHeight="44" Padding="12,4" Style="{x:Null}"
                               HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Foreground="{DynamicResource FluentText}"

@@ -7,6 +7,7 @@ using System.Windows.Threading;
 using _1RM.Service;
 using _1RM.Service.DataSource.DAO;
 using _1RM.View;
+using _1RM.View.Settings.DataSource;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RemoteX.UiTesting;
 using Shawn.Utils.Wpf;
@@ -108,6 +109,62 @@ public class FluentDataSourceSelectorTests
             window?.Close();
             Application.Current.Resources.MergedDictionaries.Remove(resources);
         }
+    });
+
+    [TestMethod]
+    public void SourceFieldsDeferErrorsUntilVisitedButValidateContinuously() => WpfTestHost.Run(() =>
+    {
+        var resources = CreateResources(13);
+        Application.Current.Resources.MergedDictionaries.Add(resources);
+        try
+        {
+            var dictionary = new ResourceDictionary {
+                Source = new Uri("/RemoteX;component/View/Settings/DataSource/DataSourceDialog.xaml", UriKind.Relative)
+            };
+            var parent = (DataSourceViewModel)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DataSourceViewModel));
+            parent.SourceConfigs = new();
+            var model = new PgsqlSettingViewModel(parent);
+            var root = new ContentControl { ContentTemplate = (DataTemplate)dictionary["NetworkSourceFields"], Content = model };
+            root.Resources.MergedDictionaries.Add(dictionary);
+            void Layout()
+            {
+                root.Measure(new Size(430, double.PositiveInfinity));
+                root.Arrange(new Rect(0, 0, 430, root.DesiredSize.Height));
+                root.UpdateLayout();
+            }
+            Layout();
+            var fields = SessionHeaderFixture.Descendants<FluentValidatedField>(root).ToArray();
+            var name = fields.Single(x => x.Content is TextBox { Name: "TbName" });
+            var input = (TextBox)name.Content;
+            var errors = (ItemsControl)name.Template.FindName("Errors", name);
+            Assert.IsTrue(Validation.GetHasError(input));
+            Assert.IsFalse(model.CmdSave.CanExecute(null));
+            Assert.AreEqual(Visibility.Collapsed, errors.Visibility);
+            Assert.IsNull(Validation.GetErrorTemplate(input));
+            name.SetValue(FluentValidatedField.VisitedProperty, true);
+            Layout();
+            Assert.IsTrue(errors.HasItems);
+            Assert.IsTrue(errors.TranslatePoint(new Point(), input).Y >= input.ActualHeight);
+            input.SetCurrentValue(TextBox.TextProperty, "Demo");
+            Layout();
+            Assert.AreEqual("Demo", model.Name);
+            Assert.IsFalse(errors.HasItems);
+            var password = fields.Select(x => x.Content).OfType<_1RM.Controls.PasswordInput>().Single();
+            model.UserName = "demo-user";
+            password.SetCurrentValue(_1RM.Controls.PasswordInput.PasswordProperty, "synthetic-test-value");
+            Assert.IsTrue(model.CmdSave.CanExecute(null));
+            var port = fields.Select(x => x.Content).OfType<TextBox>().Single(x => x.Name == "TbPort");
+            port.SetCurrentValue(TextBox.TextProperty, "99999");
+            Assert.IsFalse(model.CmdSave.CanExecute(null));
+            Assert.IsTrue(Validation.GetHasError(port));
+            port.SetCurrentValue(TextBox.TextProperty, "5432");
+            Assert.IsTrue(model.CmdSave.CanExecute(null));
+            root.Content = new MysqlSettingViewModel(parent);
+            Layout();
+            Assert.IsFalse(name.Visited);
+            Assert.IsFalse(errors.HasItems);
+        }
+        finally { Application.Current.Resources.MergedDictionaries.Remove(resources); }
     });
 
     private static ResourceDictionary CreateResources(double fontSize)

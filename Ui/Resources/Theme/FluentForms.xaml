@@ -182,4 +182,74 @@
     <Setter Property="Background" Value="{DynamicResource FluentSurface}" />
     <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}" />
   </Style>
+    <!-- Shared by the connection editor and credential dialogs. -->
+    <ControlTemplate x:Key="FluentFormErrorOutline">
+        <Border BorderBrush="{DynamicResource FluentError}" BorderThickness="1" CornerRadius="6">
+            <AdornedElementPlaceholder/>
+        </Border>
+    </ControlTemplate>
+    <Style x:Key="FluentFormErrors" TargetType="ItemsControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="Margin" Value="0,4,0,0"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="ItemTemplate"><Setter.Value><DataTemplate>
+            <TextBlock Style="{StaticResource TextBlockBase}" Text="{Binding ErrorContent}"
+                       Foreground="{DynamicResource FluentError}" TextWrapping="Wrap"/>
+        </DataTemplate></Setter.Value></Setter>
+        <Style.Triggers>
+            <Trigger Property="HasItems" Value="True"><Setter Property="Visibility" Value="Visible"/></Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="view:FluentValidatedField">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="view:FluentValidatedField">
+                    <StackPanel>
+                        <Grid>
+                            <ContentPresenter/>
+                            <Border x:Name="ErrorBorder" Visibility="Collapsed" BorderThickness="1" CornerRadius="6"
+                                    BorderBrush="{DynamicResource FluentError}" IsHitTestVisible="False"/>
+                        </Grid>
+                        <ItemsControl x:Name="Errors" Style="{StaticResource FluentFormErrors}"/>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Visited" Value="True">
+                            <Setter TargetName="Errors" Property="ItemsSource"
+                                    Value="{Binding Content.(Validation.Errors), RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </Trigger>
+                        <Trigger SourceName="Errors" Property="HasItems" Value="True">
+                            <Setter TargetName="ErrorBorder" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="FluentRequiredInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
+        <Setter Property="Tag" Value="{DynamicResource FieldRequired}"/>
+        <Setter Property="AutomationProperties.IsRequiredForForm" Value="True"/>
+    </Style>
+    <Style x:Key="FluentFormButton" TargetType="Button" BasedOn="{StaticResource FluentPageButton}">
+        <Setter Property="MinWidth" Value="88"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Padding" Value="16,6"/>
+        <Setter Property="Margin" Value="8,0,0,0"/>
+    </Style>
+    <Style x:Key="FluentFormSave" TargetType="Button" BasedOn="{StaticResource FluentFormButton}">
+        <Setter Property="Foreground" Value="{DynamicResource FluentAccentText}"/>
+        <Setter Property="Background" Value="{DynamicResource FluentAccent}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="Chrome" CornerRadius="6" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.9"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.8"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource FluentText}"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+    </Style>
 </ResourceDictionary>

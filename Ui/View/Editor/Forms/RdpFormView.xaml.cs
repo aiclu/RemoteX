@@ -19,6 +19,17 @@ namespace _1RM.View.Editor.Forms
     public partial class RdpFormView : UserControl
     {
         private CompletionWindow? _completionWindow;
+
+        private void ShowExamples_OnChecked(object sender, RoutedEventArgs e)
+        {
+            // The examples are at the end of the form. Wait for their expanded height.
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (CommandExamples.IsVisible && ShowExamples.IsChecked == true)
+                    CommandExamples.BringIntoView();
+            }, System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
         private void ShowCompletionWindow(IEnumerable<string> completions, TextArea textArea)
         {
             _completionWindow?.Close();

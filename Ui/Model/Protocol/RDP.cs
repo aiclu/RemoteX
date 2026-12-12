@@ -514,7 +514,7 @@ namespace _1RM.Model.Protocol
         /// </summary>
         private static List<Tuple<string, string, string>> SplitAdditionalSettings(string rdpControlAdditionalSettings)
         {
-            var results = new List<Tuple<string, string, string>>(); // return key, value, error message
+            var results = new List<Tuple<string, string, string>>(); // key, value, validation resource key (empty on success)
             if (string.IsNullOrWhiteSpace(rdpControlAdditionalSettings) != false) return results;
             var separators = new[] { ":s:", ":i:", ":b:" };
             foreach (var s in rdpControlAdditionalSettings.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
@@ -522,7 +522,7 @@ namespace _1RM.Model.Protocol
                 int count = separators.Count(separator => s.IndexOf(separator, StringComparison.OrdinalIgnoreCase) >= 0);
                 if (count != 1)
                 {
-                    results.Add(new Tuple<string, string, string>(s, "", $"{s}: format error"));
+                    results.Add(new Tuple<string, string, string>(s, "", "RdpInvalidCommandFormat"));
                 }
                 else
                 {
@@ -532,21 +532,21 @@ namespace _1RM.Model.Protocol
                         var ss = s.Split(new[]{ separator }, StringSplitOptions.RemoveEmptyEntries);
                         if (ss.Length != 2)
                         {
-                            results.Add(new Tuple<string, string, string>(ss[0].Trim(), "", $"{s}: format error"));
+                            results.Add(new Tuple<string, string, string>(ss[0].Trim(), "", "RdpInvalidCommandFormat"));
                         }
                         else
                         {
                             var key = ss[0].Trim();
                             if (results.Any(x => x.Item1 == key))
                             {
-                                results.Add(new Tuple<string, string, string>(key, "", $"{key}: duplicate key"));
+                                results.Add(new Tuple<string, string, string>(key, "", "RdpDuplicateParameter"));
                                 break;
                             }
                             var value = ss[1].Trim();
                             switch (separator)
                             {
                                 case ":i:":
-                                    results.Add(new Tuple<string, string, string>(key, value, int.TryParse(value, out var i) ? "" : $"{key}: value is not int"));
+                                    results.Add(new Tuple<string, string, string>(key, value, int.TryParse(value, out _) ? "" : "RdpExpectedInteger"));
                                     break;
                                 case ":s:":
                                     results.Add(new Tuple<string, string, string>(key, value, ""));
@@ -555,7 +555,7 @@ namespace _1RM.Model.Protocol
                                     results.Add(new Tuple<string, string, string>(key, value, ""));
                                     break;
                                 default:
-                                    results.Add(new Tuple<string, string, string>(key, value, $"{key}: `{separator}` is not supported"));
+                                    results.Add(new Tuple<string, string, string>(key, value, "RdpInvalidCommandFormat"));
                                     break;
                             }
                         }
@@ -1038,20 +1038,9 @@ namespace _1RM.Model.Protocol
                 {
                     case nameof(RdpControlAdditionalSettings):
                         {
-                            var sss = SplitAdditionalSettings(RdpControlAdditionalSettings);
-                            string message = "";
-                            foreach (var tuple in sss)
-                            {
-                                if (!string.IsNullOrWhiteSpace(tuple.Item3))
-                                {
-                                    message += tuple.Item3 + "\n";
-                                }
-                                //else if (GetRdpControlAdditionalSettingKeys().Any(x=>x.StartsWith(tuple.Item1+":")) == false)
-                                //{
-                                //    message += $"{tuple.Item1}: key is not supported\n";
-                                //}
-                            }
-                            return message;
+                            return string.Join(Environment.NewLine, SplitAdditionalSettings(RdpControlAdditionalSettings)
+                                .Where(setting => setting.Item3.Length != 0)
+                                .Select(setting => IoC.Translate(setting.Item3, setting.Item1)));
                         }
                     default:
                         {

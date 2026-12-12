@@ -13,7 +13,7 @@
 <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
     <StackPanel>
         <StackPanel>
-            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'Connection'}"></TextBlock>
+            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'Connection Info'}"></TextBlock>
             <ContentControl s:View.Model="{Binding HostViewModel}"></ContentControl>
 
             <!--<Grid Style="{StaticResource FluentEditorRowGrid}">

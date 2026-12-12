@@ -385,4 +385,18 @@
     <s:String x:Key="TerminalDependencyMissing">Faltan dependencias del terminal o no se pudieron cargar. Finalizá las sesiones activas y cerrá RemoteX por completo, incluida la bandeja del sistema. Volvé a abrirlo y conectate de nuevo. Si el problema persiste, extraé nuevamente el paquete oficial completo.</s:String>
     <s:String x:Key="TerminalDependencyInvalid">Las dependencias del terminal son incompatibles o están dañadas. Cerrá RemoteX y extraé nuevamente el paquete oficial completo para la arquitectura de tu sistema.</s:String>
     <s:String x:Key="TerminalInitializationFailed">No se pudo inicializar el terminal. Se cerró esta conexión. Reintentá o reiniciá RemoteX. Si el problema persiste, reportalo en GitHub y adjuntá el registro.</s:String>
+    <s:String x:Key="RdpDomain">Dominio</s:String>
+    <s:String x:Key="RdpLoadBalanceInfo">Balanceo de carga</s:String>
+    <s:String x:Key="ScriptPath">Ruta del script</s:String>
+    <s:String x:Key="RdpCustomSettings">Configuración personalizada de RDP</s:String>
+    <s:String x:Key="RdpSettingsHint">Ingresá un parámetro por línea. Estos valores reemplazan los ajustes correspondientes de arriba.</s:String>
+    <s:String x:Key="RdpExamples">Ejemplos</s:String>
+    <s:String x:Key="RdpExampleReconnect">Desactivar la reconexión automática</s:String>
+    <s:String x:Key="RdpExampleKeys">Desactivar el atajo Alt+Tab</s:String>
+    <s:String x:Key="RdpInvalidCommandFormat">Formato incorrecto. Consultá los ejemplos.</s:String>
+    <s:String x:Key="RdpDuplicateParameter">Ingresá {0} una sola vez.</s:String>
+    <s:String x:Key="RdpExpectedInteger">Ingresá un número entero para {0}.</s:String>
+    <s:String x:Key="FieldRequired">Obligatorio</s:String>
+    <s:String x:Key="RemoteAppPublishHint">Publicá la aplicación en el servidor y otorgale acceso al usuario actual.</s:String>
+    <s:String x:Key="RemoteAppGuide">Ver guía de configuración</s:String>
 </ResourceDictionary>

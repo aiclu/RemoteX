@@ -11,9 +11,11 @@
                          xmlns:Rm="clr-namespace:_1RM"
                          xmlns:locality="clr-namespace:_1RM.Service.Locality"
                          mc:Ignorable="d"
+                         WindowStyle="None"
+                         AllowsTransparency="False"
                          BorderThickness="0"
                          BorderBrush="Transparent"
-                         Background="{DynamicResource BackgroundBrush}"
+                         Background="{DynamicResource FluentCanvas}"
                          KeyDown="MainWindow_OnKeyDown"
                          d:DataContext="{d:DesignInstance view:MainWindowViewModel}"
                          Style="{StaticResource WindowChromeBaseBaseStyle}"
@@ -25,6 +27,19 @@
             <RoutedUICommand x:Key="CommandFocusFilter" Text="Focus on filter" />
         </ResourceDictionary>
     </styles:WindowChromeBase.Resources>
+    <Window.Template>
+        <ControlTemplate TargetType="view:MainWindowView">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource FluentStroke}" BorderThickness="1" x:Name="Frame">
+                <ContentPresenter x:Name="Client"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="WindowState" Value="Maximized">
+                    <Setter TargetName="Frame" Property="BorderThickness" Value="0"/>
+                    <Setter TargetName="Client" Property="Margin" Value="8,6,8,8"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+    </Window.Template>
     <styles:WindowChromeBase.CommandBindings>
         <CommandBinding Command="{StaticResource CommandFocusFilter}" Executed="CommandFocusFilter_OnExecuted"></CommandBinding>
     </styles:WindowChromeBase.CommandBindings>
@@ -33,7 +48,17 @@
         <KeyBinding Gesture="Ctrl+F" Command="{StaticResource CommandFocusFilter}"></KeyBinding>
     </styles:WindowChromeBase.InputBindings>
 
-    <Grid x:Name="MainChrome" Background="{DynamicResource PrimaryMidBrush}">
+    <Grid x:Name="MainChrome">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Setter Property="Background" Value="{DynamicResource FluentCanvas}"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsShownList}" Value="True">
+                        <Setter Property="Background" Value="Transparent"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
         <Grid>
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -68,12 +93,12 @@
             <!-- System Button Area -->
             <StackPanel x:Name="ChromeButtons" Grid.Row="0"
                         Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Name="BtnMinimize" Style="{StaticResource ButtonBarPrimaryStyle}"
+                <Button Name="BtnMinimize" Background="Transparent" Style="{StaticResource ButtonBarPrimaryStyle}"
                                Width="45" Height="35" VerticalAlignment="Top" BorderThickness="0">
                     <Rectangle Width="10" Height="1" Stroke="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=Button}, Path=Foreground}" StrokeThickness="0.5" />
                 </Button>
 
-                <Button Name="BtnMaximize" Style="{StaticResource ButtonBarPrimaryStyle}" Width="45" Height="35" VerticalAlignment="Top">
+                <Button Name="BtnMaximize" Background="Transparent" Style="{StaticResource ButtonBarPrimaryStyle}" Width="45" Height="35" VerticalAlignment="Top">
                     <Grid>
                         <Path Height="10" Width="10"
                               StrokeThickness="0.5" 
@@ -111,7 +136,7 @@
                     </Grid>
                 </Button>
 
-                <Button Name="BtnClose" Width="45" Height="35" VerticalAlignment="Top"
+                <Button Name="BtnClose" Background="Transparent" Width="45" Height="35" VerticalAlignment="Top"
                     Style="{StaticResource ButtonBarPrimaryStyle}"
                     attachProperty:VisionElement.ForegroundAccent="White"
                     attachProperty:VisionElement.BackgroundAccent="Red"
@@ -145,65 +170,18 @@
                     </Style>
                 </Grid.Style>
 
-                <view:FluentWorkspace/>
+                <view:FluentWorkspace Visibility="{Binding IsShownList, Converter={StaticResource ConverterBool2Visible}}"/>
 
 
-                <ContentControl s:View.Model="{Binding SettingViewModel}">
-                    <ContentControl.Style>
-                        <Style TargetType="ContentControl">
-                            <Setter Property="Visibility" Value="Collapsed"></Setter>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ShowSetting}" Value="True">
-                                    <DataTrigger.EnterActions>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                                    <DiscreteObjectKeyFrame KeyTime="00:00:0.1" Value="{x:Static Visibility.Visible}"/>
-                                                </ObjectAnimationUsingKeyFrames>
-                                                <ThicknessAnimation BeginTime="0:0:0.0" Storyboard.TargetProperty="Margin" From="1000 0 0 0" To="0" Duration="0:0:0.5"></ThicknessAnimation>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.EnterActions>
-                                    <DataTrigger.ExitActions>
-                                        <BeginStoryboard>
-                                            <Storyboard >
-                                                <ThicknessAnimation Storyboard.TargetProperty="Margin" From="0 0 0 0" To="1000 0 0 0" Duration="0:0:0.3"></ThicknessAnimation>
-                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                                    <DiscreteObjectKeyFrame KeyTime="00:00:0.5" Value="{x:Static Visibility.Collapsed}"/>
-                                                </ObjectAnimationUsingKeyFrames>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.ExitActions>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ContentControl.Style>
-                </ContentControl>
+                <ContentControl s:View.Model="{Binding SettingViewModel}"
+                                Visibility="{Binding ShowSetting, Converter={StaticResource ConverterBool2Visible}}"/>
                 <ContentControl s:View.Model="{Binding EditorViewModel}">
                     <ContentControl.Style>
                         <Style TargetType="ContentControl">
-                            <Setter Property="Visibility" Value="Collapsed"></Setter>
+                            <Setter Property="Visibility" Value="Visible"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding EditorViewModel}" Value="{x:Null}">
-                                    <DataTrigger.ExitActions>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                                    <DiscreteObjectKeyFrame KeyTime="00:00:00" Value="{x:Static Visibility.Visible}"/>
-                                                </ObjectAnimationUsingKeyFrames>
-                                                <ThicknessAnimation Storyboard.TargetProperty="Margin" AccelerationRatio="0.9" From="1000 0 0 0" To="0" Duration="0:0:0.5"></ThicknessAnimation>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.ExitActions>
-                                    <DataTrigger.EnterActions>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                                    <DiscreteObjectKeyFrame KeyTime="00:00:00" Value="{x:Static Visibility.Collapsed}"/>
-                                                </ObjectAnimationUsingKeyFrames>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.EnterActions>
+                                    <Setter Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

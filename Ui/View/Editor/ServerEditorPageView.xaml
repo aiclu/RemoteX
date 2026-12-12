@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:system="clr-namespace:System;assembly=mscorlib"
              xmlns:controls="clr-namespace:_1RM.Controls"
              xmlns:icons="clr-namespace:_1RM.Resources.Icons"
              xmlns:attachProperty="clr-namespace:Shawn.Utils.WpfResources.Theme.AttachProperty;assembly=Shawn.Utils.WpfResources"
@@ -18,314 +17,251 @@
              xmlns:controls2="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance editor:ServerEditorPageViewModel}"
-             Background="{DynamicResource BackgroundBrush}"
+             Background="{DynamicResource FluentCanvas}"
              d:DesignHeight="1000" d:DesignWidth="800">
-<UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="controls:GridWith4Columns" BasedOn="{StaticResource FluentEditorRowGrid}"/>
+            <Style x:Key="ScriptActions" TargetType="WrapPanel">
+                <Setter Property="Grid.Column" Value="2"/>
+                <Setter Property="Grid.ColumnSpan" Value="2"/>
+                <Setter Property="Margin" Value="8,0,0,0"/>
+                <Style.Triggers>
+                    <Trigger Property="fluent:FluentPage.Narrow" Value="True">
+                        <Setter Property="Margin" Value="0,8,0,0"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
-    <Border>
-        <Border.Style><Style TargetType="Border"><Setter Property="Margin" Value="16"/>
-        <Setter Property="Padding" Value="16,0,16,8"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
-        <Setter Property="Background" Value="{DynamicResource FluentSurface}"/></Style></Border.Style>
-    <Grid Background="{DynamicResource BackgroundBrush}" ClipToBounds="True">
-        <Grid.Resources>
-            <system:Double x:Key="TopHeight">20</system:Double>
-            <system:Double x:Key="BottomHeight">40</system:Double>
-        </Grid.Resources>
+    <Border Margin="16" Padding="16,0,16,12" CornerRadius="8" BorderThickness="1"
+            BorderBrush="{DynamicResource FluentStroke}" Background="{DynamicResource FluentSurface}">
+    <Grid ClipToBounds="True">
         <Grid.RowDefinitions>
-            <RowDefinition><RowDefinition.Style><Style TargetType="RowDefinition">
-                <Setter Property="Height" Value="Auto"/>
-            </Style></RowDefinition.Style></RowDefinition>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Grid Grid.Row="1">
-            <Grid.Resources>
-                <Style TargetType="TextBlock" x:Key="RowHeader" BasedOn="{StaticResource TextBlockBase}">
-                    <Setter Property="Foreground" Value="{DynamicResource BackgroundTextBrush}"></Setter>
-                    <Setter Property="MinWidth" Value="150"></Setter>
-                    <Setter Property="VerticalAlignment" Value="Center"></Setter>
-                    <Setter Property="HorizontalAlignment" Value="Left"></Setter>
-                    <Setter Property="TextWrapping" Value="WrapWithOverflow"></Setter>
-                    <Setter Property="Margin">
-                        <Setter.Value>
-                            <Thickness Right="30"></Thickness>
-                        </Setter.Value>
-                    </Setter>
-                    <Setter Property="TextAlignment" Value="Left"/>
-                    <Style.Triggers>
-                        <Trigger Property="fluent:FluentPage.Narrow" Value="True"><Setter Property="MinWidth" Value="0"/><Setter Property="Margin" Value="0,4,0,8"/></Trigger>
-                    </Style.Triggers>
-                </Style>
-                <Style TargetType="controls:GridWith4Columns">
-                    <Setter Property="Height" Value="Auto"></Setter>
-                    <Setter Property="MinHeight" Value="30"></Setter>
-                    <Setter Property="Margin">
-                        <Setter.Value>
-                            <Thickness Bottom="0" Top="15"></Thickness>
-                        </Setter.Value>
-                    </Setter>
-                <Style.Triggers><Trigger Property="fluent:FluentPage.Narrow" Value="True"><Setter Property="fluent:FluentFieldLayout.Enabled" Value="True"/></Trigger></Style.Triggers></Style>
-            </Grid.Resources>
-            <Grid.Margin>
-                <Thickness Bottom="{StaticResource BottomHeight}"></Thickness>
-            </Grid.Margin>
+        <ScrollViewer Grid.Row="1" Grid.IsSharedSizeScope="True" x:Name="ScrollViewerMain"
+                      Margin="0,4,0,4" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource server_editor_group_title_common}"/>
+                <Grid Style="{StaticResource FluentEditorRowGrid}" Margin="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <controls:GridWith4Columns Margin="0,0,0,4">
+                            <TextBlock Text="{DynamicResource Name}" Style="{StaticResource FluentEditorRowGridTitle}"/>
+                            <controls:AutoCompleteComboBox Grid.Column="1" x:Name="NameInput" MinHeight="32"
+                                                           Validation.ErrorTemplate="{StaticResource FluentFormErrorOutline}"
+                                                           Text="{Binding Server.DisplayName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
+                                                           Selections="{Binding NameSelections, Mode=OneTime}"/>
+                        </controls:GridWith4Columns>
+                        <controls:GridWith4Columns Margin="0,0,0,8" MinHeight="0">
+                            <ItemsControl Grid.Column="1" Style="{StaticResource FluentFormErrors}" Margin="0"
+                                          ItemsSource="{Binding ElementName=NameInput, Path=(Validation.Errors)}"/>
+                        </controls:GridWith4Columns>
 
-            <ScrollViewer Grid.IsSharedSizeScope="True"
-                          x:Name="ScrollViewerMain"
-                          Margin="0 3 0 4"
-                          HorizontalScrollBarVisibility="Disabled"
-                          VerticalScrollBarVisibility="Auto">
-                <Grid>
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <StackPanel Orientation="Vertical">
-                        <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource server_editor_group_title_common}"></TextBlock>
+                        <controls:GridWith4Columns>
+                            <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Grid.Column="0" Text="{DynamicResource Icon}"></TextBlock>
 
+                            <WrapPanel Grid.Column="1">
+                                <Grid Name="GridLogo" Width="64" Height="64"
+                                      Background="Transparent"
+                                      Cursor="Hand"
+                                      Margin="0,0,24,0" HorizontalAlignment="Left">
+                                    <Border BorderThickness="1" CornerRadius="{StaticResource DefaultCornerRadius}"
+                                            ClipToBounds="True">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorderBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ElementName=GridLogo, Path=IsMouseOver}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}"></Setter>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid>
+                                            <Image Height="64" Width="64" Source="{Binding Server.IconImg}" ></Image>
 
-                        <Grid>
-                            <StackPanel Orientation="Vertical">
-                                <controls:GridWith4Columns>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource Name}" Style="{StaticResource RowHeader}"></TextBlock>
-                                    <controls:AutoCompleteComboBox Grid.Column="1"
-                                                                   Text="{Binding Server.DisplayName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                                                                   Selections="{Binding NameSelections, Mode=OneTime}"/>
-                                </controls:GridWith4Columns>
-
-
-                                <controls:GridWith4Columns>
-                                    <TextBlock Style="{StaticResource RowHeader}" Grid.Column="0" Text="{DynamicResource Icon}"></TextBlock>
-
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                        <Grid Name="GridLogo" Width="64" Height="64"
-                                              Background="Transparent"
-                                              Cursor="Hand"
-                                              Margin="0 0 30 0">
-                                            <Border BorderThickness="1" CornerRadius="{StaticResource DefaultCornerRadius}" 
-                                                    ClipToBounds="True">
-                                                <Border.Style>
-                                                    <Style TargetType="Border">
-                                                        <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorderBrush}"/>
+                                            <Button Background="{DynamicResource BackgroundBrush}" Opacity="0.9"
+                                                    Command="{Binding CmdSelectImage}"
+                                                    BorderThickness="0"
+                                            >
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource ButtonBarBackgroundStyle}">
+                                                        <Setter Property="Visibility" Value="Collapsed"></Setter>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding ElementName=GridLogo, Path=IsMouseOver}" Value="True">
-                                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentMidBrush}"></Setter>
+                                                                <Setter Property="Visibility" Value="Visible"></Setter>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </Border.Style>
-                                                <Grid>
-                                                    <Image Height="64" Width="64" Source="{Binding Server.IconImg}" ></Image>
-
-                                                    <Button Background="{DynamicResource BackgroundBrush}" Opacity="0.9"
-                                                            Command="{Binding CmdSelectImage}"
-                                                            BorderThickness="0"
-                                                    >
-                                                        <Button.Style>
-                                                            <Style TargetType="Button" BasedOn="{StaticResource ButtonBarBackgroundStyle}">
-                                                                <Setter Property="Visibility" Value="Collapsed"></Setter>
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding ElementName=GridLogo, Path=IsMouseOver}" Value="True">
-                                                                        <Setter Property="Visibility" Value="Visible"></Setter>
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </Button.Style>
-                                                        <Path Data="F1 M 10 18.75 C 11.002604 18.75 11.964518 18.595377 12.885742 18.286133 C 13.806965 17.976889 14.646809 17.540689 15.405273 16.977539 C 16.163736 16.414389 16.824543 15.737305 17.387695 14.946289 C 17.950846 14.155273 18.378906 13.277995 18.671875 12.314453 L 19.863281 12.685547 C 19.53776 13.772787 19.052734 14.763998 18.408203 15.65918 C 17.763672 16.554361 17.006836 17.324219 16.137695 17.96875 C 15.268555 18.613281 14.311523 19.112955 13.266602 19.467773 C 12.22168 19.822592 11.132812 20 10 20 C 9.108072 20 8.238932 19.889322 7.392578 19.667969 C 6.546224 19.446615 5.74707 19.125977 4.995117 18.706055 C 4.243164 18.286133 3.548177 17.775064 2.910156 17.172852 C 2.272135 16.570639 1.71875 15.888672 1.25 15.126953 L 1.25 17.5 L 0 17.5 L 0 12.5 L 5 12.5 L 5 13.75 L 1.914062 13.75 C 2.298177 14.511719 2.775065 15.200195 3.344727 15.81543 C 3.914388 16.430664 4.550781 16.954752 5.253906 17.387695 C 5.957031 17.820639 6.710612 18.155924 7.514648 18.393555 C 8.318685 18.631186 9.147135 18.75 10 18.75 Z M 20 2.5 L 20 7.5 L 15 7.5 L 15 6.25 L 18.085938 6.25 C 17.701822 5.488281 17.224934 4.799805 16.655273 4.18457 C 16.085611 3.569336 15.449219 3.045248 14.746094 2.612305 C 14.042969 2.179363 13.289388 1.844076 12.485352 1.606445 C 11.681314 1.368816 10.852864 1.25 10 1.25 C 8.997396 1.25 8.035481 1.404623 7.114258 1.713867 C 6.193034 2.023113 5.35319 2.459311 4.594727 3.022461 C 3.836263 3.585613 3.175456 4.262695 2.612305 5.053711 C 2.049154 5.844727 1.621094 6.722006 1.328125 7.685547 L 0.136719 7.314453 C 0.46224 6.233725 0.947266 5.244141 1.591797 4.345703 C 2.236328 3.447266 2.993164 2.675781 3.862305 2.03125 C 4.731445 1.386719 5.688477 0.887045 6.733398 0.532227 C 7.77832 0.17741 8.867188 0 10 0 C 10.891927 0 11.761067 0.110678 12.607422 0.332031 C 13.453775 0.553387 14.25293 0.874023 15.004883 1.293945 C 15.756836 1.713867 16.451822 2.224936 17.089844 2.827148 C 17.727863 3.429363 18.28125 4.111328 18.75 4.873047 L 18.75 2.5 Z " 
-                                                              StrokeThickness="1"
-                                                              Stroke="{DynamicResource BackgroundTextBrush}"
-                                                              Fill="{DynamicResource BackgroundTextBrush}" 
-                                                              Stretch="Uniform" 
-                                                              Width="30"
-                                                        />
-                                                    </Button>
-                                                </Grid>
-                                            </Border>
+                                                </Button.Style>
+                                                <Path Data="F1 M 10 18.75 C 11.002604 18.75 11.964518 18.595377 12.885742 18.286133 C 13.806965 17.976889 14.646809 17.540689 15.405273 16.977539 C 16.163736 16.414389 16.824543 15.737305 17.387695 14.946289 C 17.950846 14.155273 18.378906 13.277995 18.671875 12.314453 L 19.863281 12.685547 C 19.53776 13.772787 19.052734 14.763998 18.408203 15.65918 C 17.763672 16.554361 17.006836 17.324219 16.137695 17.96875 C 15.268555 18.613281 14.311523 19.112955 13.266602 19.467773 C 12.22168 19.822592 11.132812 20 10 20 C 9.108072 20 8.238932 19.889322 7.392578 19.667969 C 6.546224 19.446615 5.74707 19.125977 4.995117 18.706055 C 4.243164 18.286133 3.548177 17.775064 2.910156 17.172852 C 2.272135 16.570639 1.71875 15.888672 1.25 15.126953 L 1.25 17.5 L 0 17.5 L 0 12.5 L 5 12.5 L 5 13.75 L 1.914062 13.75 C 2.298177 14.511719 2.775065 15.200195 3.344727 15.81543 C 3.914388 16.430664 4.550781 16.954752 5.253906 17.387695 C 5.957031 17.820639 6.710612 18.155924 7.514648 18.393555 C 8.318685 18.631186 9.147135 18.75 10 18.75 Z M 20 2.5 L 20 7.5 L 15 7.5 L 15 6.25 L 18.085938 6.25 C 17.701822 5.488281 17.224934 4.799805 16.655273 4.18457 C 16.085611 3.569336 15.449219 3.045248 14.746094 2.612305 C 14.042969 2.179363 13.289388 1.844076 12.485352 1.606445 C 11.681314 1.368816 10.852864 1.25 10 1.25 C 8.997396 1.25 8.035481 1.404623 7.114258 1.713867 C 6.193034 2.023113 5.35319 2.459311 4.594727 3.022461 C 3.836263 3.585613 3.175456 4.262695 2.612305 5.053711 C 2.049154 5.844727 1.621094 6.722006 1.328125 7.685547 L 0.136719 7.314453 C 0.46224 6.233725 0.947266 5.244141 1.591797 4.345703 C 2.236328 3.447266 2.993164 2.675781 3.862305 2.03125 C 4.731445 1.386719 5.688477 0.887045 6.733398 0.532227 C 7.77832 0.17741 8.867188 0 10 0 C 10.891927 0 11.761067 0.110678 12.607422 0.332031 C 13.453775 0.553387 14.25293 0.874023 15.004883 1.293945 C 15.756836 1.713867 16.451822 2.224936 17.089844 2.827148 C 17.727863 3.429363 18.28125 4.111328 18.75 4.873047 L 18.75 2.5 Z "
+                                                      StrokeThickness="1"
+                                                      Stroke="{DynamicResource BackgroundTextBrush}"
+                                                      Fill="{DynamicResource BackgroundTextBrush}"
+                                                      Stretch="Uniform"
+                                                      Width="30"
+                                                />
+                                            </Button>
                                         </Grid>
-                                        <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Width="50" Text="{DynamicResource Color}"></TextBlock>
+                                    </Border>
+                                </Grid>
+                                <WrapPanel VerticalAlignment="Center" Margin="0,8">
+                                    <TextBlock Text="{DynamicResource Color}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <StackPanel Orientation="Horizontal">
                                         <colorPickerWpf:ColorPickRowPopup HexColor="{Binding Server.ColorHex}"
-                                                                          Foreground="{DynamicResource BackgroundTextBrush}" 
-                                                                          HexVisible="Collapsed"
-                                                                          Name="ColorPick" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                                        <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Width="Auto" HorizontalAlignment="Left"
-                                                   Text="{Binding Server.ColorHex}"></TextBlock>
+                                                                          Foreground="{DynamicResource FluentText}"
+                                                                          HexVisible="Collapsed" Name="ColorPick" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Server.ColorHex}" Foreground="{DynamicResource FluentMuted}"
+                                                   VerticalAlignment="Center" Margin="4,0,0,0"/>
                                     </StackPanel>
-                                </controls:GridWith4Columns>
+                                </WrapPanel>
+                            </WrapPanel>
+                        </controls:GridWith4Columns>
 
+                        <controls:GridWith4Columns>
+                            <CheckBox IsChecked="{Binding Server.AlwaysOpenInNewTabWindow}" Grid.Column="1">
+                                <TextBlock Text="{DynamicResource 'Always open in new window'}" TextWrapping="Wrap"/>
+                            </CheckBox>
+                        </controls:GridWith4Columns>
 
-
-
-
-                                <controls:GridWith4Columns>
-                                    <CheckBox IsChecked="{Binding Server.AlwaysOpenInNewTabWindow}" Grid.Column="1" Content="{DynamicResource 'Always open in new window'}"></CheckBox>
-                                </controls:GridWith4Columns>
-
-
-
-                                <controls:GridWith4Columns>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource Tags}" Style="{StaticResource RowHeader}"></TextBlock>
-                                    <controls:TagsEditor x:Name="TagsEditor" Grid.Column="1" 
-                                                         Tags="{Binding Server.Tags, Mode=TwoWay}"
-                                                         TagsForSelect="{Binding TagSelections, Mode=OneTime}"></controls:TagsEditor>
-                                </controls:GridWith4Columns>
-
-                                <StackPanel Style="{StaticResource FluentFieldStack}" Margin="0 5 0 0">
-                                    <TextBlock Text="" Style="{StaticResource RowHeader}"></TextBlock>
-                                    <TextBlock MaxWidth="600"
-                                               Style="{StaticResource TextBlockBase}"
-                                               Text="{DynamicResource 'Press Enter to add a tag, which is used for grouping servers. By right-clicking on the tags on the homepage, you can filter or pin a specific tag.'}"
-                                               TextWrapping="WrapWithOverflow" 
-                                               Opacity="0.5"></TextBlock>
-                                </StackPanel>
-
-
-
-                                <controls:GridWith4Columns>
-                                    <TextBlock Style="{StaticResource RowHeader}" Grid.Column="0" Text="{DynamicResource 'Script before connect'}"></TextBlock>
-                                    <TextBox Grid.Column="1"
-                                             Text="{Binding Server.CommandBeforeConnected, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"
-                                             ToolTip="{DynamicResource 'Run bat before connect'}"
-                                             Tag="{DynamicResource 'Run bat before connect'}"/>
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                        <Button Margin="5 0 0 0" 
-                                                VerticalAlignment="Stretch"
-                                                Command="{Binding CmdSelectScript}" CommandParameter="before"
-                                                Style="{StaticResource FluentPageButton}"
-                                                Content="{DynamicResource Select}"></Button>
-
-                                        <Button Margin="5 0 0 0" 
-                                                VerticalAlignment="Stretch"
-                                                Command="{Binding CmdTestScript}" CommandParameter="before"
-                                                Style="{StaticResource FluentPageButton}"
-                                                Content="{DynamicResource Test}"></Button>
-                                    </StackPanel>
-                                </controls:GridWith4Columns>
-
-                                <StackPanel Style="{StaticResource FluentFieldStack}" Margin="0 5 0 0">
-                                    <TextBlock Text="" Style="{StaticResource RowHeader}"></TextBlock>
-                                    <CheckBox VerticalContentAlignment="Top"
-                                              MaxWidth="600"
-                                              IsChecked="{Binding Server.HideCommandBeforeConnectedWindow}" 
-                                              ToolTip="{DynamicResource 'Hide script window'}">
-                                        <TextBlock Text="{DynamicResource 'Hide script window'}"
-                                                   TextWrapping="WrapWithOverflow" 
-                                                   Opacity="0.5"></TextBlock>
-                                    </CheckBox>
-                                </StackPanel>
-
-
-
-                                <controls:GridWith4Columns>
-                                    <TextBlock Style="{StaticResource RowHeader}" Grid.Column="0" Text="{DynamicResource 'Script after disconnected'}"></TextBlock>
-                                    <TextBox Grid.Column="1"
-                                             Text="{Binding Server.CommandAfterDisconnected, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"
-                                             ToolTip="{DynamicResource 'Run bat after disconnected'}"
-                                             Tag="{DynamicResource 'Run bat after disconnected'}"></TextBox>
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                        <Button Margin="5 0 0 0" 
-                                                VerticalAlignment="Stretch"
-                                                Command="{Binding CmdSelectScript}" CommandParameter="after"
-                                                Style="{StaticResource FluentPageButton}"
-                                                Content="{DynamicResource Select}"></Button>
-
-                                        <Button Margin="5 0 0 0" 
-                                                VerticalAlignment="Stretch"
-                                                Command="{Binding CmdTestScript}" CommandParameter="after"
-                                                Style="{StaticResource FluentPageButton}"
-                                                Content="{DynamicResource Test}"></Button>
-                                    </StackPanel>
-                                </controls:GridWith4Columns>
-
-                                <controls:GridWith4Columns>
-                                    <controls:GridWith4Columns.Style>
-                                        <Style TargetType="controls:GridWith4Columns" BasedOn="{StaticResource {x:Type controls:GridWith4Columns}}">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Runners.Count}" Value="0">
-                                                    <Setter Property="Visibility" Value="Collapsed"></Setter>
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Runners.Count}" Value="1">
-                                                    <Setter Property="Visibility" Value="Collapsed"></Setter>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </controls:GridWith4Columns.Style>
-                                    <TextBlock Style="{StaticResource RowHeader}" Grid.Column="0" Text="{DynamicResource 'Selected runner'}"></TextBlock>
-
-                                    <ComboBox Grid.Column="1" 
-                                              ItemsSource="{Binding Runners, UpdateSourceTrigger=PropertyChanged}"
-                                              SelectedItem="{Binding Server.SelectedRunnerName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-                                    </ComboBox>
-                                </controls:GridWith4Columns>
-
-                                <!--<ContentControl Content="{Binding ProtocolEditControl}"></ContentControl>-->
-                                <ContentControl s:View.Model="{Binding EditorViewModel}"></ContentControl>
-                            </StackPanel>
-                        </Grid>
+                        <controls:GridWith4Columns Margin="0,0,0,4">
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Tags}" Style="{StaticResource FluentEditorRowGridTitle}"></TextBlock>
+                            <controls:TagsEditor x:Name="TagsEditor" Grid.Column="1"
+                                                 Tags="{Binding Server.Tags, Mode=TwoWay}"
+                                                 TagsForSelect="{Binding TagSelections, Mode=OneTime}"></controls:TagsEditor>
+                        </controls:GridWith4Columns>
                     </StackPanel>
-
-
-                    <controls:GridWith4Columns VerticalAlignment="Top" MinHeight="60">
-                        <controls:GridWith4Columns.Style>
-                            <Style TargetType="controls:GridWith4Columns" BasedOn="{StaticResource {x:Type controls:GridWith4Columns}}">
-                                <Style.Triggers><Trigger Property="fluent:FluentPage.Narrow" Value="True"><Setter Property="Grid.Row" Value="1"/></Trigger></Style.Triggers>
+                    <StackPanel Grid.Column="1">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                        <Setter Property="Margin" Value="24,0,0,12"/>
+                                <Style.Triggers>
+                                    <Trigger Property="fluent:FluentPage.Narrow" Value="True">
+                                        <Setter Property="Margin" Value="0,8,0,12"/>
+                                    </Trigger>
+                                </Style.Triggers>
                             </Style>
-                        </controls:GridWith4Columns.Style>
-                        <Grid Margin="40 32" Grid.Column="2" Grid.ColumnSpan="2">
-                            <StackPanel>
-                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource RowHeader}" Text="{DynamicResource Note}" TextAlignment="Center"></TextBlock>
+                        </StackPanel.Style>
+                        <StackPanel HorizontalAlignment="Left" Orientation="Horizontal">
+                            <TextBlock Text="{DynamicResource Note}" Margin="0,0,8,0"/>
 
-                                    <!--icon button show note-->
-                                    <Button Name="ButtonShowNote"
-                                            Width="16" Height="16"
-                                            Background="Transparent"
-                                            attachProperty:VisionElement.BackgroundAccent="Transparent"
-                                            attachProperty:VisionElement.BackgroundOnMouseDown="Transparent"
-                                            Foreground="{DynamicResource BackgroundTextBrush}"
-                                            attachProperty:VisionElement.ForegroundAccent="{DynamicResource BackgroundTextBrush}"
-                                            attachProperty:VisionElement.ForegroundOnMouseDown="{DynamicResource BackgroundTextBrush}"
-                                            HorizontalAlignment="Right" VerticalAlignment="Center"
-                                            Opacity="0.7"
-                                            ToolTip="{DynamicResource Preview}"
-                                            attachProperty:VisionElement.Opacity="0.8"
-                                            attachProperty:VisionElement.OpacityAccent="0.9"
-                                            MouseEnter="ButtonShowNote_OnMouseEnter"
-                                            Style="{StaticResource ButtonBarPrimaryStyle}"
-                                            Visibility="{Binding Server.Note, Converter={StaticResource ConverterNoteToVisibility}}"
-                                            >
-                                        <Path Data="{StaticResource NoteGeometry}"
-                                              Width="13"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                                              Fill="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                                              StrokeThickness="0" Stretch="Uniform" />
-                                    </Button>
+                            <!--icon button show note-->
+                            <Button Name="ButtonShowNote"
+                                    Width="16" Height="16"
+                                    Background="Transparent"
+                                    attachProperty:VisionElement.BackgroundAccent="Transparent"
+                                    attachProperty:VisionElement.BackgroundOnMouseDown="Transparent"
+                                    Foreground="{DynamicResource BackgroundTextBrush}"
+                                    attachProperty:VisionElement.ForegroundAccent="{DynamicResource BackgroundTextBrush}"
+                                    attachProperty:VisionElement.ForegroundOnMouseDown="{DynamicResource BackgroundTextBrush}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Opacity="0.7"
+                                    ToolTip="{DynamicResource Preview}"
+                                    attachProperty:VisionElement.Opacity="0.8"
+                                    attachProperty:VisionElement.OpacityAccent="0.9"
+                                    MouseEnter="ButtonShowNote_OnMouseEnter"
+                                    Style="{StaticResource ButtonBarPrimaryStyle}"
+                                    Visibility="{Binding Server.Note, Converter={StaticResource ConverterNoteToVisibility}}"
+                                    >
+                                <Path Data="{StaticResource NoteGeometry}"
+                                      Width="13"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
+                                      StrokeThickness="0" Stretch="Uniform" />
+                            </Button>
 
-                                    <Popup Name="PopupNote" 
-                                           AllowsTransparency="True"
-                                           PlacementTarget="{Binding ElementName=ButtonShowNote}" StaysOpen="False">
-                                        <noteDisplay:NoteDisplayAndEditor x:Name="PopupNoteGrid" Width="400" Height="300"
-                                                                          Server="{Binding Server, Mode=OneWay}"
-                                                                          EditEnable="False"
-                                                                          EditButtonVisibility="Collapsed"
-                                                                          CloseButtonVisibility="Collapsed"/>
-                                    </Popup>
-                                </StackPanel>
+                            <Popup Name="PopupNote"
+                                   AllowsTransparency="True"
+                                   PlacementTarget="{Binding ElementName=ButtonShowNote}" StaysOpen="False">
+                                <noteDisplay:NoteDisplayAndEditor x:Name="PopupNoteGrid" Width="400" Height="300"
+                                                                  Server="{Binding Server, Mode=OneWay}"
+                                                                  EditEnable="False"
+                                                                  EditButtonVisibility="Collapsed"
+                                                                  CloseButtonVisibility="Collapsed"/>
+                            </Popup>
+                        </StackPanel>
 
 
-                                <TextBox TextWrapping="Wrap" Width="Auto"
-                                         TextAlignment="Left" Height="150" Margin="0 5"
-                                         MouseWheel="TextBoxMarkdown_OnMouseWheel"
-                                         VerticalContentAlignment="Top"
-                                         AcceptsReturn="True"
-                                         AcceptsTab="True"
-                                         Tag="&#13;# Markdown support&#13;&#13;- write your note here&#13;- foo&#13;&#13;![pic](http://x/structure.png)&#13;&#13;[link](http://x/readme.md)" xml:space="preserve"
-                                         Text="{Binding Server.Note, UpdateSourceTrigger=PropertyChanged}"></TextBox>
-                            </StackPanel>
-                        </Grid>
-                    </controls:GridWith4Columns>
+                        <TextBox TextWrapping="Wrap" Width="Auto"
+                                 TextAlignment="Left" Height="150" Margin="0,8,0,0"
+                                 MouseWheel="TextBoxMarkdown_OnMouseWheel"
+                                 VerticalContentAlignment="Top"
+                                 AcceptsReturn="True"
+                                 AcceptsTab="True"
+                                 Tag="&#13;# Markdown support&#13;&#13;- write your note here&#13;- foo&#13;&#13;![pic](http://x/structure.png)&#13;&#13;[link](http://x/readme.md)" xml:space="preserve"
+                                 Text="{Binding Server.Note, UpdateSourceTrigger=PropertyChanged}"></TextBox>
+                    </StackPanel>
                 </Grid>
-            </ScrollViewer>
-        </Grid>
+                <controls:GridWith4Columns MinHeight="0">
+                    <TextBlock Grid.Column="1" Grid.ColumnSpan="3" TextWrapping="Wrap" Foreground="{DynamicResource FluentMuted}"
+                               Text="{DynamicResource 'Press Enter to add a tag, which is used for grouping servers. By right-clicking on the tags on the homepage, you can filter or pin a specific tag.'}"/>
+                </controls:GridWith4Columns>
+                <controls:GridWith4Columns Margin="0,0,0,4">
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource 'Script before connect'}"/>
+                    <TextBox x:Name="BeforeScriptInput" Grid.Column="1"
+                             Text="{Binding Server.CommandBeforeConnected, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"
+                             ToolTip="{DynamicResource 'Run bat before connect'}"
+                             Tag="{DynamicResource ScriptPath}"/>
+                    <WrapPanel Style="{StaticResource ScriptActions}">
+                        <Button Command="{Binding CmdSelectScript}" CommandParameter="before" Margin="0,0,8,0"
+                                Style="{StaticResource FluentPageButton}" Content="{DynamicResource Select}"/>
+                        <Button Command="{Binding CmdTestScript}" CommandParameter="before"
+                                Style="{StaticResource FluentPageButton}" Content="{DynamicResource Test}"/>
+                    </WrapPanel>
+                </controls:GridWith4Columns>
+                <controls:GridWith4Columns>
+                    <CheckBox Grid.Column="1" Grid.ColumnSpan="3" IsChecked="{Binding Server.HideCommandBeforeConnectedWindow}"
+                              ToolTip="{DynamicResource 'Hide script window'}">
+                        <TextBlock Text="{DynamicResource 'Hide script window'}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                </controls:GridWith4Columns>
+                <controls:GridWith4Columns>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource 'Script after disconnected'}"/>
+                    <TextBox x:Name="AfterScriptInput" Grid.Column="1"
+                             Text="{Binding Server.CommandAfterDisconnected, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"
+                             ToolTip="{DynamicResource 'Run bat after disconnected'}"
+                             Tag="{DynamicResource ScriptPath}"/>
+                    <WrapPanel Style="{StaticResource ScriptActions}">
+                        <Button Command="{Binding CmdSelectScript}" CommandParameter="after" Margin="0,0,8,0"
+                                Style="{StaticResource FluentPageButton}" Content="{DynamicResource Select}"/>
+                        <Button Command="{Binding CmdTestScript}" CommandParameter="after"
+                                Style="{StaticResource FluentPageButton}" Content="{DynamicResource Test}"/>
+                    </WrapPanel>
+                </controls:GridWith4Columns>
+                <controls:GridWith4Columns>
+                    <controls:GridWith4Columns.Style>
+                        <Style TargetType="controls:GridWith4Columns" BasedOn="{StaticResource {x:Type controls:GridWith4Columns}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Runners.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Collapsed"></Setter>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Runners.Count}" Value="1">
+                                    <Setter Property="Visibility" Value="Collapsed"></Setter>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </controls:GridWith4Columns.Style>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Grid.Column="0" Text="{DynamicResource 'Selected runner'}"></TextBlock>
 
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{Binding Runners, UpdateSourceTrigger=PropertyChanged}"
+                              SelectedItem="{Binding Server.SelectedRunnerName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    </ComboBox>
+                </controls:GridWith4Columns>
+                <ContentControl x:Name="ProtocolForm" s:View.Model="{Binding EditorViewModel}"/>
+            </StackPanel>
+        </ScrollViewer>
 
         <!-- bulk editing flag-->
         <StackPanel Grid.RowSpan="2" Width="400" HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -379,22 +315,9 @@
 
 
         <Grid x:Name="ProtocolHeader" VerticalAlignment="Top">
-            <Border BorderThickness="0 0 0 1" BorderBrush="{DynamicResource AccentMidBrush}" Background="{DynamicResource PrimaryTextBrush}" Height="{StaticResource TopHeight}">
-                <Border.Style><Style TargetType="Border">
-                    <Setter Property="Effect"><Setter.Value><DropShadowEffect ShadowDepth="3" Direction="270" Opacity="0.6" Color="Black"/></Setter.Value></Setter>
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                </Style></Border.Style>
-            </Border>
-
-            <Border>
-                <Border.Style><Style TargetType="Border">
-
-                    <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
-                    <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
-                    <Setter Property="MinHeight" Value="36"/>
-                </Style></Border.Style>
-                <Grid MinHeight="{StaticResource TopHeight}">
+            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource FluentStroke}"
+                    Background="{DynamicResource FluentSurface}" MinHeight="36">
+                <Grid>
                     <!-- buck edit title -->
                     <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" 
                                Margin="50 0" TextTrimming="CharacterEllipsis"
@@ -503,48 +426,30 @@
             </Border>
         </Grid>
 
-        <Grid Grid.RowSpan="2" VerticalAlignment="Bottom">
-            <Border BorderThickness="0 0 0 1" BorderBrush="{DynamicResource AccentMidBrush}" Background="{DynamicResource PrimaryTextBrush}" Height="{StaticResource BottomHeight}">
-                <Border.Style><Style TargetType="Border"><Setter Property="Effect" Value="{x:Null}"/></Style></Border.Style>
-            </Border>
-
-            <Border BorderThickness="0 2 0 0" BorderBrush="{DynamicResource AccentMidBrush}" Background="{DynamicResource PrimaryMidBrush}">
-                <Grid Height="{StaticResource BottomHeight}">
-                    <Grid Width="300">
-                        <Button Name="ButtonSave" MinWidth="80" MinHeight="25"
-                                Padding="0 1 0 0"
-                                HorizontalAlignment="Left"
-                                attachProperty:VisionElement.BorderBrushOnMouseOver="{DynamicResource AccentMidBrush}"
-                                attachProperty:VisionElement.BorderBrushOnMouseDown="{DynamicResource AccentMidBrush}"
-                                Command="{Binding CmdSave}"
-                                Style="{StaticResource FluentPageButton}">
-                            <StackPanel Orientation="Horizontal" Margin="0 0 5 0">
-                                <Border Height="16" Width="16" CornerRadius="2" Margin="0 0 5 0">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Server.DataSource.Status}" Value="{x:Static dao:EnumDatabaseStatus.OK}">
-                                                    <Setter Property="Visibility" Value="Collapsed"></Setter>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <Path Fill="Red" Height="14" Width="14" UseLayoutRounding="True" Stretch="Uniform" Data="{StaticResource GeometryCloudDisconnected}"/>
-                                </Border>
-                                <TextBlock Style="{StaticResource TextBlockBase}" Text="{DynamicResource Save}" Foreground="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=Button}, Path=Foreground}"></TextBlock>
-                            </StackPanel>
-                        </Button>
-
-                        <Button Padding="0 1 0 0" MinWidth="80" MinHeight="25"
-                                HorizontalAlignment="Right"
-                                Command="{Binding CmdCancel}"
-                                Style="{StaticResource FluentPageButton}"
-                                Content="{DynamicResource Cancel}">
-                        </Button>
-                    </Grid>
-                </Grid>
-            </Border>
-        </Grid>
+        <Border Grid.Row="2" x:Name="EditorFooter" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource FluentStroke}"
+                Background="{DynamicResource FluentSurface}" Padding="0,12,0,0">
+            <WrapPanel HorizontalAlignment="Right">
+                <Button Name="ButtonSave" Command="{Binding CmdSave}" Style="{StaticResource FluentFormSave}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Fill="{DynamicResource FluentError}" Height="14" Width="14" Margin="0,0,8,0"
+                              Stretch="Uniform" Data="{StaticResource GeometryCloudDisconnected}">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Server.DataSource.Status}" Value="{x:Static dao:EnumDatabaseStatus.OK}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                        <TextBlock Style="{StaticResource TextBlockBase}" Text="{DynamicResource Save}"
+                                   Foreground="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=Button}, Path=Foreground}"/>
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding CmdCancel}" Style="{StaticResource FluentFormButton}" Content="{DynamicResource Cancel}"/>
+            </WrapPanel>
+        </Border>
     </Grid>
     </Border>
 </UserControl>

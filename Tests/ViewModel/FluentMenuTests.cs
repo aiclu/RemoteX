@@ -36,11 +36,38 @@ namespace Tests.ViewModel
         public void TitleBarHasOnlyWindowControls()
         {
             var view = ReadView("MainWindowView.xaml");
+            Assert.AreEqual("None", (string?)view.Root!.Attribute("WindowStyle"));
+            Assert.AreEqual("False", (string?)view.Root.Attribute("AllowsTransparency"));
             var chrome = view.Descendants(Presentation + "StackPanel").Single(e => (string?)e.Attribute(Xaml + "Name") == "ChromeButtons");
             CollectionAssert.AreEqual(new[] { "BtnMinimize", "BtnMaximize", "BtnClose" },
                 chrome.Elements().Select(e => (string?)e.Attribute("Name")).ToArray());
             Assert.IsFalse(view.Descendants(Presentation + "Popup").Any());
         }
+        [TestMethod]
+        public void EditorNavigationShowsAnOpaqueCanvasAndFullWidthEditorImmediately() => Sta(() =>
+        {
+            var document = ReadView("MainWindowView.xaml");
+            var shell = document.Descendants(Presentation + "Grid").Single(e => (string?)e.Attribute(Xaml + "Name") == "MainChrome");
+            var editor = shell.Descendants(Presentation + "ContentControl").Single(e =>
+                (string?)e.Attribute(XName.Get("View.Model", "https://github.com/canton7/Stylet")) == "{Binding EditorViewModel}");
+            var panel = new Grid { Style = (Style)ParseElement(shell.Element(Presentation + "Grid.Style")!.Elements().Single(), document) };
+            var form = new ContentControl { Style = (Style)ParseElement(editor.Element(Presentation + "ContentControl.Style")!.Elements().Single(), document) };
+            panel.Children.Add(form);
+            foreach (var canvas in new[] { System.Windows.Media.Brushes.WhiteSmoke, System.Windows.Media.Brushes.DimGray })
+            {
+                panel.Resources["FluentCanvas"] = canvas;
+                foreach (bool home in new[] { true, false, true, false })
+                {
+                    panel.DataContext = new { IsShownList = home, EditorViewModel = home ? null : new object() };
+                    panel.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.DataBind);
+                    if (home) Assert.AreEqual(System.Windows.Media.Colors.Transparent, ((System.Windows.Media.SolidColorBrush)panel.Background).Color);
+                    else Assert.AreSame(canvas, panel.Background);
+                    Assert.AreEqual(home ? Visibility.Collapsed : Visibility.Visible, form.Visibility);
+                    Assert.AreEqual(new Thickness(0), form.Margin);
+                    Assert.IsFalse(form.HasAnimatedProperties);
+                }
+            }
+        });
 
         [TestMethod]
         public void FluentMenuReusesExitAndIdSortCommands()

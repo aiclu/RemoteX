@@ -78,7 +78,7 @@ public sealed class HomeFixture
         Equal(Bounds(toolbar).Left, Bounds(surface).Left, "Toolbar / surface left");
         Equal(Bounds(toolbar).Right, Bounds(surface).Right, "Toolbar / surface right");
         Equal(Bounds(search).Top, Bounds(Named<Button>("AllConnectionsNavigation")).Top, "Sidebar / search top");
-        Equal(Bounds(surface).Right, width - 16, "Content right inset");
+        Equal(Bounds(Named<Border>("WorkspaceSurface")).Right, width - 8, "Outer workspace inset");
         var toolbarBounds = Bounds(toolbar);
         foreach (FrameworkElement child in toolbar.Children)
         {
@@ -88,9 +88,9 @@ public sealed class HomeFixture
         }
         foreach (var expander in SourceGroupFixture.Descendants(ActiveServerViewModel.Page).OfType<Expander>())
         {
-            var card = (Border)expander.Template.FindName("SourceCard", expander);
-            Equal(Bounds(card).Left, Bounds(toolbar).Left, "Card / toolbar left");
-            Equal(Bounds(card).Right, Bounds(toolbar).Right, "Card / toolbar right");
+            var section = (Border)expander.Template.FindName("SourceSection", expander);
+            Equal(Bounds(section).Left, Bounds(toolbar).Left, "Section / toolbar left");
+            Equal(Bounds(section).Right, Bounds(toolbar).Right, "Section / toolbar right");
             var elements = SourceGroupFixture.Descendants(expander).OfType<FrameworkElement>().ToArray();
             var row = elements.OfType<FluentConnectionRow>().FirstOrDefault();
             if (row == null || !expander.IsExpanded) continue;

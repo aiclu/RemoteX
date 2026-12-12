@@ -14,9 +14,10 @@
  </UserControl.Resources>
  <Grid x:Name="Shell">
   <Grid.ColumnDefinitions><ColumnDefinition x:Name="NavColumn" Width="0"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-  <Border x:Name="Sidebar" Padding="12" Visibility="Collapsed" Background="{DynamicResource FluentCanvas}">
+  <Border x:Name="Sidebar" Padding="8,13,8,8" Visibility="Collapsed" Background="Transparent">
    <DockPanel>
     <StackPanel DockPanel.Dock="Bottom">
+     <Border Height="1" Margin="8,8,8,6" Background="{DynamicResource FluentStroke}"/>
      <Button Style="{StaticResource FluentNavButton}" Command="{Binding CmdGoSysOptionsPage}" ToolTip="{DynamicResource Options}">
       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource FluentNavigationIcon}"/><TextBlock x:Name="SettingsLabel" Text="{DynamicResource Options}" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel>
      </Button>
@@ -107,9 +108,23 @@
     </ListBox>
    </DockPanel>
   </Border>
-  <Grid Grid.Column="1">
+  <Border Grid.Column="1" x:Name="WorkspaceSurface">
+   <Border.Style>
+    <Style TargetType="Border">
+     <Style.Triggers>
+      <DataTrigger Binding="{Binding IsShownList}" Value="True">
+       <Setter Property="Margin" Value="0,0,8,8"/>
+       <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
+       <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
+       <Setter Property="BorderThickness" Value="1"/>
+       <Setter Property="CornerRadius" Value="10"/>
+      </DataTrigger>
+     </Style.Triggers>
+    </Style>
+   </Border.Style>
+   <Grid>
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-   <local:FluentHomeToolbarPanel x:Name="Toolbar" Margin="16,12,16,12" Visibility="Collapsed">
+   <local:FluentHomeToolbarPanel x:Name="Toolbar" Margin="12,12,12,10" Visibility="Collapsed">
      <TextBox x:Name="Search" Style="{StaticResource FluentSearch}" MinHeight="36" KeyboardNavigation.TabIndex="0"
               Text="{Binding MainFilterString, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource FluentSearchConnections}" ToolTip="{DynamicResource 'Search (Ctrl+F)'}"
               attach:FocusExtension.IsFocused="{Binding MainFilterIsFocused}"
@@ -179,26 +194,9 @@
      </Button>
      <Button x:Name="AddConnectionButton" Style="{StaticResource FluentHomePrimaryButton}" Content="{DynamicResource Add}" Command="{Binding ActiveServerViewModel.CmdAdd}"/>
    </local:FluentHomeToolbarPanel>
+   <Border Grid.Row="0" Height="1" VerticalAlignment="Bottom" Margin="12,0"
+           Background="{DynamicResource FluentStroke}" Visibility="{Binding Visibility, ElementName=Toolbar}"/>
    <Border x:Name="ListSurface" Grid.Row="1" ClipToBounds="True">
-    <Border.Style><Style TargetType="Border">
-     <Setter Property="Background" Value="Transparent"/>
-     <Style.Triggers>
-      <MultiDataTrigger><MultiDataTrigger.Conditions>
-       <Condition Binding="{Binding IsShownList}" Value="True"/>
-      </MultiDataTrigger.Conditions>
-       <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
-       <Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="8"/>
-      </MultiDataTrigger>
-      <MultiDataTrigger><MultiDataTrigger.Conditions>
-       <Condition Binding="{Binding IsShownList}" Value="True"/>
-       <Condition Binding="{Binding Content.(local:FluentWorkspace.HasSourceGroups), ElementName=ServerPresenter, FallbackValue=False}" Value="True"/>
-       <Condition Binding="{Binding ActiveServerViewModel.TagListViewModel, FallbackValue={x:Null}}" Value="{x:Null}"/>
-      </MultiDataTrigger.Conditions>
-       <Setter Property="Background" Value="Transparent"/>
-       <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0"/>
-      </MultiDataTrigger>
-     </Style.Triggers>
-    </Style></Border.Style>
     <Grid>
      <ContentControl x:Name="ServerPresenter" s:View.Model="{Binding ActiveServerViewModel}"/>
      <Button x:Name="EmptyConnectionsAdd" Content="{DynamicResource Add}"
@@ -220,6 +218,7 @@
      </Button>
     </Grid>
    </Border>
-  </Grid>
+   </Grid>
+  </Border>
  </Grid>
 </UserControl>

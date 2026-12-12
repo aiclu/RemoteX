@@ -385,4 +385,18 @@
     <s:String x:Key="TerminalDependencyMissing">Závislosti terminálu chybí nebo je nelze načíst. Ukončete aktivní relace a úplně zavřete RemoteX (i v oznamovací oblasti). Poté jej znovu spusťte a připojte se. Pokud problém přetrvává, znovu rozbalte celý oficiální balíček.</s:String>
     <s:String x:Key="TerminalDependencyInvalid">Závislosti terminálu jsou nekompatibilní nebo poškozené. Ukončete RemoteX a znovu rozbalte celý oficiální balíček pro architekturu vašeho systému.</s:String>
     <s:String x:Key="TerminalInitializationFailed">Terminál se nepodařilo inicializovat. Toto připojení bylo ukončeno. Zkuste to znovu nebo restartujte RemoteX. Pokud problém přetrvává, nahlaste jej na GitHubu a přiložte protokol.</s:String>
+    <s:String x:Key="RdpDomain">Doména</s:String>
+    <s:String x:Key="RdpLoadBalanceInfo">Vyrovnávání zátěže</s:String>
+    <s:String x:Key="ScriptPath">Cesta ke skriptu</s:String>
+    <s:String x:Key="RdpCustomSettings">Vlastní nastavení RDP</s:String>
+    <s:String x:Key="RdpSettingsHint">Na každý řádek zadejte jedno nastavení. Tyto hodnoty přepíší odpovídající nastavení výše.</s:String>
+    <s:String x:Key="RdpExamples">Příklady</s:String>
+    <s:String x:Key="RdpExampleReconnect">Vypnout automatické opětovné připojení</s:String>
+    <s:String x:Key="RdpExampleKeys">Vypnout zkratku Alt+Tab</s:String>
+    <s:String x:Key="RdpInvalidCommandFormat">Neplatný formát. Viz příklady.</s:String>
+    <s:String x:Key="RdpDuplicateParameter">Zadejte parametr {0} pouze jednou.</s:String>
+    <s:String x:Key="RdpExpectedInteger">Pro parametr {0} zadejte celé číslo.</s:String>
+    <s:String x:Key="FieldRequired">Povinné</s:String>
+    <s:String x:Key="RemoteAppPublishHint">Nejdříve publikujte aplikaci na serveru a udělte aktuálnímu uživateli přístup.</s:String>
+    <s:String x:Key="RemoteAppGuide">Zobrazit návod k nastavení</s:String>
 </ResourceDictionary>

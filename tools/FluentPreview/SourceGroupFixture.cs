@@ -221,9 +221,9 @@ public sealed class SourceGroupFixture : NotifyPropertyChangedBase
         Require(!Descendants(Page).OfType<FrameworkElement>().Any(Validation.GetHasError), "Unexpected WPF validation error/red decoration.");
         Console.WriteLine("PASS: real grouped template expansion, independent source actions, selection name scope, rename, read-only and error state; no validation errors.");
         Collection.GroupDescriptions.Clear(); Layout();
-        Require(!FluentWorkspace.GetHasSourceGroups(Page), "Removing grouping must restore the outer surface.");
+        Require(!List.IsGrouping, "Clearing groups must remove the group headers.");
         Collection.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Row.DataSource))); Layout();
-        Require(FluentWorkspace.GetHasSourceGroups(Page), "Regrouping must restore source cards.");
+        Require(List.IsGrouping, "Regrouping must restore the source sections.");
         // Simulate filtering, source removal and a new empty group without touching a real data source.
         var saved = VmServerList.ToArray();
         VmServerList.Clear(); Layout();

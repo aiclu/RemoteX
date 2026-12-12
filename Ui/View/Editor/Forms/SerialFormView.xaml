@@ -12,7 +12,7 @@
     <StackPanel>
         <StackPanel>
 
-            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'Connection'}"></TextBlock>
+            <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'Connection Info'}"></TextBlock>
 
             <Grid Style="{StaticResource FluentEditorRowGrid}">
                 <StackPanel Style="{StaticResource FluentFieldStack}">

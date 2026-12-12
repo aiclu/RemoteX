@@ -10,6 +10,7 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="fluent:FluentWindowBounds.Body" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="HeaderedContentControl">
                     <Grid>
                         <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -17,7 +18,7 @@
                                       MaxHeight="{DynamicResource FluentDialogBodyMaxHeight}" Padding="16,12">
                             <ContentPresenter ContentSource="Content"/>
                         </ScrollViewer>
-                        <Border Grid.Row="1" Background="{DynamicResource FluentSurface}" BorderBrush="{DynamicResource FluentStroke}"
+                        <Border Grid.Row="1" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource FluentStroke}"
                                 BorderThickness="0,1,0,0" Padding="12,8"><ContentPresenter ContentSource="Header"/></Border>
                     </Grid>
                 </ControlTemplate></Setter.Value></Setter>

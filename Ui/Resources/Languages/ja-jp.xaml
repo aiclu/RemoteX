@@ -385,4 +385,18 @@
     <s:String x:Key="TerminalDependencyMissing">ターミナルの依存ファイルが見つからないか、読み込めません。実行中のセッションを終了し、システムトレイから RemoteX を完全に終了してから、再起動して接続してください。解決しない場合は、公式パッケージ全体を再展開してください。</s:String>
     <s:String x:Key="TerminalDependencyInvalid">ターミナルの依存ファイルに互換性がないか、破損しています。RemoteX を終了し、お使いのシステム構成に対応した公式パッケージ全体を再展開してください。</s:String>
     <s:String x:Key="TerminalInitializationFailed">ターミナルの初期化に失敗したため、この接続を閉じました。再試行するか RemoteX を再起動してください。解決しない場合は、ログを添えて GitHub で報告してください。</s:String>
+    <s:String x:Key="RdpDomain">ドメイン</s:String>
+    <s:String x:Key="RdpLoadBalanceInfo">負荷分散情報</s:String>
+    <s:String x:Key="ScriptPath">スクリプトのパス</s:String>
+    <s:String x:Key="RdpCustomSettings">RDP のカスタム設定</s:String>
+    <s:String x:Key="RdpSettingsHint">1 行に 1 項目ずつ入力します。ここで指定した値は、上の同じ項目の設定より優先されます。</s:String>
+    <s:String x:Key="RdpExamples">設定例</s:String>
+    <s:String x:Key="RdpExampleReconnect">自動再接続を無効にする</s:String>
+    <s:String x:Key="RdpExampleKeys">Alt+Tab を無効にする</s:String>
+    <s:String x:Key="RdpInvalidCommandFormat">形式が正しくありません。設定例を参照してください。</s:String>
+    <s:String x:Key="RdpDuplicateParameter">{0} は一度だけ指定してください。</s:String>
+    <s:String x:Key="RdpExpectedInteger">{0} には整数を入力してください。</s:String>
+    <s:String x:Key="FieldRequired">必須</s:String>
+    <s:String x:Key="RemoteAppPublishHint">サーバー上でアプリを公開し、現在のユーザーにアクセス権を付与してください。</s:String>
+    <s:String x:Key="RemoteAppGuide">設定ガイドを表示</s:String>
 </ResourceDictionary>

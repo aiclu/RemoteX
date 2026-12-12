@@ -4,39 +4,79 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:utils="clr-namespace:_1RM.View.Editor.Forms.Utils"
+             xmlns:view="clr-namespace:_1RM.View"
              mc:Ignorable="d" 
-             d:DataContext="{d:DesignInstance utils:CredentialViewModel}"
+             d:DataContext="{d:DesignInstance utils:HostViewModel}"
              d:DesignHeight="450" d:DesignWidth="800">
-<UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="EndpointField" TargetType="Grid" BasedOn="{StaticResource FluentEditorRowGrid}">
+                <Setter Property="view:FluentFieldLayout.FlattenRows" Value="True"/>
+                <Setter Property="Margin" Value="0"/>
+            </Style>
+            <Style x:Key="PortLabel" TargetType="TextBlock" BasedOn="{StaticResource FluentEditorRowGridTitleFollowing}">
+                <Setter Property="Width" Value="56"/>
+                <Setter Property="Margin" Value="16,4,8,4"/>
+                <Style.Triggers>
+                    <Trigger Property="view:FluentPage.Narrow" Value="True">
+                        <Setter Property="Width" Value="Auto"/>
+                        <Setter Property="Margin" Value="0,12,0,8"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
     <StackPanel>
-
         <Grid Style="{StaticResource FluentEditorRowGrid}">
-            <StackPanel Style="{StaticResource FluentFieldStack}">
-                <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Hostname}"></TextBlock>
-                <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <TextBox Text="{Binding New.Address, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                             Tag="e.g. 192.168.0.101"></TextBox>
-                </Grid>
-                <TextBlock Style="{StaticResource FluentEditorRowGridTitleFollowing}" Width="60" Text="{DynamicResource Port}"></TextBlock>
-                <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <TextBox Text="{Binding New.Port, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                             MinWidth="50" HorizontalAlignment="Left"
-                             InputMethod.IsInputMethodEnabled="False"
-                             InputScope="Number"></TextBox>
-                </Grid>
-            </StackPanel>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid Style="{StaticResource EndpointField}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="300"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Hostname}"/>
+                <TextBox x:Name="AddressInput" Grid.Column="1" Tag="e.g. 192.168.0.101"
+                         Validation.ErrorTemplate="{StaticResource FluentFormErrorOutline}"
+                         Text="{Binding New.Address, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+                <ItemsControl x:Name="AddressErrors" Grid.Row="1" Grid.Column="1" Style="{StaticResource FluentFormErrors}"
+                              ItemsSource="{Binding ElementName=AddressInput, Path=(Validation.Errors)}"/>
+            </Grid>
+            <Grid Grid.Column="1" Style="{StaticResource EndpointField}" VerticalAlignment="Top">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="88"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Style="{StaticResource PortLabel}" Text="{DynamicResource Port}"/>
+                <TextBox x:Name="PortInput" Grid.Column="1" InputMethod.IsInputMethodEnabled="False" InputScope="Number"
+                         Validation.ErrorTemplate="{StaticResource FluentFormErrorOutline}"
+                         Text="{Binding New.Port, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+                <ItemsControl x:Name="PortErrors" Grid.Row="1" Grid.Column="1" Style="{StaticResource FluentFormErrors}"
+                              ItemsSource="{Binding ElementName=PortInput, Path=(Validation.Errors)}"/>
+            </Grid>
         </Grid>
-
         <Grid Style="{StaticResource FluentEditorRowGrid}">
-            <StackPanel Style="{StaticResource FluentFieldStack}">
-                <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource 'Availability detection'}"></TextBlock>
-                <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <CheckBox Content="{DynamicResource 'Check if address is available before connect'}" 
-                              IsChecked="{Binding New.IsPingBeforeConnect}"
-                              Margin="0 5 0 0"></CheckBox>
-                </Grid>
-            </StackPanel>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource 'Availability detection'}"/>
+            <CheckBox Grid.Column="1" IsChecked="{Binding New.IsPingBeforeConnect}">
+                <TextBlock Text="{DynamicResource 'Check if address is available before connect'}" TextWrapping="Wrap"/>
+            </CheckBox>
         </Grid>
-        
     </StackPanel>
 </UserControl>

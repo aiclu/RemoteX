@@ -30,7 +30,7 @@
 
             <ControlTemplate x:Key="FluentSourceGroupTemplate" TargetType="GroupItem">
                 <!-- GroupedIsExpanded is non-nullable. TargetNullValue=False would convert a collapsed false back to null. -->
-                <Expander x:Name="PART_Expander" Margin="0,0,0,8" HorizontalContentAlignment="Stretch"
+                <Expander x:Name="PART_Expander" HorizontalContentAlignment="Stretch"
                           IsExpanded="{Binding Items[0].GroupedIsExpanded, Mode=TwoWay, FallbackValue=False}"
                           Template="{StaticResource FluentSourceExpanderTemplate}">
                     <Expander.Header>

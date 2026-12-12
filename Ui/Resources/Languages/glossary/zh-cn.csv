@@ -35,7 +35,7 @@ Close all;全部关闭
 Rename;重命名
 Connect;连接
 Connect (New window);连接 (新窗口)
-Note;Note
+Note;备注
 Share;分享
 Copy;复制
 Enabled;启用
@@ -57,7 +57,7 @@ About;关于
 Language;语言
 Startup;启动
 Tags;标签
-Press Enter to add a tag, which is used for grouping servers. By right-clicking on the tags on the homepage, you can filter or pin a specific tag.;按下回车键添加一个标签，标签用于服务器分组。通过鼠标右键点击主页中的标签可签筛选或固定某个标签。
+Press Enter to add a tag, which is used for grouping servers. By right-clicking on the tags on the homepage, you can filter or pin a specific tag.;按回车添加标签。可在首页点击标签筛选连接，右键固定标签。
 Icon;图标
 Hostname;地址
 Target;目标
@@ -180,9 +180,9 @@ server_editor_advantage_ssh_startup_auto_command;自动命令
 server_editor_character_set;字符集
 server_editor_advantage_sftp_startup_path;启动位置
 server_editor_gateway_mode;连接设置
-server_editor_gateway_mode_automatically_detect;自动检测RD网关服务器设置
-server_editor_gateway_mode_use_these;使用下列RD网关服务器设置
-server_editor_gateway_mode_do_not_use;不使用RD网关服务器
+server_editor_gateway_mode_automatically_detect;自动检测 RD 网关设置
+server_editor_gateway_mode_use_these;手动配置 RD 网关
+server_editor_gateway_mode_do_not_use;不使用 RD 网关
 server_editor_gateway_server_host_name;服务器地址
 server_editor_gateway_logon_method;登录方法
 server_editor_gateway_logon_method_psw;账号密码
@@ -190,15 +190,15 @@ server_editor_gateway_logon_method_smart_card;智能卡
 server_editor_gateway_bypass_gateway_for_local_address;不对本地地址使用RD网关
 How to select the specified monitors;如何选择指定的显示器
 mstsc.exe mode;mstsc.exe 模式
-In this mode RDP will start the session in the way mstsc.exe xxxx.rdp in CMD, it can offer more custom parameters.;在模式下 RDP 将以 CMD 执行 mstsc.exe xxxx.rdp 的方式启动会话，可提供更多的定制参数
+In this mode RDP will start the session in the way mstsc.exe xxxx.rdp in CMD, it can offer more custom parameters.;使用 mstsc.exe 打开 .rdp 文件，可设置更多连接参数。
 Note: This mode will be automatically enabled if there are 2+ monitors with different display scaling on your PC and you selected the full screen mode.;注意：在全屏模式且当前有多个缩放率不同的显示器时，该模式将被自动启用
 Additional settings;额外指令
 Preview rdp file;预览RDP文件
 Check monitor number;查看显示器编号
 server_editor_remote_app_name;程序名称
-server_editor_remote_app_name_tag;程序名称的名称（如 hello.exe）
+server_editor_remote_app_name_tag;必填，如 hello.exe
 server_editor_remote_app_fullname;服务端路径
-server_editor_remote_app_fullname_tag;被远程程序在服务器上的路径（如 ' C:\\Apps\\hello.exe'）
+server_editor_remote_app_fullname_tag;必填，如 C:\Apps\hello.exe
 about_page_feedback;提意见/需求
 guidance_introduce;RemoteX 为您管理远程会话，帮您通过启动器快速打开远程桌面
 guidance_feature_launcher_key;快速呼出启动器
@@ -408,3 +408,17 @@ FluentLauncherQuickHint;Tab 快速连接
 TerminalDependencyMissing;终端依赖文件缺失或无法加载。请先结束正在进行的会话，从系统托盘彻底退出 RemoteX，再重新打开并连接。若仍失败，请重新解压完整的官方安装包。
 TerminalDependencyInvalid;终端依赖文件不兼容或已损坏。请退出 RemoteX，重新解压适合本机架构的完整官方安装包后再试。
 TerminalInitializationFailed;终端初始化失败，本次连接已关闭。可以重试或重启 RemoteX。若问题持续，请通过 GitHub 反馈，并附上日志。
+RdpDomain;域
+RdpLoadBalanceInfo;负载均衡信息
+ScriptPath;脚本路径
+RdpCustomSettings;自定义 RDP 参数
+RdpSettingsHint;每行填写一条指令。这里的值会覆盖上方的同名设置。
+RdpExamples;示例
+RdpExampleReconnect;禁用自动重连
+RdpExampleKeys;禁用 Alt+Tab 组合键
+RdpInvalidCommandFormat;指令格式有误，请按示例填写。
+RdpDuplicateParameter;参数 {0} 重复，请只保留一条。
+RdpExpectedInteger;参数 {0} 的值必须是整数。
+FieldRequired;必填
+RemoteAppPublishHint;请先在服务器上发布此应用，并授予当前用户访问权限。
+RemoteAppGuide;查看配置指南

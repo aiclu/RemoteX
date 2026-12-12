@@ -389,3 +389,17 @@ FluentLauncherQuickHint;Tab  Rychlé připojení
 TerminalDependencyMissing;Závislosti terminálu chybí nebo je nelze načíst. Ukončete aktivní relace a úplně zavřete RemoteX (i v oznamovací oblasti). Poté jej znovu spusťte a připojte se. Pokud problém přetrvává, znovu rozbalte celý oficiální balíček.
 TerminalDependencyInvalid;Závislosti terminálu jsou nekompatibilní nebo poškozené. Ukončete RemoteX a znovu rozbalte celý oficiální balíček pro architekturu vašeho systému.
 TerminalInitializationFailed;Terminál se nepodařilo inicializovat. Toto připojení bylo ukončeno. Zkuste to znovu nebo restartujte RemoteX. Pokud problém přetrvává, nahlaste jej na GitHubu a přiložte protokol.
+RdpDomain;Doména
+RdpLoadBalanceInfo;Vyrovnávání zátěže
+ScriptPath;Cesta ke skriptu
+RdpCustomSettings;Vlastní nastavení RDP
+RdpSettingsHint;Na každý řádek zadejte jedno nastavení. Tyto hodnoty přepíší odpovídající nastavení výše.
+RdpExamples;Příklady
+RdpExampleReconnect;Vypnout automatické opětovné připojení
+RdpExampleKeys;Vypnout zkratku Alt+Tab
+RdpInvalidCommandFormat;Neplatný formát. Viz příklady.
+RdpDuplicateParameter;Zadejte parametr {0} pouze jednou.
+RdpExpectedInteger;Pro parametr {0} zadejte celé číslo.
+FieldRequired;Povinné
+RemoteAppPublishHint;Nejdříve publikujte aplikaci na serveru a udělte aktuálnímu uživateli přístup.
+RemoteAppGuide;Zobrazit návod k nastavení

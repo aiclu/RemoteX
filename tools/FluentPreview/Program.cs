@@ -18,7 +18,7 @@ using _1RM;
 using _1RM.Service;
 using _1RM.View;
 
-class Program
+partial class Program
 {
     public sealed class NoOpCommand : ICommand
     {
@@ -89,6 +89,8 @@ class Program
     }
     public class EditorFixture
     {
+        public _1RM.Model.Protocol.Base.ProtocolBase? Server { get; init; }
+        public ObservableCollection<string> Runners { get; } = new();
         public object[] ProtocolList { get; } = new[] { "RDP", "RemoteApp", "VNC", "SSH", "Telnet", "Serial", "SFTP", "FTP", "APP" }
             .Select(name => (object)new { ProtocolDisplayName = name, HelpUrl = name == "RemoteApp" || name == "APP" ? "https://example.invalid/help" : "" }).ToArray();
         public object? SelectedProtocol { get; set; }
@@ -125,6 +127,10 @@ class Program
     [MethodImpl(MethodImplOptions.NoInlining)] static void Run()
     {
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        // Compiled dialog templates use Stylet's model presenter for transient overlays.
+        app.Resources[Stylet.Xaml.View.ViewManagerResourceKey] = new Stylet.ViewManager(new Stylet.ViewManagerConfig {
+            ViewFactory = _ => new ContentControl(), ViewAssemblies = [typeof(Program).Assembly]
+        });
         // Exercise the same all-language loading path as startup, not just the rendered language.
         var languages = new LanguageService(app.Resources);
         if (languages.Resources.Count != LanguagesResources.Files.Length)
@@ -151,6 +157,29 @@ class Program
         var type = typeof(FluentPage).Assembly.GetType("_1RM.Service.FluentAppearanceService")!;
         var appearance = Activator.CreateInstance(type, config)!;
         IoC.GetByType = (t, key) => t == type ? appearance : t == typeof(ConfigurationService) ? config : null;
+        var forms = Environment.GetCommandLineArgs().Contains("--forms");
+        if (forms || Environment.GetCommandLineArgs().Contains("--editor"))
+        {
+            IoC.GetByType = (t, key) => t == type ? appearance : t == typeof(ConfigurationService) ? config
+                : t == typeof(Shawn.Utils.Interface.ILanguageService) ? languages : null;
+            languages.SetLanguage("zh-cn");
+            if (forms)
+            {
+                foreach (var dark in new[] { false, true })
+                {
+                    cfg.Theme.ColorMode = dark ? "Dark" : "Light";
+                    RenderForms(dark, type);
+                }
+                return;
+            }
+            foreach (var dark in new[] { false, true })
+            foreach (var width in new[] { 800, 720, 480, 320 })
+            {
+                cfg.Theme.ColorMode = dark ? "Dark" : "Light";
+                RenderEditor(width, dark, type);
+            }
+            return;
+        }
         if (Environment.GetCommandLineArgs().Contains("--credential-dialog"))
         {
             // Validation uses the same language resources as the fields, without a real vault.
@@ -572,12 +601,127 @@ class Program
             fixture.CheckActionBounds();
         });
     }
+    static void RenderEditor(int width, bool dark, Type service)
+    {
+        var editor = new _1RM.View.Editor.ServerEditorPageView();
+        editor.InitializeComponent();
+        var rdp = new _1RM.View.Editor.Forms.RdpFormView();
+        var host = new _1RM.View.Editor.Forms.Utils.HostView();
+        host.InitializeComponent();
+        // Compose the real editor and its nested views without starting Stylet or opening a data source.
+        var protocol = (ContentControl)editor.FindName("ProtocolForm");
+        var endpoint = LogicalTreeHelper.GetChildren(((StackPanel)rdp.Content).Children[0]).OfType<ContentControl>()
+            .Single(c => BindingOperations.GetBinding(c, Stylet.Xaml.View.ModelProperty)?.Path.Path == "HostViewModel");
+        BindingOperations.ClearBinding(protocol, Stylet.Xaml.View.ModelProperty);
+        BindingOperations.ClearBinding(endpoint, Stylet.Xaml.View.ModelProperty);
+        var server = new _1RM.Model.Protocol.RDP { DisplayName = "演示服务器", Address = "" };
+        editor.DataContext = new EditorFixture { Server = server };
+        rdp.DataContext = new { New = server };
+        host.DataContext = new _1RM.View.Editor.Forms.Utils.HostViewModel(server);
+        endpoint.Content = host;
+        protocol.Content = rdp;
+        var save = (Button)editor.FindName("ButtonSave");
+        save.Content = IoC.Translate("Add");
+        save.IsEnabled = false;
+        var body = (ScrollViewer)editor.FindName("ScrollViewerMain");
+        var before = (TextBox)editor.FindName("BeforeScriptInput");
+        var after = (TextBox)editor.FindName("AfterScriptInput");
+        var address = (TextBox)host.FindName("AddressInput");
+        var port = (TextBox)host.FindName("PortInput");
+        var errors = (ItemsControl)host.FindName("AddressErrors");
+        Rect Bounds(FrameworkElement element) => new(element.TranslatePoint(new Point(), editor), element.RenderSize);
+        void ScrollTo(FrameworkElement field, double inset)
+        {
+            body.ScrollToVerticalOffset(body.VerticalOffset + Bounds(field).Top - Bounds(body).Top - inset);
+            editor.UpdateLayout();
+        }
+        var fontSize = width == 320 ? 20 : 12;
+        Render(editor, "Editor-Common", width, dark, service, fontSize, () => {
+            if (Math.Abs(Bounds((FrameworkElement)editor.FindName("NameInput")).Left - Bounds(before).Left) > 1)
+                throw new InvalidOperationException("Editor fields are misaligned.");
+        }, heightOverride: 510);
+        Render(editor, "Editor-Required", width, dark, service, fontSize, () => {
+            ScrollTo(width >= 720 ? before : address, width >= 720 ? 8 : 104);
+            if (!Validation.GetHasError(address) || errors.ActualHeight <= 0 || Bounds(errors).Top < Bounds(address).Bottom ||
+                Math.Abs(Bounds(after).Left - Bounds(address).Left) > 1 || Math.Abs(Bounds(before).Left - Bounds(address).Left) > 1 ||
+                Bounds(port).Right > Bounds(body).Right || Bounds(body).Bottom > Bounds(save).Top ||
+                (width >= 720 ? Bounds(port).Left < Bounds(address).Right + 16 || Math.Abs(Bounds(port).Top - Bounds(address).Top) > 1
+                              : Bounds(port).Top < Bounds(errors).Bottom))
+                throw new InvalidOperationException($"Invalid editor layout at {width}: {Bounds(before)} {Bounds(address)} {Bounds(errors)} {Bounds(port)}");
+        }, heightOverride: 510);
+        address.SetCurrentValue(TextBox.TextProperty, "demo.example.org");
+        save.IsEnabled = true;
+        Render(editor, "Editor-Valid", width, dark, service, fontSize, () => {
+            ScrollTo(width >= 720 ? before : address, width >= 720 ? 8 : 104);
+            if (server.Address != "demo.example.org" || errors.Visibility != Visibility.Collapsed)
+                throw new InvalidOperationException("Address validation did not clear.");
+        }, heightOverride: 510);
+
+        FrameworkElement Field(string name) => (FrameworkElement)rdp.FindName(name);
+        var gateway = Field("GatewayModeSelector");
+        var frame = Field("ControlOptionsFrame");
+        var examples = (System.Windows.Controls.Primitives.ToggleButton)Field("ShowExamples");
+        void CheckColumn(params FrameworkElement[] fields)
+        {
+            foreach (var field in fields)
+                if (field.ActualWidth <= 0 || Math.Abs(Bounds(field).Left - Bounds(address).Left) > 1 ||
+                    Bounds(field).Right > Bounds(body).Right - 8)
+                    throw new InvalidOperationException($"Misaligned RDP field at {width}: {field.Name} {Bounds(field)} vs {Bounds(address)}.");
+        }
+        void Bottom() { body.ScrollToEnd(); editor.UpdateLayout(); }
+        Render(editor, "Editor-RdpOptions", width, dark, service, fontSize, () => {
+            Bottom();
+            CheckColumn(gateway, frame);
+            if (Field("GatewayFields").Visibility != Visibility.Collapsed ||
+                Field("CommandExamples").Visibility != Visibility.Collapsed ||
+                Field("ControlOptionsErrors").Visibility != Visibility.Collapsed)
+                throw new InvalidOperationException("Unexpected default RDP section visibility.");
+        }, heightOverride: 510);
+        examples.IsChecked = true;
+        server.RdpControlAdditionalSettings = "EnableAutoReconnect:i:0\nPinConnectionBar:i:1";
+        Render(editor, "Editor-RdpExamples", width, dark, service, fontSize, () => {
+            Bottom();
+            CheckColumn(frame, Field("CommandExamples"));
+            if (Bounds(Field("CommandExamples")).Top < Bounds(examples).Bottom ||
+                Bounds(Field("CommandExamples")).Bottom > Bounds(body).Bottom + 1)
+                throw new InvalidOperationException($"RDP examples not fully visible at {width}: {Bounds(Field("CommandExamples"))} in {Bounds(body)}.");
+        }, heightOverride: 510);
+        examples.IsChecked = false;
+        server.GatewayMode = _1RM.Model.Protocol.EGatewayMode.UseTheseGatewayServerSettings;
+        server.GatewayHostName = "gateway.example.org";
+        server.RdpControlAdditionalSettings = "EnableAutoReconnect:i:invalid";
+        save.IsEnabled = false;
+        Render(editor, "Editor-RdpGateway", width, dark, service, fontSize, () => {
+            ScrollTo(Field("GatewayHeading"), 8);
+            CheckColumn(gateway, Field("GatewayHost"), Field("GatewayLogin"));
+            if (Field("GatewayCredentials").Visibility != Visibility.Visible ||
+                Bounds(Field("GatewayFields")).Bottom > Bounds(Field("ControlOptions")).Top + 1 ||
+                server[nameof(server.RdpControlAdditionalSettings)] != IoC.Translate("RdpExpectedInteger", "EnableAutoReconnect") ||
+                ((Border)frame).BorderBrush != editor.FindResource("FluentError") ||
+                Field("ControlOptionsErrors").ActualHeight <= 0 || Bounds(Field("ControlOptionsErrors")).Top < Bounds(frame).Bottom)
+                throw new InvalidOperationException("Missing gateway credentials or invalid error layout.");
+        }, heightOverride: 620);
+        server.GatewayLogonMethod = _1RM.Model.Protocol.EGatewayLogonMethod.SmartCard;
+        editor.UpdateLayout();
+        if (Field("GatewayCredentials").Visibility != Visibility.Collapsed)
+            throw new InvalidOperationException("Smart card mode still shows password fields.");
+        server.MstscModeEnabled = true;
+        server.RdpFileAdditionalSettings = "selectedmonitors:s:0,2";
+        Render(editor, "Editor-RdpFile", width, dark, service, fontSize, () => {
+            var fileOptions = (FrameworkElement)Field("TextBoxRdpFileAdditionalSettings").Parent;
+            ScrollTo(fileOptions, 180);
+            CheckColumn(fileOptions);
+            if (Field("ControlOptions").Visibility != Visibility.Collapsed || Field("GatewayFields").Visibility != Visibility.Collapsed)
+                throw new InvalidOperationException("RDP control settings are still visible in mstsc mode.");
+        }, heightOverride: 510);
+    }
+
     static void Render(FrameworkElement view, string name, int width, bool dark, Type service, double fontSize = 13,
-        Action? beforeCapture = null, int? heightOverride = null)
+        Action? beforeCapture = null, int? heightOverride = null, int? bodyMaxHeight = null)
     {
         var height = name.StartsWith("Search-") ? 80 : name.StartsWith("Navigation") ? 140 : name.StartsWith("Session") || name.StartsWith("MenuAbout") ? 60 : name == "About" ? 460 : name.StartsWith("Dialog-") ? 500 : name == "Launcher-Empty" ? (int)Math.Ceiling(Math.Max(46, fontSize * 1.6 + 20)) : name == "Launcher-Results" ? (int)Math.Ceiling(Math.Max(46, fontSize * 1.6 + 20) + 8 * Math.Max(40, fontSize * 2.4 + 10)) : 680;
         height = heightOverride ?? height;
-        view.Resources["FluentDialogBodyMaxHeight"] = (double)height - 144;
+        view.Resources["FluentDialogBodyMaxHeight"] = (double)(bodyMaxHeight ?? (height - 144));
         view.Resources["FluentDialogFieldMaxWidth"] = (double)width - 64;
         FluentLauncher.SetSearchHeight(view, Math.Max(46, fontSize * 1.6 + 20));
         FluentLauncher.SetRowHeight(view, Math.Max(40, fontSize * 2.4 + 10));
@@ -592,7 +736,15 @@ class Program
         view.Resources["GlobalFontSizeSmall"] = fontSize - 1;
         view.Width = double.NaN; view.Height = double.NaN;
         var stage = new Grid { Width = width, Height = height, Background = (Brush)view.Resources["FluentCanvas"] };
-        stage.Children.Add(view);
+        var adorner = name.StartsWith("Editor-") ? new AdornerDecorator { Child = view } : null;
+        stage.Children.Add(adorner ?? view);
+        if (adorner != null)
+        {
+            // Detached WPF views cache their old measure pass between off-screen scenarios.
+            foreach (var child in RemoteX.UiTesting.LauncherFixture.Descendants<FrameworkElement>(view))
+                child.InvalidateMeasure();
+            view.InvalidateMeasure();
+        }
         view.SetValue(TextElement.FontFamilyProperty, new FontFamily("Microsoft YaHei"));
         view.SetValue(TextElement.FontSizeProperty, fontSize);
         view.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
@@ -600,6 +752,7 @@ class Program
         LoadChildren(view);
         stage.Measure(new Size(width,height)); stage.Arrange(new Rect(0,0,width,height)); stage.UpdateLayout();
         beforeCapture?.Invoke();
+        if (adorner != null) stage.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         stage.UpdateLayout();
         foreach(var scale in new[] {1.0,1.5,2.0})
         {
@@ -610,7 +763,8 @@ class Program
             var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap)); encoder.Save(file);
         }
         view.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
-        stage.Children.Remove(view);
+        if (adorner != null) adorner.Child = null;
+        else stage.Children.Remove(view);
         Console.WriteLine($"Rendered {name} {width} dark={dark}");
     }
     static void LoadChildren(DependencyObject parent)

@@ -1,0 +1,168 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:_1RM.Controls"
+                    xmlns:view="clr-namespace:_1RM.View"
+                    xmlns:converters="clr-namespace:Shawn.Utils.WpfResources.Converter;assembly=Shawn.Utils.WpfResources"
+                    xmlns:s="https://github.com/canton7/Stylet">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentDialogs.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="SourceLabel" TargetType="TextBlock" BasedOn="{StaticResource FluentDialogText}">
+        <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+    <converters:ConverterIsLowerThan x:Key="StackEndpoint" CompareValue="332"/>
+    <DataTemplate x:Key="NetworkSourceFields">
+        <StackPanel>
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Text="{DynamicResource 'Data Source name'}" Style="{StaticResource SourceLabel}"/>
+                <view:FluentValidatedField>
+                    <TextBox x:Name="TbName" Style="{StaticResource FluentRequiredInput}" AutomationProperties.Name="{DynamicResource 'Data Source name'}"
+                             Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+                </view:FluentValidatedField>
+            </StackPanel>
+            <Grid x:Name="EndpointRow" Margin="0,0,0,12"
+                  view:FluentFieldLayout.Enabled="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={StaticResource StackEndpoint}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="112"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Hostname}" Style="{StaticResource SourceLabel}"/>
+                    <view:FluentValidatedField>
+                        <TextBox x:Name="TbHost" Style="{StaticResource FluentRequiredInput}" AutomationProperties.Name="{DynamicResource Hostname}"
+                                 Text="{Binding Host, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+                    </view:FluentValidatedField>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Margin" Value="12,0,0,0"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ElementName=EndpointRow, Path=(view:FluentFieldLayout.Enabled)}" Value="True">
+                                    <Setter Property="Margin" Value="0,12,0,0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="{DynamicResource Port}" Style="{StaticResource SourceLabel}"/>
+                    <view:FluentValidatedField>
+                        <TextBox x:Name="TbPort" Style="{StaticResource FluentRequiredInput}" AutomationProperties.Name="{DynamicResource Port}"
+                                 Text="{Binding Port, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+                    </view:FluentValidatedField>
+                </StackPanel>
+            </Grid>
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Text="{DynamicResource system_options_data_security_database}" Style="{StaticResource SourceLabel}"/>
+                <view:FluentValidatedField>
+                    <TextBox x:Name="TbDatabase" Style="{StaticResource FluentRequiredInput}" AutomationProperties.Name="{DynamicResource system_options_data_security_database}"
+                             Text="{Binding DatabaseName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+                </view:FluentValidatedField>
+            </StackPanel>
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Text="{DynamicResource User}" Style="{StaticResource SourceLabel}"/>
+                <view:FluentValidatedField>
+                    <TextBox x:Name="TbUserName" Style="{StaticResource FluentRequiredInput}" AutomationProperties.Name="{DynamicResource User}"
+                             Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+                </view:FluentValidatedField>
+            </StackPanel>
+            <TextBlock Text="{DynamicResource Password}" Style="{StaticResource SourceLabel}"/>
+            <view:FluentValidatedField>
+                <controls:PasswordInput x:Name="TbPassword" MinHeight="32" Tag="{DynamicResource FieldRequired}"
+                                        AutomationProperties.Name="{DynamicResource Password}" AutomationProperties.IsRequiredForForm="True"
+                                        Validation.ErrorTemplate="{x:Null}" Password="{Binding Password, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+            </view:FluentValidatedField>
+        </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="SqliteFields">
+        <StackPanel>
+            <TextBlock Text="{DynamicResource 'Data Source name'}" Style="{StaticResource SourceLabel}"/>
+            <view:FluentValidatedField Margin="0,0,0,12">
+                <TextBox x:Name="TbName" Style="{StaticResource FluentRequiredInput}" IsEnabled="{Binding NameWritable}"
+                         AutomationProperties.Name="{DynamicResource 'Data Source name'}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+            </view:FluentValidatedField>
+            <TextBlock Text="{DynamicResource system_options_data_security_database}" Style="{StaticResource SourceLabel}"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <view:FluentValidatedField>
+                    <TextBox x:Name="DbPath" Style="{StaticResource FluentRequiredInput}" IsReadOnly="True" ToolTip="{Binding Path}"
+                             AutomationProperties.Name="{DynamicResource system_options_data_security_database}"
+                             Text="{Binding Path, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+                </view:FluentValidatedField>
+                <Button Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" Style="{StaticResource FluentPageButton}"
+                        Content="{DynamicResource Select}" Command="{Binding CmdSelectDbPath}"/>
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+
+    <DataTemplate x:Key="NetworkActions">
+        <WrapPanel HorizontalAlignment="Right" Margin="0,0,12,4">
+            <Button x:Name="TestSource" Style="{StaticResource FluentFormButton}" Margin="8,4,0,0"
+                    Content="{DynamicResource 'Test connection'}" Command="{Binding CmdTestConnection}"/>
+            <Button x:Name="SaveSource" Style="{StaticResource FluentFormSave}" Margin="8,4,0,0"
+                    Content="{DynamicResource Save}" Command="{Binding CmdSave}"/>
+            <Button x:Name="CancelSource" Style="{StaticResource FluentFormButton}" Margin="8,4,0,0"
+                    Content="{DynamicResource Cancel}" Command="{Binding CmdCancel}"/>
+        </WrapPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="SqliteActions">
+        <WrapPanel HorizontalAlignment="Right" Margin="0,0,12,4">
+            <Button x:Name="SaveSource" Style="{StaticResource FluentFormSave}" Margin="8,4,0,0"
+                    Content="{DynamicResource Save}" Command="{Binding CmdSave}"/>
+            <Button x:Name="CancelSource" Style="{StaticResource FluentFormButton}" Margin="8,4,0,0" Visibility="Collapsed"
+                    Content="{DynamicResource Cancel}" Command="{Binding CmdCancel}"/>
+        </WrapPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding OrgSqliteConfig}" Value="{x:Null}">
+                <Setter TargetName="CancelSource" Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style x:Key="SourceDialog" TargetType="HeaderedContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource FluentStroke}"
+                            Background="{DynamicResource FluentSurface}">
+                        <Grid>
+                            <HeaderedContentControl x:Name="Frame" Background="Transparent" Style="{StaticResource FluentDialogFrame}">
+                                <HeaderedContentControl.Header>
+                                    <ContentPresenter x:Name="Actions" Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{StaticResource NetworkActions}"/>
+                                </HeaderedContentControl.Header>
+                                <StackPanel Margin="8">
+                                    <DockPanel Margin="0,0,0,16">
+                                        <Path Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0"
+                                              Data="{DynamicResource GeometryDatabase}" Fill="{DynamicResource FluentAccent}"/>
+                                        <TextBlock Text="{TemplateBinding Header}" Style="{StaticResource FluentDialogText}"
+                                                   FontSize="{DynamicResource GlobalFontSizeTitle}" FontWeight="SemiBold"/>
+                                    </DockPanel>
+                                    <ContentPresenter ContentSource="Content"/>
+                                </StackPanel>
+                            </HeaderedContentControl>
+                            <Grid x:Name="Mask" Background="Transparent"/>
+                            <ContentControl s:View.Model="{Binding TopLevelViewModel}"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ContentTemplate" Value="{StaticResource SqliteFields}">
+                            <Setter TargetName="Actions" Property="ContentTemplate" Value="{StaticResource SqliteActions}"/>
+                        </Trigger>
+                        <Trigger SourceName="Mask" Property="Visibility" Value="Visible">
+                            <Setter TargetName="Frame" Property="Effect"><Setter.Value><BlurEffect Radius="4"/></Setter.Value></Setter>
+                        </Trigger>
+                        <DataTrigger Binding="{Binding TopLevelViewModel}" Value="{x:Null}">
+                            <Setter TargetName="Mask" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

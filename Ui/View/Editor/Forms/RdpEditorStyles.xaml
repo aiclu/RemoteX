@@ -1,0 +1,41 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:_1RM.Controls">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+    <Style x:Key="RdpOptionsLabel" TargetType="TextBlock" BasedOn="{StaticResource FluentEditorRowGridTitle}">
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Padding" Value="0,4,0,0"/>
+    </Style>
+    <Style x:Key="RdpOptionsHint" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
+        <Setter Property="Margin" Value="0,6,0,0"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Foreground" Value="{DynamicResource FluentMuted}"/>
+    </Style>
+    <Style x:Key="RdpOptionsFrame" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="MinHeight" Value="68"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource FluentMuted}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource FluentAccent}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="RdpOptionsEditor" TargetType="controls:BindableAvalonEditor" BasedOn="{StaticResource ControlBase}">
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="LineNumbersForeground" Value="{DynamicResource FluentMuted}"/>
+        <Setter Property="FontFamily" Value="Consolas, Global Monospace"/>
+        <Setter Property="ShowLineNumbers" Value="True"/>
+        <Setter Property="WordWrap" Value="True"/>
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
+    </Style>
+</ResourceDictionary>

@@ -63,7 +63,7 @@ public class FluentCredentialDialogTests
             Assert.AreEqual(1, errors.Items.Count, errorsName);
             Assert.AreEqual(Visibility.Visible, errors.Visibility);
             Assert.IsTrue(Bounds(errors, fixture).Top >= Bounds(field, fixture).Bottom + 3, errorsName);
-            Assert.AreSame(fixture.View.FindResource("CredentialDialogErrorOutline"), Validation.GetErrorTemplate(field));
+            Assert.AreSame(fixture.View.FindResource("FluentFormErrorOutline"), Validation.GetErrorTemplate(field));
         }
         Assert.IsTrue(Bounds(fixture.Find<TextBlock>("UserNameLabel"), fixture).Top > Bounds(fixture.Find<ItemsControl>("NameErrors"), fixture).Bottom);
         Assert.IsFalse(fixture.Data.CanSave());

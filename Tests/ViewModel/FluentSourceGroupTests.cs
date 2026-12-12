@@ -78,14 +78,13 @@ public class FluentSourceGroupTests
         var state = new State();
         workspace.DataContext = new { IsShownList = true, ActiveServerViewModel = state };
         var page = new Border(); presenter.Content = page;
-        FluentWorkspace.SetHasSourceGroups(page, true);
-        var surface = (Border)workspace.FindName("ListSurface");
+        var surface = (Border)workspace.FindName("WorkspaceSurface");
         var emptyAction = (Button)workspace.FindName("EmptyConnectionsAdd");
         foreach (var managing in new[] { false, true, false, true })
         {
             state.TagListViewModel = managing ? new object() : null; Drain();
-            Assert.AreEqual(new Thickness(managing ? 1 : 0), surface.BorderThickness);
-            Assert.AreEqual(new Thickness(managing ? 8 : 0), surface.Padding);
+            Assert.AreEqual(new Thickness(1), surface.BorderThickness);
+            Assert.AreSame(surface.Child, VisualTreeHelper.GetParent((Border)workspace.FindName("ListSurface")));
             Assert.AreEqual(managing ? Visibility.Collapsed : Visibility.Visible, emptyAction.Visibility);
         }
     });
@@ -130,40 +129,36 @@ public class FluentSourceGroupTests
 
     [DataTestMethod]
     [DataRow(false, false)] [DataRow(true, false)] [DataRow(false, true)]
-    public void CardUsesScopedPaletteWithoutChangingValidation(bool dark, bool highContrast) => Sta(() =>
+    public void SourceSectionUsesOneDividerAcrossThemes(bool dark, bool highContrast) => Sta(() =>
     {
         var expander = new Expander { Header = "Source", Template = (ControlTemplate)Resources()["FluentSourceExpanderTemplate"] };
         FluentAppearanceService.ApplyPalette(expander.Resources, dark, highContrast);
         expander.ApplyTemplate();
-        var card = (Border)expander.Template.FindName("SourceCard", expander);
-        Assert.AreEqual(new CornerRadius(8), card.CornerRadius);
-        Assert.AreSame(expander.Resources["FluentSurface"], card.Background);
-        Assert.AreSame(expander.Resources["FluentStroke"], card.BorderBrush);
-        Assert.AreEqual(new Thickness(1), card.BorderThickness);
+        var section = (Border)expander.Template.FindName("SourceSection", expander);
+        Assert.AreEqual(new CornerRadius(0), section.CornerRadius);
+        Assert.AreEqual(Colors.Transparent, ((SolidColorBrush)section.Background).Color);
+        Assert.AreSame(expander.Resources["FluentStroke"], section.BorderBrush);
+        Assert.AreEqual(new Thickness(0, 0, 0, 1), section.BorderThickness);
         Assert.IsNotNull(Validation.GetErrorTemplate(expander), "Never hide validation failures to mask a red line.");
     });
 
     [TestMethod]
-    public void WorkspaceRestoresSingleSourceSurfaceOnGroupingAndViewChanges() => Sta(() =>
+    public void ToolbarAndResultsShareOneSurfaceAcrossViewChanges() => Sta(() =>
     {
         var workspace = new FluentWorkspace();
         workspace.DataContext = new { IsShownList = true };
         var presenter = (ContentControl)workspace.FindName("ServerPresenter");
         BindingOperations.ClearBinding(presenter, Stylet.Xaml.View.ModelProperty);
         var sourcePage = new Border(); presenter.Content = sourcePage;
-        var surface = (Border)workspace.FindName("ListSurface"); Drain();
+        var surface = (Border)workspace.FindName("WorkspaceSurface"); Drain();
         Assert.AreEqual(new Thickness(1), surface.BorderThickness);
-        foreach (var grouped in new[] { true, false, true })
-        {
-            FluentWorkspace.SetHasSourceGroups(sourcePage, grouped); Drain();
-            Assert.AreEqual(new Thickness(grouped ? 0 : 1), surface.BorderThickness);
-            Assert.AreEqual(new Thickness(grouped ? 0 : 8), surface.Padding);
-        }
+        Assert.AreSame(surface.Child, VisualTreeHelper.GetParent((Panel)workspace.FindName("Toolbar")));
+        Assert.AreSame(surface.Child, VisualTreeHelper.GetParent((Border)workspace.FindName("ListSurface")));
         presenter.Content = new Border(); Drain(); // A tree or a single-source view must not inherit stale grouping.
         Assert.AreEqual(new Thickness(1), surface.BorderThickness);
         workspace.DataContext = new { IsShownList = false }; Drain();
         Assert.AreEqual(new Thickness(0), surface.BorderThickness);
-        Assert.AreEqual(Colors.Transparent, ((SolidColorBrush)surface.Background).Color);
+        Assert.IsNull(surface.Background);
     });
 
     private sealed class Group : CollectionViewGroup

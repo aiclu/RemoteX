@@ -389,6 +389,7 @@
         <Page Update="View\Editor\Forms\FtpFormView.xaml">
             <SubType>Designer</SubType>
         </Page>
+        <Page Update="View\Editor\Forms\RdpEditorStyles.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
         <Page Update="View\Editor\Forms\RdpAppFormView.xaml">
             <SubType>Designer</SubType>
         </Page>
@@ -458,6 +459,8 @@
         <Page Update="View\RequestRatingView.xaml">
             <SubType>Designer</SubType>
         </Page>
+        <Page Update="View\Settings\DataSource\DataSourceDialog.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
+        <Page Update="View\Settings\DataSource\PgsqlSettingView.xaml"><XamlRuntime>$(DefaultXamlRuntime)</XamlRuntime><SubType>Designer</SubType></Page>
         <Page Update="View\Settings\DataSource\SqliteSettingView.xaml">
             <XamlRuntime>$(DefaultXamlRuntime)</XamlRuntime>
             <SubType>Designer</SubType>

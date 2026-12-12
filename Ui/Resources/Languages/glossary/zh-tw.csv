@@ -388,3 +388,17 @@ FluentLauncherQuickHint;Tab 快速連線
 TerminalDependencyMissing;終端機相依檔案遺失或無法載入。請先結束進行中的工作階段，從系統匣完全退出 RemoteX，再重新開啟並連線。若仍失敗，請重新解壓縮完整的官方安裝套件。
 TerminalDependencyInvalid;終端機相依檔案不相容或已損壞。請退出 RemoteX，重新解壓縮適合本機架構的完整官方安裝套件後再試。
 TerminalInitializationFailed;終端機初始化失敗，本次連線已關閉。可以重試或重新啟動 RemoteX。若問題持續，請透過 GitHub 回報並附上記錄。
+RdpDomain;網域
+RdpLoadBalanceInfo;負載平衡資訊
+ScriptPath;指令碼路徑
+RdpCustomSettings;自訂 RDP 參數
+RdpSettingsHint;每行輸入一條指令。這裡的值會覆寫上方的同名設定。
+RdpExamples;範例
+RdpExampleReconnect;停用自動重新連線
+RdpExampleKeys;停用 Alt+Tab 組合鍵
+RdpInvalidCommandFormat;指令格式有誤，請參考範例。
+RdpDuplicateParameter;參數 {0} 重複，請只保留一筆。
+RdpExpectedInteger;參數 {0} 的值必須是整數。
+FieldRequired;必填
+RemoteAppPublishHint;請先在伺服器上發佈此應用程式，並授予目前使用者存取權限。
+RemoteAppGuide;查看設定指南

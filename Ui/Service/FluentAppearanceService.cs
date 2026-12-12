@@ -41,8 +41,8 @@ namespace _1RM.Service
             if (Application.Current is { } app) ApplyColors(app.Resources, _configuration.Theme.ColorMode);
             _changed?.Invoke(this, EventArgs.Empty);
         }
-        public void ApplyPalette(ResourceDictionary resources) => ApplyPalette(resources,
-            FluentPreferences.UseDark(_configuration.Theme.ColorMode, SystemUsesLight()), SystemParameters.HighContrast);
+        internal bool UsesDarkTheme => FluentPreferences.UseDark(_configuration.Theme.ColorMode, SystemUsesLight());
+        public void ApplyPalette(ResourceDictionary resources) => ApplyPalette(resources, UsesDarkTheme, SystemParameters.HighContrast);
 
         internal static void ApplyPalette(ResourceDictionary resources, bool dark, bool highContrast)
         {
