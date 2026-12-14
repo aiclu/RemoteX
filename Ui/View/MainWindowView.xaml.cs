@@ -127,6 +127,9 @@ namespace _1RM.View
             {
                 Vm.HideMe();
                 e.Cancel = true;
+                // Alt+F4 and the taskbar close command bypass the custom close button.
+                if (!App.ExitingFlag && _configurationService.General.CloseButtonBehavior == (int)GeneralConfig.EnumCloseButtonBehavior.Exit)
+                    Dispatcher.InvokeAsync(() => App.Close());
             }
             else
             {

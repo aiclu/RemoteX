@@ -37,48 +37,36 @@ namespace _1RM.View.Host.ProtocolHosts
             ConnectionId = connectionId;
         }
 
-        ~VmFileTransmitHost()
-        {
-            _consumingTransmitTaskCancellationTokenSource.Cancel(false);
-        }
+        private bool _released;
 
         public void Release()
         {
-            foreach (var t in TransmitTasks)
-            {
-                t.TryCancel();
-            }
+            if (_released) return;
+            _released = true;
+            foreach (var task in TransmitTasks.ToArray()) task.TryCancel();
             Trans?.Release();
         }
 
         public void Conn()
         {
-            if (Trans?.IsConnected() != true)
+            if (_released || Trans?.IsConnected() == true) return;
+            try
             {
-                GridLoadingVisibility = Visibility.Visible;
-                var task = new Task(() =>
-                {
-                    try
-                    {
-                        Trans = _protocol.GeTransmitter();
-                        if (!string.IsNullOrWhiteSpace(_protocol.GetStartupPath()))
-                            ShowFolder(_protocol.GetStartupPath());
-                    }
-                    catch (Exception e)
-                    {
-                        SimpleLogHelper.Error(e);
-                        IoMessageLevel = IoMessageLevelError;
-                        IoMessage = e.Message;
-                    }
-                    finally
-                    {
-                        GridLoadingVisibility = Visibility.Collapsed;
-                    }
-                }, _consumingTransmitTaskCancellationTokenSource.Token);
-                task.Start();
+                // Both transmitters start the native connection on a worker. Assign it on
+                // the UI thread so closing the tab always has a transmitter to release.
+                Trans?.Release();
+                Trans = _protocol.GeTransmitter();
+                var path = _protocol.GetStartupPath();
+                if (!string.IsNullOrWhiteSpace(path)) ShowFolder(path);
+                else GridLoadingVisibility = Visibility.Collapsed;
             }
-            else
+            catch (Exception e)
+            {
+                SimpleLogHelper.Error(e);
+                IoMessageLevel = IoMessageLevelError;
+                IoMessage = e.Message;
                 GridLoadingVisibility = Visibility.Collapsed;
+            }
         }
 
         /// <summary>
@@ -202,13 +190,13 @@ namespace _1RM.View.Host.ProtocolHosts
         /// <param name="showIoMessage">True to show a status message after loading.</param>
         private void ShowFolder(string path, int mode = 0, bool showIoMessage = true)
         {
-            // Use ThreadPool instead of creating new Task for better performance
-            ThreadPool.QueueUserWorkItem(async _ =>
+            if (_released || Trans == null) return;
+            var transmitter = Trans;
+            GridLoadingVisibility = Visibility.Visible;
+            _ = Task.Run(async () =>
             {
                 try
                 {
-                    // Update UI on UI thread asynchronously
-                    Execute.OnUIThread(() => GridLoadingVisibility = Visibility.Visible);
                     
                     //SimpleLogHelper.Debug($"ShowFolder({path}, {mode}) START");
                     if (string.IsNullOrWhiteSpace(path))
@@ -230,10 +218,10 @@ namespace _1RM.View.Host.ProtocolHosts
                     
                     try
                     {
-                        if (await Trans.Exists(path))
+                        if (await transmitter.Exists(path))
                         {
                             //SimpleLogHelper.Debug($"ShowFolder before ListDirectoryItems");
-                            var items = await Trans.ListDirectoryItems(path);
+                            var items = await transmitter.ListDirectoryItems(path);
                             remoteItemInfos = new ObservableCollection<RemoteItem>(items);
                         }
                         else
@@ -251,6 +239,7 @@ namespace _1RM.View.Host.ProtocolHosts
                     // Batch all UI updates together to minimize UI thread operations
                     Execute.OnUIThread(() =>
                     {
+                        if (_released || transmitter != Trans) return;
                         try
                         {
                             if (remoteItemInfos != null)
@@ -300,6 +289,7 @@ namespace _1RM.View.Host.ProtocolHosts
                     // Ensure UI is updated even if error occurs
                     Execute.OnUIThread(() =>
                     {
+                        if (_released || transmitter != Trans) return;
                         GridLoadingVisibility = Visibility.Collapsed;
                         IoMessageLevel = IoMessageLevelError;
                         IoMessage = $"ShowFolder error: {ex.Message}";
@@ -1138,7 +1128,6 @@ namespace _1RM.View.Host.ProtocolHosts
         public ITransmitter Trans = null!;
         private readonly IFileTransmittable _protocol;
 
-        private readonly CancellationTokenSource _consumingTransmitTaskCancellationTokenSource = new CancellationTokenSource();
 
 
         private double _gridLoadingBgOpacity = 1;

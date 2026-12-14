@@ -4,7 +4,8 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
-using System.Timers;
+using System.Windows.Interop;
+using System.Windows.Threading;
 using Dragablz;
 using _1RM.Service;
 using _1RM.Utils;
@@ -24,25 +25,28 @@ namespace _1RM.View.Host
         public SettingsPageViewModel SettingsPage => IoC.Get<SettingsPageViewModel>();
 
         private IntPtr _hWndTabContent = IntPtr.Zero;
-        private readonly Timer _timer_ObserveTabSwitching = new Timer(5);
-        private int _timer_Count = 0;
-
-        private void InitTabSwitchingTimer()
-        {
-            _timer_ObserveTabSwitching.AutoReset = false;
-            _timer_ObserveTabSwitching.Elapsed += (sender, args) => AwaitTabSwitching();
-        }
+        private readonly DispatcherTimer _tabSwitchTimer;
+        private int _ticksRemaining;
 
         public TabWindowViewModel(TabWindowView windowView)
         {
             View = windowView;
-            Token = DateTime.Now.Ticks.ToString();
+            Token = Guid.NewGuid().ToString();
             Items.CollectionChanged += ItemsOnCollectionChanged;
-            InitTabSwitchingTimer();
+            _tabSwitchTimer = new DispatcherTimer(DispatcherPriority.Background, View.Dispatcher)
+            {
+                Interval = TimeSpan.FromMilliseconds(5)
+            };
+            _tabSwitchTimer.Tick += AwaitTabSwitching;
         }
 
         private void ItemsOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
+            // Dragablz inserts directly into Items when a tab crosses windows.
+            if (e.NewItems != null && e.Action != NotifyCollectionChangedAction.Move)
+                foreach (TabItemViewModel item in e.NewItems)
+                    item.Content.SetParentWindow(View);
+
             RaisePropertyChanged(nameof(BtnCloseAllVisibility));
             if (Items.Count == 0)
             {
@@ -52,20 +56,14 @@ namespace _1RM.View.Host
 
         public void Dispose()
         {
-            _timer_ObserveTabSwitching.Stop();
-            Execute.OnUIThread(() =>
-            {
-                SelectedItem = null;
-                foreach (var item in Items.ToArray())
-                {
-                    if (item.Content is IDisposable dp)
-                    {
-                        dp.Dispose();
-                    }
-                }
-                Items.CollectionChanged -= ItemsOnCollectionChanged;
-                Items.Clear();
-            });
+            View.Dispatcher.VerifyAccess();
+            _tabSwitchTimer.Stop();
+            _tabSwitchTimer.Tick -= AwaitTabSwitching;
+            SelectedItem = null;
+            // The session service owns the host, including disposal on failed connection.
+            foreach (var item in Items.ToArray()) item.Dispose();
+            Items.CollectionChanged -= ItemsOnCollectionChanged;
+            Items.Clear();
         }
 
         private string _title = "";
@@ -96,7 +94,8 @@ namespace _1RM.View.Host
             get => _selectedItem;
             set
             {
-                _timer_ObserveTabSwitching.Stop();
+                if (ReferenceEquals(value, _selectedItem)) return;
+                _tabSwitchTimer.Stop();
 
                 // Get effective window of the current tab content.
                 _hWndTabContent = GetCurrentTabContentWindow();
@@ -128,8 +127,8 @@ namespace _1RM.View.Host
                         // Since there is no event notification when a new tab becomes active,
                         // we use a timer to detect this change and then give focus to the newly
                         // active tab.
-                        _timer_Count = 40;  // 5ms interval, total 200ms
-                        _timer_ObserveTabSwitching.Start();
+                        _ticksRemaining = 40;  // 5ms interval, total 200ms
+                        _tabSwitchTimer.Start();
                     }
                     foreach (var item in Items)
                     {
@@ -145,7 +144,7 @@ namespace _1RM.View.Host
 
         private IntPtr GetCurrentTabContentWindow()
         {
-            IntPtr hWndParent = Win32Api.FindWindow(null, this.Title);
+            IntPtr hWndParent = new WindowInteropHelper(View).Handle;
             if (hWndParent == IntPtr.Zero)
             {
                 return IntPtr.Zero;
@@ -163,19 +162,19 @@ namespace _1RM.View.Host
             return IntPtr.Zero;
         }
 
-        private void AwaitTabSwitching()
+        private void AwaitTabSwitching(object? sender, EventArgs args)
         {
-            if (_timer_Count <= 0) return;
-            _timer_Count--;
-            IntPtr hWnd = GetCurrentTabContentWindow();
-            if (hWnd == IntPtr.Zero || hWnd == _hWndTabContent)
+            if (--_ticksRemaining <= 0) _tabSwitchTimer.Stop();
+            if (View.IsClosing || View.IsClosed || SelectedItem?.Content.ParentWindow != View)
             {
-                _timer_ObserveTabSwitching.Start();  // continue to observe
+                _tabSwitchTimer.Stop();
+                return;
             }
-            else
-            {
-                Win32Api.SetForegroundWindow(hWnd);
-            }
+            if (!View.IsActive) return;
+            var handle = GetCurrentTabContentWindow();
+            if (handle == IntPtr.Zero || handle == _hWndTabContent) return;
+            _tabSwitchTimer.Stop();
+            Win32Api.SetForegroundWindow(handle);
         }
 
         private void SelectedItemOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -208,22 +207,15 @@ namespace _1RM.View.Host
 
         public bool TryRemoveItem(string connectionId)
         {
-            var item = Items.FirstOrDefault(x => x.Content.ConnectionId == connectionId);
-            if (item != null)
-            {
-                Execute.OnUIThreadSync(() =>
-                {
-                    Items.Remove(item);
-                    // Dispose the item to release event subscriptions
-                    if (item is IDisposable disposable)
-                    {
-                        disposable.Dispose();
-                    }
-                    SelectedItem = Items.FirstOrDefault();
-                });
-                return true;
-            }
-            return false;
+            View.Dispatcher.VerifyAccess();
+            var item = GetItem(connectionId);
+            if (item == null) return false;
+            var wasSelected = item == SelectedItem;
+            Items.Remove(item);
+            item.Dispose();
+            if (wasSelected && (SelectedItem == item || SelectedItem == null))
+                SelectedItem = Items.FirstOrDefault();
+            return true;
         }
 
         public void AddItem(TabItemViewModel newItem)
@@ -234,7 +226,6 @@ namespace _1RM.View.Host
                 return;
             }
             Items.Add(newItem);
-            newItem.Content.SetParentWindow(View);
             SelectedItem = newItem;
         }
 
@@ -421,7 +412,11 @@ namespace _1RM.View.Host
         /// <returns></returns>
         public INewTabHost<Window> GetNewHost(IInterTabClient interTabClient, object partition, TabablzControl source)
         {
-            var v = new TabWindowView();
+            var v = new TabWindowView
+            {
+                IsCreatedByDragDetach = true,
+                WindowStartupLocation = WindowStartupLocation.Manual
+            };
             IoC.Get<SessionControlService>().AddTab(v);
             return new NewTabHost<Window>(v, v.TabablzControl);
         }
@@ -434,11 +429,7 @@ namespace _1RM.View.Host
         /// <returns></returns>
         public TabEmptiedResponse TabEmptiedHandler(TabablzControl tabControl, Window window)
         {
-            if (window is TabWindowView tab)
-            {
-                tab.GetViewModel().Items.Clear();
-                IoC.Get<SessionControlService>().CleanupProtocolsAndWindows();
-            }
+            // Dragablz closes the source itself once the transfer is complete.
             return TabEmptiedResponse.CloseWindowOrLayoutBranch;
         }
     }

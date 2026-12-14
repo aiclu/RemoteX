@@ -18,10 +18,13 @@
             <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Name="TbMessageTitle" FontSize="{DynamicResource GlobalFontSizeTitle}" HorizontalAlignment="Center" Text="Title" Foreground="White" Margin="10"></TextBlock>
                 <TextBlock Name="TbMessage" FontSize="{DynamicResource GlobalFontSizeSubtitle}" HorizontalAlignment="Center" Text="Say something:blablablablablablablablablablablablablablablablablabla" Foreground="White" Margin="5" TextWrapping="WrapWithOverflow"></TextBlock>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0 20 0 0">
-                    <Button x:Name="BtnReconn" Click="BtnReconn_OnClick" Style="{StaticResource ButtonPrimaryStyle}" Width="80" Margin="5" Content="{DynamicResource Reconnect}"></Button>
-                    <Button x:Name="BtnCancel" Click="BtnCancel_OnClick" Style="{StaticResource ButtonPrimaryStyle}" Width="80" Margin="5" Content="{DynamicResource Dismiss}"></Button>
-                </StackPanel>
+                <WrapPanel HorizontalAlignment="Center" Margin="0,16,0,0">
+                    <WrapPanel.Resources>
+                        <ResourceDictionary Source="/RemoteX;component/Resources/Theme/SessionErrorActions.xaml"/>
+                    </WrapPanel.Resources>
+                    <Button x:Name="BtnReconn" Click="BtnReconn_OnClick" Style="{StaticResource SessionReconnectButton}" Content="{DynamicResource Reconnect}"/>
+                    <Button x:Name="BtnCancel" Click="BtnCancel_OnClick" Style="{StaticResource SessionDismissButton}" Content="{DynamicResource Dismiss}"/>
+                </WrapPanel>
             </StackPanel>
         </Grid>
     </Grid>

@@ -1,5 +1,5 @@
 ﻿using System.Runtime.InteropServices;
-using System.Timers;
+using System.Windows.Threading;
 using System;
 using System.Windows;
 using System.Windows.Forms;
@@ -8,40 +8,32 @@ using _1RM.Model.Protocol;
 using _1RM.Service;
 using _1RM.View.Host.ProtocolHosts;
 using Shawn.Utils;
-using Stylet;
 using ProtocolHostType = _1RM.View.Host.ProtocolHosts.ProtocolHostType;
-using Timer = System.Timers.Timer;
 
 namespace _1RM.View.Host
 {
     public partial class TabWindowView
     {
-        private readonly Timer _timer4CheckForegroundWindow = new Timer();
+        private readonly DispatcherTimer _timer4CheckForegroundWindow = new();
 
         private void TimerInitOnLoaded()
         {
-            _timer4CheckForegroundWindow.Interval = 100;
-            _timer4CheckForegroundWindow.AutoReset = false;
-            _timer4CheckForegroundWindow.Elapsed += Timer4CheckForegroundWindowOnElapsed;
+            _timer4CheckForegroundWindow.Interval = TimeSpan.FromMilliseconds(100);
+            _timer4CheckForegroundWindow.Tick += Timer4CheckForegroundWindowOnElapsed;
             _timer4CheckForegroundWindow.Start();
         }
 
         private void TimerDispose()
         {
-            try
-            {
-                _timer4CheckForegroundWindow?.Dispose();
-            }
-            finally
-            {
-            }
+            _timer4CheckForegroundWindow.Stop();
+            _timer4CheckForegroundWindow.Tick -= Timer4CheckForegroundWindowOnElapsed;
         }
 
         private IntPtr _lastActivatedWindowHandle = IntPtr.Zero;
 
-        private void Timer4CheckForegroundWindowOnElapsed(object? sender, ElapsedEventArgs e)
+        private void Timer4CheckForegroundWindowOnElapsed(object? sender, EventArgs e)
         {
-            _timer4CheckForegroundWindow.Stop();
+            if (IsClosing || IsClosed || !IsVisible || Vm.SelectedItem?.Content.ParentWindow != this) return;
             try
             {
                 RunForRdpV2();
@@ -50,10 +42,6 @@ namespace _1RM.View.Host
             catch (Exception ex)
             {
                 SimpleLogHelper.Warning(ex);
-            }
-            finally
-            {
-                _timer4CheckForegroundWindow.Start();
             }
         }
 
@@ -74,19 +62,11 @@ namespace _1RM.View.Host
         /// </summary>
         private void RunForIntegrate()
         {
-            bool isIntegrate = Vm?.SelectedItem?.Content?.GetProtocolHostType() == ProtocolHostType.Integrate;
-            IntPtr hWnd = IntPtr.Zero;
-            if (isIntegrate)
-            {
-                try
-                {
-                    hWnd = this.Vm.SelectedItem.Content.GetHostHwnd();
-                }
-                catch (Exception ex)
-                {
-                    SimpleLogHelper.Warning($"Failed to get host hwnd: {ex.Message}");
-                }
-            }
+            var host = Vm.SelectedItem?.Content;
+            if (host?.ParentWindow != this) return;
+            var isIntegrate = host.GetProtocolHostType() == ProtocolHostType.Integrate;
+            var hWnd = isIntegrate ? host.GetHostHwnd() : IntPtr.Zero;
+            if (isIntegrate && (hWnd == IntPtr.Zero || GetAncestor(hWnd, GaRoot) != _myHandle)) return;
 
             var nowActivatedWindowHandle = GetForegroundWindow();
             if (hWnd != IntPtr.Zero)
@@ -105,7 +85,7 @@ namespace _1RM.View.Host
                                                       && !(isIntegrate && System.Windows.Forms.Control.MouseButtons == MouseButtons.Left))
             {
                 SimpleLogHelper.Debug($@"TabWindowView.RunForIntegrate: Vm?.SelectedItem?.Content?.FocusOnMe()");
-                Vm?.SelectedItem?.Content?.FocusOnMe();
+                host.FocusOnMe();
             }
             _lastActivatedWindowHandle = nowActivatedWindowHandle;
         }
@@ -153,17 +133,10 @@ namespace _1RM.View.Host
             var w32Mouse = new Win32Point();
             GetCursorPos(ref w32Mouse);
             Point mousePos = new Point(w32Mouse.X, w32Mouse.Y);
-            Point windowPos = new Point(-1, -1);
-            Point windowBottomRight = new Point(-1, -1);
-            IntPtr myHandle = IntPtr.Zero;
-            Execute.OnUIThreadSync(() =>
-            {
-                if (!window.IsLoaded || window.WindowState == WindowState.Minimized) return; // avoid PointToScreen throwing exception when window is not loaded or minimized
-                windowPos = window.PointToScreen(new Point(0, 0));
-                windowBottomRight = window.PointToScreen(new Point(window.Width, window.Height));
-                var helper = new System.Windows.Interop.WindowInteropHelper(window);
-                myHandle = helper.Handle;
-            });
+            if (!window.IsLoaded || window.WindowState == WindowState.Minimized) return false;
+            var windowPos = window.PointToScreen(new Point(0, 0));
+            var windowBottomRight = window.PointToScreen(new Point(window.ActualWidth, window.ActualHeight));
+            var myHandle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
 
             if (myHandle == IntPtr.Zero)
                 return false;
@@ -180,10 +153,6 @@ namespace _1RM.View.Host
             if (hitRoot != IntPtr.Zero && hitRoot != myHandle)
                 return false;
 
-#if DEBUG
-            var r = true;
-            //SimpleLogHelper.Debug($@"TabWindowView IsMouseInside = {r}: mousePos = ({mousePos.X}, {mousePos.Y}), windowPos = ({windowPos.X}, {windowPos.Y}), windowBottomRight = ({windowBottomRight.X}, {windowBottomRight.Y})");
-#endif
             return true;
         }
 
@@ -267,16 +236,8 @@ namespace _1RM.View.Host
                                       || System.Windows.Forms.Control.MouseButtons == MouseButtons.Right
                                       || System.Windows.Forms.Control.MouseButtons == MouseButtons.Middle;
                 var nowActivatedWindowHandle = GetForegroundWindow();
-                IntPtr rdpHandle = IntPtr.Zero;
-                if (Vm?.SelectedItem?.Content is AxMsRdpClient10Host rdpHost)
-                {
-                    rdpHandle = _myHandle;
-                }
-                else
-                {
-                    //rdpHandle = ihfw.GetHostHwnd();
-                    throw new NotImplementedException();
-                }
+                if (Vm?.SelectedItem?.Content is not AxMsRdpClient10Host) return;
+                var rdpHandle = _myHandle;
 
                 if (IsMouseInside(this))
                 {

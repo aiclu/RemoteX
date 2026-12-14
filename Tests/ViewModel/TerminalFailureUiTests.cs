@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Markup;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using _1RM;
 using _1RM.Model.Protocol;
@@ -150,6 +151,66 @@ public class TerminalFailureUiTests
             host.CompleteConnectionAttempt(2, denied, Encoding.UTF8, null, "Authentication failed");
             AssertDisposed(denied);
             Assert.AreEqual("Authentication failed", Find<TextBlock>(host, "TbMessage").Text);
+        }
+        finally { host.Close(); }
+    });
+
+    [DataTestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ConnectionFailureActionsRemainReadableOnBlack(bool dark) => Sta(() =>
+    {
+        var host = new RustTerminalHost(new SSH());
+        try
+        {
+            FluentAppearanceService.ApplyPalette(host.Resources, dark, false);
+            FluentAppearanceService.ApplyAliases(host.Resources);
+            host.Resources["GlobalFontSizeBody"] = 14d;
+            host.Resources["GlobalFontFamily"] = new FontFamily("Microsoft YaHei UI");
+            BeginSimulatedAttempt(host, 1);
+            using var bridge = new SshRustBridge();
+            host.CompleteConnectionAttempt(1, bridge, Encoding.UTF8, null,
+                "SSH connection failed: 由于目标计算机积极拒绝，无法连接。(os error 10061)");
+
+            host.Measure(new Size(720, 240));
+            host.Arrange(new Rect(0, 0, 720, 240));
+            host.UpdateLayout();
+            var reconnect = Find<Button>(host, "BtnReconn");
+            var dismiss = Find<Button>(host, "BtnCancel");
+            static double Luminance(Color color) => 0.2126 * color.ScR + 0.7152 * color.ScG + 0.0722 * color.ScB;
+            foreach (var action in new[] { reconnect, dismiss })
+            {
+                Assert.IsTrue(action.Focusable && action.IsEnabled);
+                Assert.IsTrue(action.ActualWidth >= 96 && action.ActualHeight >= 34);
+                var background = ((SolidColorBrush)action.Background).Color;
+                var foreground = ((SolidColorBrush)action.Foreground).Color;
+                Assert.AreEqual((byte)255, background.A);
+                var a = Luminance(background);
+                var b = Luminance(foreground);
+                Assert.IsTrue((Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05) >= 4.5, action.Name);
+                var ring = (Border)action.Template.FindName("FocusRing", action);
+                var focus = (DependencyPropertyKey)typeof(UIElement).GetField("IsKeyboardFocusedPropertyKey",
+                    BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+                action.SetValue(focus, true);
+                Assert.AreEqual(Visibility.Visible, ring.Visibility);
+                action.SetValue(focus, false);
+                Assert.AreEqual(Visibility.Collapsed, ring.Visibility);
+            }
+
+            var dir = Path.Combine(SessionHeaderFixture.FindRoot(), "artifacts/terminal-failure-tests/previews");
+            Directory.CreateDirectory(dir);
+            var bitmap = new RenderTargetBitmap(720, 240, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(host);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using (var stream = File.Create(Path.Combine(dir, dark ? "ssh-error-dark.png" : "ssh-error-light.png"))) encoder.Save(stream);
+
+            FluentAppearanceService.ApplyPalette(host.Resources, dark, true);
+            host.UpdateLayout();
+            Assert.AreEqual(SystemColors.HighlightTextBrush, reconnect.Foreground);
+            Assert.AreEqual(SystemColors.HighlightBrush, reconnect.Background);
+            Assert.AreEqual(SystemColors.WindowTextBrush, dismiss.Foreground);
+            Assert.AreEqual(SystemColors.WindowBrush, dismiss.Background);
         }
         finally { host.Close(); }
     });

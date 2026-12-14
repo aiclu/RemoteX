@@ -194,8 +194,13 @@ namespace _1RM.View.Host.ProtocolHosts
             Dispose();
         }
 
+        private int _disposed;
+
         public void Dispose()
         {
+            if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+            GC.SuppressFinalize(this);
+            GlobalEventHelper.OnScreenResolutionChanged -= OnScreenResolutionChanged;
             SimpleLogHelper.Debug($"Disposing {this.GetType().Name}({this.GetHashCode()})");
             _resizeEndTimer?.Dispose();
             _loginResizeTimer?.Dispose();
@@ -205,17 +210,20 @@ namespace _1RM.View.Host.ProtocolHosts
 
         private void OnScreenResolutionChanged()
         {
-            lock (_rdpClientDisposeLock)
+            var generation = Volatile.Read(ref _rdpNetworkMetricsGeneration);
+            Execute.OnUIThread(() =>
             {
-                // 全屏模式下客户端机器发生了屏幕分辨率改变，则将RDP还原到窗口模式（仿照 MSTSC 的逻辑）
-                if (_rdpClient?.FullScreen == true)
+                if (Volatile.Read(ref _disposed) != 0 || generation != Volatile.Read(ref _rdpNetworkMetricsGeneration)) return;
+                try
                 {
-                    Execute.OnUIThread(() =>
-                    {
-                        _rdpClient.FullScreen = false;
-                    });
+                    if (_rdpClient is { IsDisposed: false, Disposing: false, FullScreen: true } client)
+                        client.FullScreen = false;
                 }
-            }
+                catch (Exception ex)
+                {
+                    SimpleLogHelper.Warning($"RDP display change skipped: {ex.GetType().Name} (0x{ex.HResult:X8})");
+                }
+            });
         }
 
         /// <summary>
@@ -1009,7 +1017,6 @@ namespace _1RM.View.Host.ProtocolHosts
 
         private void RdpClientDispose()
         {
-            GlobalEventHelper.OnScreenResolutionChanged -= OnScreenResolutionChanged;
             _rdpNetworkMetricsCollectionEnabled = false;
             _rdpNetworkMetrics.Reset();
             Interlocked.Increment(ref _rdpNetworkMetricsGeneration);
@@ -1170,19 +1177,22 @@ namespace _1RM.View.Host.ProtocolHosts
         {
             Execute.OnUIThread(() =>
             {
-                // Kill logical focus
-                FocusManager.SetFocusedElement(FocusManager.GetFocusScope(RdpHost), null);
-                Keyboard.ClearFocus();
-                this.Focus();
-                RdpHost.Focus();
-                if (_rdpClient is { } rdp)
+                try
                 {
-                    // try to fix https://github.com/1Remote/1Remote/issues/530, but failed
-                    rdp.Focus();
-                    //rdp.Show();
-                    //rdp.Update();
-                    //rdp.Refresh();
-                    //rdp.BringToFront();
+                    if (Volatile.Read(ref _disposed) != 0 || ParentWindow is not { IsActive: true, IsClosing: false, IsClosed: false } ||
+                        !IsLoaded || !IsVisible ||
+                        _rdpClient is not { IsDisposed: false, Disposing: false, IsHandleCreated: true } rdp)
+                        return;
+
+                    FocusManager.SetFocusedElement(FocusManager.GetFocusScope(RdpHost), null);
+                    Keyboard.ClearFocus();
+                    Focus();
+                    RdpHost.Focus();
+                    if (rdp == _rdpClient && !rdp.IsDisposed && !rdp.Disposing) rdp.Focus();
+                }
+                catch (Exception ex)
+                {
+                    SimpleLogHelper.Warning($"RDP focus skipped: {ex.GetType().Name} (0x{ex.HResult:X8})");
                 }
             });
         }

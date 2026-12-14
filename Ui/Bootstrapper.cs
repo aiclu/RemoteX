@@ -131,8 +131,23 @@ namespace _1RM
         }
 
 
+        internal static bool IsTransientDwmCompositionError(Exception error)
+        {
+            const int compositionDisabled = unchecked((int)0x80263001);
+            return error is System.Runtime.InteropServices.COMException { ErrorCode: compositionDisabled, StackTrace: { } stack }
+                && (stack.Contains("WindowChromeWorker", StringComparison.Ordinal) ||
+                    stack.Contains("DwmExtendFrameIntoClientArea", StringComparison.Ordinal));
+        }
+
         protected override void OnUnhandledException(DispatcherUnhandledExceptionEventArgs e)
         {
+            if (IsTransientDwmCompositionError(e.Exception))
+            {
+                SimpleLogHelper.Warning("DWM composition unavailable while updating the WPF window frame.");
+                e.Handled = true;
+                return;
+            }
+
             // Check if this is a transient GDI+ error from WindowsFormsHost
             // These errors are common in Windows 11 24H2 during window switching and can be safely ignored
             // See: https://github.com/1Remote/1Remote/issues/924

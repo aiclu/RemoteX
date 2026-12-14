@@ -199,7 +199,7 @@ namespace _1RM.View.Host.ProtocolHosts
 
         public override void ReConn()
         {
-            Debug.Assert(_rdpClient != null);
+            if (Volatile.Read(ref _disposed) != 0) return;
             if (Status != ProtocolHostStatus.Connected
                 && Status != ProtocolHostStatus.Disconnected)
             {
@@ -219,7 +219,7 @@ namespace _1RM.View.Host.ProtocolHosts
             RdpClientDispose();
 
 
-            var t = Task.Factory.StartNew(async () =>
+            _ = SessionControlService.RunConnectionRequestAsync(async () =>
             {
                 // check if it needs to auto switch address
                 var isAutoAlternateAddressSwitching = _rdpSettings.IsAutoAlternateAddressSwitching == true
@@ -235,10 +235,10 @@ namespace _1RM.View.Host.ProtocolHosts
                     }
                 }
 
-                Status = ProtocolHostStatus.NotInit;
-
                 await Execute.OnUIThreadAsync(() =>
                 {
+                    if (Volatile.Read(ref _disposed) != 0 || App.ExitingFlag) return;
+                    Status = ProtocolHostStatus.NotInit;
                     int w = 0;
                     int h = 0;
                     if (ParentWindow is TabWindowView tab)
@@ -248,7 +248,21 @@ namespace _1RM.View.Host.ProtocolHosts
                         h = (int)size.Height;
                     }
                     InitRdp(w, h, true);
-                    Conn();
+                    if (Status == ProtocolHostStatus.Initialized) Conn();
+                });
+            }, error =>
+            {
+                SimpleLogHelper.Warning($"RDP reconnect failed: {error.GetType().Name} (0x{error.HResult:X8})");
+                if (Dispatcher.HasShutdownStarted) return;
+                Dispatcher.Invoke(() =>
+                {
+                    if (Volatile.Read(ref _disposed) != 0 || App.ExitingFlag) return;
+                    Status = ProtocolHostStatus.Disconnected;
+                    GridLoading.Visibility = Visibility.Collapsed;
+                    GridMessageBox.Visibility = Visibility.Visible;
+                    BtnReconn.Visibility = Visibility.Visible;
+                    TbMessage.Visibility = Visibility.Visible;
+                    TbMessage.Text = IoC.Translate("We are not able to connect to xxx", _rdpSettings.DisplayName);
                 });
             });
         }

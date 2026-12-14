@@ -1,12 +1,8 @@
 ﻿using System;
-using System.Diagnostics;
 using System.Linq;
-using System.Threading;
 using _1RM.View.Host;
 using _1RM.View.Host.ProtocolHosts;
-using Shawn.Utils;
 using Shawn.Utils.Wpf;
-using Stylet;
 
 namespace _1RM.Service
 {
@@ -14,15 +10,10 @@ namespace _1RM.Service
     {
         public void AddTab(TabWindowView tab)
         {
-            lock (_dictLock)
-            {
-                var token = tab.Token;
-                Debug.Assert(!_token2TabWindows.ContainsKey(token));
-                Debug.Assert(!string.IsNullOrEmpty(token));
-                _token2TabWindows.TryAdd(token, tab);
-                tab.Activated += (sender, args) =>
-                    _lastTabToken = tab.Token;
-            }
+            _dispatcher.VerifyAccess();
+            _token2TabWindows.Add(tab.Token, tab);
+            tab.Activated += (_, _) => _lastTabToken = tab.Token;
+            tab.Closed += (_, _) => _token2TabWindows.Remove(tab.Token);
         }
 
         private FullScreenWindowView MoveToExistedFullScreenWindow(HostBase host, TabWindowView? fromTab)
@@ -36,7 +27,7 @@ namespace _1RM.Service
                 var screenEx = ScreenInfoEx.GetCurrentScreen(fromTab);
                 full.Top = screenEx.VirtualWorkingAreaCenter.Y - full.Height / 2;
                 full.Left = screenEx.VirtualWorkingAreaCenter.X - full.Width / 2;
-                full.LastTabToken = _lastTabToken;
+                full.LastTabToken = fromTab.Token;
             }
             full.ShowOrHide(host);
             return full;
@@ -51,147 +42,72 @@ namespace _1RM.Service
             return full;
         }
 
-
         public void MoveSessionToFullScreen(string connectionId)
         {
-            if (!_connectionId2Hosts.ContainsKey(connectionId))
-                throw new NullReferenceException($"can not find host by connectionId = `{connectionId}`");
-
-            var host = _connectionId2Hosts[connectionId];
-
-            // remove from old parent
+            if (!_dispatcher.CheckAccess())
+            {
+                _dispatcher.Invoke(() => MoveSessionToFullScreen(connectionId));
+                return;
+            }
+            if (!_connectionId2Hosts.TryGetValue(connectionId, out var host)) return;
             var tab = GetTabByConnectionId(connectionId);
             if (tab != null)
             {
-                // if tab is not loaded, do not allow move to full-screen, 防止 loaded 事件中的逻辑覆盖
-                if (tab.IsLoaded == false)
-                    return;
-
+                if (!tab.IsLoaded || tab.IsClosing) return;
                 tab.GetViewModel().TryRemoveItem(connectionId);
-                SimpleLogHelper.Debug($@"MoveSessionToFullScreen: remove connectionId = {connectionId} from tab({tab.GetHashCode()}) ");
             }
 
-            // move to full-screen-window
-            var full = _connectionId2FullScreenWindows.ContainsKey(connectionId) ?
-                this.MoveToExistedFullScreenWindow(host, tab) :
-                this.MoveToNewFullScreenWindow(host, tab);
-
-            this.CleanupProtocolsAndWindows();
-
-            SimpleLogHelper.Debug($@"Move host({host.GetHashCode()}) to full({full.GetHashCode()})");
-            PrintCacheCount();
+            if (_connectionId2FullScreenWindows.ContainsKey(connectionId))
+                MoveToExistedFullScreenWindow(host, tab);
+            else
+                MoveToNewFullScreenWindow(host, tab);
+            CleanupProtocolsAndWindows();
         }
 
         public void MoveSessionToTabWindow(string connectionId)
         {
-            Debug.Assert(_connectionId2Hosts.ContainsKey(connectionId) == true);
-            var host = _connectionId2Hosts[connectionId];
-            SimpleLogHelper.Debug($@"MoveSessionToTabWindow: Moving host({host.GetHashCode()}) to any tab");
-            // get tab
-            TabWindowView? tab;
-
-            lock (_dictLock)
+            if (!_dispatcher.CheckAccess())
             {
-                // remove from old parent
-                if (host.ParentWindow is FullScreenWindowView full)
-                {
-                    if (full.IsLoaded == false)
-                    {
-                        // if FullScreenWindowView is not loaded, do not allow move to tab, 防止 loaded 事件中的逻辑覆盖
-                        return;
-                    }
-
-                    tab = this.GetOrCreateTabWindow(full.LastTabToken ?? "");
-                    if (tab.IsClosed)
-                    {
-                        tab = this.GetOrCreateTabWindow();
-                    }
-
-                    SimpleLogHelper.Debug($@"Hide full({full.GetHashCode()})");
-                    // !importance: do not close old FullScreenWindowView, or RDP will lose conn bar when restore from tab to fullscreen.
-                    full.ShowOrHide(null);
-                }
-                else
-                    tab = this.GetOrCreateTabWindow();
+                _dispatcher.Invoke(() => MoveSessionToTabWindow(connectionId));
+                return;
             }
-
-
-            // assign host to tab
-            if (tab.GetViewModel().Items.All(x => x.Content != host))
-            {
-                // move
-                tab.GetViewModel().AddItem(new TabItemViewModel(host, host.ProtocolServer.DisplayName));
-            }
+            if (!_connectionId2Hosts.TryGetValue(connectionId, out var host)) return;
+            var full = host.ParentWindow as FullScreenWindowView;
+            if (full == null || !full.IsLoaded || full.IsClosing) return;
+            var tab = GetOrCreateTabWindow(full.LastTabToken);
+            // Keep the hidden full-screen host for RDP's connection bar on the next switch.
+            full.ShowOrHide(null);
+            var vm = tab.GetViewModel();
+            if (vm.GetItem(connectionId) is { } existing)
+                vm.SelectedItem = existing;
             else
-            {
-                // just show
-                tab.GetViewModel().SelectedItem = tab.GetViewModel().Items.First(x => x.Content == host);
-            }
+                vm.AddItem(new TabItemViewModel(host, host.ProtocolServer.DisplayName));
             tab.Activate();
-            SimpleLogHelper.Debug($@"MoveSessionToTabWindow: Moved host({host.GetHashCode()}) to tab({tab.GetHashCode()})");
             PrintCacheCount();
         }
 
-
-        /// <summary>
-        /// get a tab for server,
-        /// if assignTabToken == null, create a new tab
-        /// if assignTabToken != null, find _token2tabWindows[assignTabToken], if _token2tabWindows[assignTabToken] is null, then create a new tab
-        /// </summary>
-        /// <param name="assignTabToken"></param>
-        /// <returns></returns>
         private TabWindowView GetOrCreateTabWindow(string assignTabToken = "")
         {
-            TabWindowView? ret = null;
-            lock (_dictLock)
+            _dispatcher.VerifyAccess();
+            var token = string.IsNullOrEmpty(assignTabToken) ? _lastTabToken : assignTabToken;
+            _token2TabWindows.TryGetValue(token, out var tab);
+            if (tab is { IsClosing: false, IsClosed: false }) return tab;
+            if (string.IsNullOrEmpty(assignTabToken))
             {
-                // find existed
-                if (_token2TabWindows.ContainsKey(assignTabToken))
-                {
-                    ret = _token2TabWindows[assignTabToken];
-                }
-                else if (string.IsNullOrEmpty(assignTabToken))
-                {
-                    if (_token2TabWindows.ContainsKey(_lastTabToken))
-                    {
-                        ret = _token2TabWindows[_lastTabToken];
-                    }
-                    else if (_token2TabWindows.IsEmpty == false)
-                    {
-                        ret = _token2TabWindows.Last().Value;
-                    }
-                }
-
-                // create new
-                if (ret == null)
-                {
-                    Execute.OnUIThreadSync(() =>
-                    {
-                        ret = new TabWindowView();
-                        AddTab(ret);
-                        ret.Show();
-                        ret.ShowInTaskbar = true;
-                        _lastTabToken = ret.Token;
-
-                        int loopCount = 0;
-                        while (ret.IsLoaded == false)
-                        {
-                            ++loopCount;
-                            Thread.Sleep(100);
-                            if (loopCount > 50)
-                                break;
-                        }
-                    });
-                }
-                Debug.Assert(ret != null);
-                return ret!;
+                tab = _token2TabWindows.Values.LastOrDefault(w => !w.IsClosing && !w.IsClosed);
+                if (tab != null) return tab;
             }
+
+            tab = new TabWindowView();
+            AddTab(tab);
+            tab.Show();
+            tab.ShowInTaskbar = true;
+            _lastTabToken = tab.Token;
+            return tab;
         }
 
         public TabWindowView? GetTabByConnectionId(string connectionId)
-        {
-            lock (_dictLock)
-                return _token2TabWindows.Values.FirstOrDefault(x => x.GetViewModel().Items.Any(y => y.Content.ConnectionId == connectionId));
-        }
+            => _dispatcher.Invoke(() => _token2TabWindows.Values.FirstOrDefault(
+                tab => !tab.IsClosed && tab.GetViewModel().GetItem(connectionId) != null));
     }
 }

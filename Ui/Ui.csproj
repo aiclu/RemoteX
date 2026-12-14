@@ -358,6 +358,7 @@
         </Page>
         <Page Update="Resources\Theme\FluentServerViews.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
         <Page Update="Resources\Theme\FluentSessions.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
+        <Page Update="Resources\Theme\SessionErrorActions.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
         <Page Update="Resources\Theme\FluentPreview.xaml">
             <Generator>MSBuild:Compile</Generator>
         </Page>

@@ -225,6 +225,7 @@ namespace _1RM.Model.Protocol.Base
         {
             if (!string.IsNullOrEmpty(credential.Password))
             {
+                PrivateKeyPath = "";
                 Password = credential.Password;
                 return true;
             }
@@ -233,9 +234,10 @@ namespace _1RM.Model.Protocol.Base
 
         public bool SetPrivateKeyPath(in Credential credential)
         {
-            if (!string.IsNullOrEmpty(credential.PrivateKeyPath))
+            if (!string.IsNullOrWhiteSpace(credential.PrivateKeyPath))
             {
-                Password = credential.PrivateKeyPath.Trim();
+                Password = "";
+                PrivateKeyPath = credential.PrivateKeyPath.Trim();
                 return true;
             }
             return false;

@@ -85,6 +85,36 @@ VALUES
             }
         }
 
+        // Prepare the serialized rows from copies. A rollback must leave the cached
+        // objects untouched even if only one of several related rows was missing.
+        private Result CommitCredentialChange(string info, List<ProtocolBaseWithAddressPortUserPwd>? related,
+            Action<ProtocolBaseWithAddressPortUserPwd> apply, Func<System.Data.IDbTransaction, bool> writeCredential)
+        {
+            var changes = related?.Select(protocol =>
+            {
+                var copy = (ProtocolBaseWithAddressPortUserPwd)protocol.Clone();
+                copy.SetNotifyPropertyChangedEnabled(false);
+                apply(copy);
+                return copy.ToTableServer();
+            }).ToList();
+
+            using (var transaction = _dbConnection!.BeginTransaction())
+            {
+                if (!writeCredential(transaction) ||
+                    (changes is { Count: > 0 } && _dbConnection.Execute(SqlUpdate, changes, transaction) != changes.Count))
+                {
+                    transaction.Rollback();
+                    return Result.Fail(info, DatabaseName, "Could not update all credential and server rows.");
+                }
+                transaction.Commit();
+            }
+            related?.ForEach(apply);
+            SetTableUpdateTimestamp(TableCredential.TABLE_NAME);
+            if (changes is { Count: > 0 })
+                SetTableUpdateTimestamp(TableServer.TABLE_NAME);
+            return Result.Success();
+        }
+
         private string SqlUpdatePasswordVault => NormalizedSql($@"UPDATE `{TableCredential.TABLE_NAME}` SET
 `{nameof(TableCredential.Name)}` = @{nameof(TableCredential.Name)},
 `{nameof(TableCredential.Hash)}` = @{nameof(TableCredential.Hash)},
@@ -99,56 +129,26 @@ WHERE `{nameof(TableCredential.Id)}`= @{nameof(TableCredential.Id)};");
                 if (!result.IsSuccess || _dbConnection == null) return result;
                 try
                 {
-                    bool ret = false;
-                    using (var transaction = _dbConnection.BeginTransaction())
+                    var update = credential.CloneMe();
+                    update.SetNotifyPropertyChangedEnabled(false);
+                    update.Address = "";
+                    update.Port = "";
+                    var row = new TableCredential
                     {
-                        // make sure Address and Port are empty, because they are not used in credential vault
-                        credential.Address = "";
-                        credential.Port = "";
-                        var tpv = new TableCredential()
-                        {
-                            Id = credential.DatabaseId,
-                            Name = credential.Name,
-                            Hash = credential.GetHash(),
-                            Json = JsonConvert.SerializeObject(credential),
-                        };
-                        ret = _dbConnection?.Execute(SqlUpdatePasswordVault, tpv) > 0;
+                        Id = update.DatabaseId,
+                        Name = update.Name,
+                        Hash = update.GetHash(),
+                        Json = JsonConvert.SerializeObject(update),
+                    };
 
-
-
-                        // after credential is updated, the related protocols will also be updated with the new credential information.
-                        if (ret && relatedProtocols?.Count > 0)
-                        {
-                            credential.Address = "";
-                            credential.Port = "";
-                            foreach (var protocol in relatedProtocols)
-                            {
-                                protocol.InheritedCredentialName = tpv.Name;
-                                protocol.SetCredential(credential, true);
-                            }
-                            ret = _dbConnection?.Execute(SqlUpdate, relatedProtocols.Select(x => x.ToTableServer())) > 0;
-                        }
-                        if (!ret)
-                        {
-                            transaction.Rollback();
-                        }
-                        else
-                        {
-                            transaction.Commit();
-                        }
+                    void Apply(ProtocolBaseWithAddressPortUserPwd protocol)
+                    {
+                        protocol.InheritedCredentialName = update.Name;
+                        protocol.SetCredential(update, true);
                     }
 
-
-                    if (ret)
-                    {
-                        SetTableUpdateTimestamp(TableCredential.TABLE_NAME);
-                        if (relatedProtocols?.Count > 0)
-                        {
-                            SetTableUpdateTimestamp(TableServer.TABLE_NAME);
-                        }
-                        return Result.Success();
-                    }
-                    return Result.Fail(info, DatabaseName, "No rows affected during update operation.");
+                    return CommitCredentialChange(info, relatedProtocols, Apply,
+                        transaction => _dbConnection.Execute(SqlUpdatePasswordVault, row, transaction) == 1);
                 }
                 catch (Exception e)
                 {
@@ -194,8 +194,8 @@ WHERE `{nameof(TableCredential.Id)}`= @{nameof(TableCredential.Id)};");
         public override Result DeleteCredential(IEnumerable<string> names, List<ProtocolBaseWithAddressPortUserPwd>? relatedProtocols = null)
         {
             var info = IoC.Translate("We can not delete from database:");
-            if (!names.Any())
-                return Result.Success();
+            var keys = names.Distinct(StringComparer.Ordinal).ToArray();
+            if (keys.Length == 0) return Result.Success();
 
             lock (this)
             {
@@ -203,44 +203,11 @@ WHERE `{nameof(TableCredential.Id)}`= @{nameof(TableCredential.Id)};");
                 if (!result.IsSuccess || _dbConnection == null) return result;
                 try
                 {
-                    bool ret = false;
-                    using (var transaction = _dbConnection.BeginTransaction())
-                    {
-                        // special case: dapper does not support IN operator for postgresql
-                        var sql = DatabaseType == DatabaseType.PostgreSQL
-                            ? $@"DELETE FROM `{TableCredential.TABLE_NAME}` WHERE `{nameof(TableCredential.Name)}` = ANY(@{nameof(TableCredential.Name)});"
-                            : $@"DELETE FROM `{TableCredential.TABLE_NAME}` WHERE `{nameof(TableCredential.Name)}` IN @{nameof(TableCredential.Name)};";
-                        ret = _dbConnection?.Execute(NormalizedSql(sql), new { Name = names }) > 0;
-
-                        // after credential is deleted, the related protocols will also be updated to clear the credential information.
-                        if (ret && relatedProtocols?.Count > 0)
-                        {
-                            foreach (var protocol in relatedProtocols)
-                            {
-                                protocol.InheritedCredentialName = ""; // clear the credential name
-                            }
-                            ret = _dbConnection?.Execute(SqlUpdate, relatedProtocols.Select(x => x.ToTableServer())) > 0;
-                        }
-                        if (!ret)
-                        {
-                            transaction.Rollback();
-                        }
-                        else
-                        {
-                            transaction.Commit();
-                        }
-                    }
-
-                    if (ret)
-                    {
-                        SetTableUpdateTimestamp(TableCredential.TABLE_NAME);
-                        if (relatedProtocols?.Count > 0)
-                        {
-                            SetTableUpdateTimestamp(TableServer.TABLE_NAME);
-                        }
-                        return Result.Success();
-                    }
-                    return Result.Fail(info, DatabaseName, "No rows affected during delete operation.");
+                    var sql = DatabaseType == DatabaseType.PostgreSQL
+                        ? $@"DELETE FROM `{TableCredential.TABLE_NAME}` WHERE `{nameof(TableCredential.Name)}` = ANY(@{nameof(TableCredential.Name)});"
+                        : $@"DELETE FROM `{TableCredential.TABLE_NAME}` WHERE `{nameof(TableCredential.Name)}` IN @{nameof(TableCredential.Name)};";
+                    return CommitCredentialChange(info, relatedProtocols, protocol => protocol.InheritedCredentialName = "",
+                        transaction => _dbConnection.Execute(NormalizedSql(sql), new { Name = keys }, transaction) == keys.Length);
                 }
                 catch (Exception e)
                 {

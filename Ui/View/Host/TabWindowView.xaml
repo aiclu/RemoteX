@@ -443,7 +443,10 @@
                                  >
             <!-- important for docking -->
             <dragablz:TabablzControl.InterTabController>
-                <dragablz:InterTabController InterTabClient="{Binding InterTabClient}" />
+                <dragablz:InterTabController InterTabClient="{Binding InterTabClient}"
+                                             HorizontalPopoutGrace="40"
+                                             VerticalPopoutGrace="80"
+                                             ReentryGrace="40" />
                 <!--<dragablz:InterTabController />-->
             </dragablz:TabablzControl.InterTabController>
         </dragablz:TabablzControl>

@@ -130,7 +130,14 @@ namespace Shawn.Utils.WpfResources.Theme.Styles
         {
             if (e.Cancel != false) return;
             IsClosing = true;
-            base.OnClosing(e);
+            try
+            {
+                base.OnClosing(e);
+            }
+            finally
+            {
+                if (e.Cancel) IsClosing = false;
+            }
         }
 
         protected override void OnClosed(EventArgs e)

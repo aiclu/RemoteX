@@ -43,7 +43,7 @@ namespace _1RM.View.Host.ProtocolHosts
 
         public virtual void SetParentWindow(WindowBase? value)
         {
-            if (_parentWindow == value) return;
+            if (_parentWindow == value && ParentWindowHandle != IntPtr.Zero) return;
             _parentWindow = value;
             ParentWindowHandle = IntPtr.Zero;
 
@@ -84,6 +84,9 @@ namespace _1RM.View.Host.ProtocolHosts
         protected HostBase(ProtocolBase protocolServer, bool canFullScreen = false)
         {
             ProtocolServer = protocolServer;
+            // Alternate addresses can change during reconnect. Keep the registration key stable.
+            var id = protocolServer.BuildConnectionId();
+            ConnectionId = protocolServer.IsOnlyOneInstance() ? id : $"{id}_{Guid.NewGuid():N}";
             CanFullScreen = canFullScreen;
 
             // Add right click menu
@@ -469,20 +472,7 @@ namespace _1RM.View.Host.ProtocolHosts
             }
         }
 
-        public string ConnectionId
-        {
-            get
-            {
-                if (ProtocolServer.IsOnlyOneInstance())
-                {
-                    return ProtocolServer.BuildConnectionId();
-                }
-                else
-                {
-                    return ProtocolServer.BuildConnectionId() + "_" + this.GetHashCode();
-                }
-            }
-        }
+        public string ConnectionId { get; }
 
         public SettingsPageViewModel SettingsPage => IoC.Get<SettingsPageViewModel>();
 

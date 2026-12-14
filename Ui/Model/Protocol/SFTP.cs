@@ -56,8 +56,8 @@ namespace _1RM.Model.Protocol
             int port = this.GetPort();
             var username = this.UserName;
             var password = UnSafeStringEncipher.DecryptOrReturnOriginalString(this.Password) ?? this.Password;
-            var sshKeyPath = this.PrivateKey;
-            if (sshKeyPath == "")
+            var sshKeyPath = UnSafeStringEncipher.DecryptOrReturnOriginalString(PrivateKey);
+            if (string.IsNullOrEmpty(sshKeyPath) || UsePrivateKeyForConnect == false)
                 return new TransmitterSFtp(hostname, port, username, password, true);
             else
                 return new TransmitterSFtp(hostname, port, username, sshKeyPath, false);
@@ -69,19 +69,6 @@ namespace _1RM.Model.Protocol
         }
 
 
-
-        public override Credential GetCredential()
-        {
-            var c = new Credential()
-            {
-                Address = Address,
-                Port = Port,
-                Password = Password,
-                UserName = UserName,
-                PrivateKeyPath = PrivateKey,
-            };
-            return c;
-        }
 
         public override bool ShowUserNameInput()
         {

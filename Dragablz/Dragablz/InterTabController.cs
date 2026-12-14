@@ -20,6 +20,15 @@ namespace Dragablz
             set { SetValue(HorizontalPopoutGraceProperty, value); }
         }
 
+        public static readonly DependencyProperty ReentryGraceProperty = DependencyProperty.Register(
+            nameof(ReentryGrace), typeof(double), typeof(InterTabController), new PropertyMetadata(0.0));
+
+        public double ReentryGrace
+        {
+            get => (double)GetValue(ReentryGraceProperty);
+            set => SetValue(ReentryGraceProperty, value);
+        }
+
         public static readonly DependencyProperty VerticalPopoutGraceProperty = DependencyProperty.Register(
             "VerticalPopoutGrace", typeof (double), typeof (InterTabController), new PropertyMetadata(8.0));
 

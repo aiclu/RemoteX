@@ -14,10 +14,7 @@ namespace _1RM.Service
             // encrypt password
             if (server is ProtocolBaseWithAddressPortUserPwd s)
             {
-                // Assigning a nonempty password switches authentication and clears PrivateKey.
-                // Never turn an empty password into ciphertext for a private-key session.
-                if (!string.IsNullOrEmpty(s.Password))
-                    s.Password = UnSafeStringEncipher.EncryptOnce(s.Password);
+                s.TransformStoredCredentials(value => UnSafeStringEncipher.EncryptOnce(value));
                 foreach (var credential in s.AlternateCredentials)
                 {
                     credential.EncryptToDatabaseLevel();
@@ -25,11 +22,6 @@ namespace _1RM.Service
             }
             switch (server)
             {
-                case SSH ssh when !string.IsNullOrWhiteSpace(ssh.PrivateKey):
-                    {
-                        ssh.PrivateKey = UnSafeStringEncipher.EncryptOnce(ssh.PrivateKey);
-                        break;
-                    }
                 case RDP rdp when !string.IsNullOrWhiteSpace(rdp.GatewayPassword):
                     {
                         rdp.GatewayPassword = UnSafeStringEncipher.EncryptOnce(rdp.GatewayPassword);
@@ -52,7 +44,7 @@ namespace _1RM.Service
         {
             if (server is ProtocolBaseWithAddressPortUserPwd s)
             {
-                s.Password = UnSafeStringEncipher.DecryptOrReturnOriginalString(s.Password);
+                s.TransformStoredCredentials(value => UnSafeStringEncipher.DecryptOrReturnOriginalString(value));
                 foreach (var credential in s.AlternateCredentials)
                 {
                     credential.DecryptToConnectLevel();
@@ -60,10 +52,6 @@ namespace _1RM.Service
             }
             switch (server)
             {
-                case SSH ssh when !string.IsNullOrWhiteSpace(ssh.PrivateKey):
-                    ssh.PrivateKey = UnSafeStringEncipher.DecryptOrReturnOriginalString(ssh.PrivateKey);
-                    break;
-
                 case RDP rdp when !string.IsNullOrWhiteSpace(rdp.GatewayPassword):
                     rdp.GatewayPassword = UnSafeStringEncipher.DecryptOrReturnOriginalString(rdp.GatewayPassword);
                     break;

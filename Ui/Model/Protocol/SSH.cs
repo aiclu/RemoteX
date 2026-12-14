@@ -65,19 +65,6 @@ namespace _1RM.Model.Protocol
             return 2;
         }
 
-        public override Credential GetCredential()
-        {
-            var c = new Credential()
-            {
-                Address = Address,
-                Port = Port,
-                Password = Password,
-                UserName = UserName,
-                PrivateKeyPath = PrivateKey,
-            };
-            return c;
-        }
-
         public override bool ShowUserNameInput()
         {
             return true;

@@ -18,8 +18,7 @@ namespace _1RM.Model.Protocol.FileTransmit.Transmitters
         public readonly int Port;
         public readonly string Username;
         public readonly string Password;
-        private readonly Task _connection;
-        private RustFtpBridge? _ftp = null;
+        private readonly TransferConnection<RustFtpBridge> _connection;
 
         public TransmitterFtp(string host, int port, string username, string password)
         {
@@ -27,10 +26,8 @@ namespace _1RM.Model.Protocol.FileTransmit.Transmitters
             Port = port;
             Username = username;
             Password = password;
-            _connection = Task.Run(() =>
-            {
-                _ftp = RustFtpBridge.ConnectFtp(host, (ushort)port, username, password);
-            });
+            _connection = new TransferConnection<RustFtpBridge>(Task.Run(() =>
+                RustFtpBridge.ConnectFtp(host, (ushort)port, username, password)));
         }
 
         ~TransmitterFtp()
@@ -40,12 +37,12 @@ namespace _1RM.Model.Protocol.FileTransmit.Transmitters
 
         public async Task Conn()
         {
-            await _connection;
+            await _connection.GetAsync();
         }
 
         public bool IsConnected()
         {
-            return _ftp != null;
+            return _connection.IsConnected;
         }
 
         public ITransmitter Clone()
@@ -55,8 +52,8 @@ namespace _1RM.Model.Protocol.FileTransmit.Transmitters
 
         public async Task<RemoteItem?> Get(string path)
         {
-            await Conn();
-            if (_ftp == null) return null;
+            var session = await _connection.GetAsync();
+            if (session == null) return null;
             return await Exists(path) ? (await ListDirectoryItems(GetParentPath(path)))
                 .FirstOrDefault(x => string.Equals(x.FullName, path, StringComparison.OrdinalIgnoreCase)) : null;
         }
@@ -69,9 +66,9 @@ namespace _1RM.Model.Protocol.FileTransmit.Transmitters
 
         public async Task<List<RemoteItem>> ListDirectoryItems(string path)
         {
-            await Conn();
-            if (_ftp == null) return new List<RemoteItem>();
-            var items = _ftp.ListDirectoryItems(path);
+            var session = await _connection.GetAsync();
+            if (session == null) return new List<RemoteItem>();
+            var items = session.ListDirectoryItems(path);
             foreach (var item in items)
             {
                 if (item.IsDirectory)
@@ -102,11 +99,11 @@ namespace _1RM.Model.Protocol.FileTransmit.Transmitters
 
         public async Task<bool> Exists(string path)
         {
-            await Conn();
-            if (_ftp == null) return false;
+            var session = await _connection.GetAsync();
+            if (session == null) return false;
             try
             {
-                return _ftp.Exists(path);
+                return session.Exists(path);
             }
             catch (Exception)
             {
@@ -116,11 +113,11 @@ namespace _1RM.Model.Protocol.FileTransmit.Transmitters
 
         public async Task Delete(string path)
         {
-            await Conn();
-            if (_ftp == null) return;
+            var session = await _connection.GetAsync();
+            if (session == null) return;
             var item = await Get(path);
             if (item == null) return;
-            _ftp.Delete(item.FullName);
+            session.Delete(item.FullName);
         }
 
         public async Task Delete(RemoteItem item)
@@ -130,12 +127,12 @@ namespace _1RM.Model.Protocol.FileTransmit.Transmitters
 
         public async Task CreateDirectory(string path)
         {
-            await Conn();
-            if (_ftp == null) return;
+            var session = await _connection.GetAsync();
+            if (session == null) return;
             try
             {
-                if (!_ftp.Exists(path))
-                    _ftp.CreateDirectory(path);
+                if (!session.Exists(path))
+                    session.CreateDirectory(path);
             }
             catch (Exception)
             {
@@ -145,10 +142,10 @@ namespace _1RM.Model.Protocol.FileTransmit.Transmitters
 
         public async Task RenameFile(string path, string newPath)
         {
-            await Conn();
-            if (_ftp == null || path == newPath) return;
+            var session = await _connection.GetAsync();
+            if (session == null || path == newPath) return;
             if (await Exists(path))
-                _ftp.RenameFile(path, newPath);
+                session.RenameFile(path, newPath);
         }
 
         public async Task UploadFile(string localFilePath, string saveToRemotePath, Action<ulong> writeCallBack, CancellationToken cancellationToken)
@@ -157,23 +154,22 @@ namespace _1RM.Model.Protocol.FileTransmit.Transmitters
             if (fi?.Exists != true)
                 return;
 
-            await Conn();
-            if (_ftp == null) return;
-            await _ftp.UploadFileAsync(localFilePath, saveToRemotePath, writeCallBack, cancellationToken);
+            var session = await _connection.GetAsync();
+            if (session == null) return;
+            await session.UploadFileAsync(localFilePath, saveToRemotePath, writeCallBack, cancellationToken);
         }
 
         public async Task DownloadFile(string remoteFilePath, string saveToLocalPath, Action<ulong> readCallBack, CancellationToken cancellationToken)
         {
-            await Conn();
-            if (_ftp == null) return;
-            await _ftp.DownloadFileAsync(remoteFilePath, saveToLocalPath, readCallBack, cancellationToken);
+            var session = await _connection.GetAsync();
+            if (session == null) return;
+            await session.DownloadFileAsync(remoteFilePath, saveToLocalPath, readCallBack, cancellationToken);
         }
 
         public void Release()
         {
-            var ftp = _ftp;
-            _ftp = null;
-            ftp?.Dispose();
+            _ = _connection?.ReleaseAsync();
+            GC.SuppressFinalize(this);
         }
     }
 }

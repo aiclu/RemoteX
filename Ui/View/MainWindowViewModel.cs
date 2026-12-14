@@ -469,20 +469,19 @@ namespace _1RM.View
 
             Execute.OnUIThread(() =>
             {
-                if (window.IsVisible) return;
-                lock (window)
+                if (window.IsClosing || window.IsClosed) return;
+                if (window.WindowState == WindowState.Minimized)
+                    window.WindowState = WindowState.Normal;
+                if (!window.IsVisible) window.Show();
+                window.ShowInTaskbar = true;
+                window.Activate();
+                if (!window.Topmost && (isForceActivate || !window.IsActive))
                 {
-                    if (window.WindowState == WindowState.Minimized)
-                        window.WindowState = WindowState.Normal;
-                    if (window.IsVisible) return;
-                    if (isForceActivate) HideMe();
-                    window.Show();
-                    window.ShowInTaskbar = true;
                     window.Topmost = true;
-                    window.Activate();
-                    window.Topmost = false;
-                    window.Focus();
+                    try { window.Activate(); }
+                    finally { window.Topmost = false; }
                 }
+                window.Focus();
             });
         }
 

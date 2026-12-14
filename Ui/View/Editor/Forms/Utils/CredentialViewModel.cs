@@ -48,7 +48,7 @@ public class CredentialViewModel : NotifyPropertyChangedBaseScreen
             New.UsePrivateKeyForConnect = false; // force to use password for connect, because private key is not supported in this form
             New.PrivateKey = "";
         }
-        IsUsePrivateKey = New.UsePrivateKeyForConnect;
+        _isUsePrivateKey = New.UsePrivateKeyForConnect;
 
         _credentialNameCache = protocol.InheritedCredentialName ?? "";
         _manuallyCache = protocol.GetCredential();

@@ -43,6 +43,28 @@ namespace _1RM.Model.Protocol.Base
             set => SetAndNotifyIfChanged(ref _askPasswordWhenConnect, value);
         }
 
+        // Reading an old record or transforming its secrets must not switch authentication.
+        private bool _deserializing;
+
+        [System.Runtime.Serialization.OnDeserializing]
+        private void OnReadingCredentials(System.Runtime.Serialization.StreamingContext _) => _deserializing = true;
+
+        [System.Runtime.Serialization.OnDeserialized]
+        private void OnCredentialsRead(System.Runtime.Serialization.StreamingContext _)
+        {
+            _deserializing = false;
+            if (UsePrivateKeyForConnect == null && (!string.IsNullOrEmpty(Password) || !string.IsNullOrEmpty(PrivateKey)))
+                UsePrivateKeyForConnect = string.IsNullOrEmpty(Password);
+        }
+
+        internal void TransformStoredCredentials(System.Func<string, string> transform)
+        {
+            if (!string.IsNullOrEmpty(_password))
+                SetAndNotifyIfChanged(ref _password, transform(_password), nameof(Password));
+            if (this is SSH or SFTP && !string.IsNullOrWhiteSpace(_privateKey))
+                SetAndNotifyIfChanged(ref _privateKey, transform(_privateKey), nameof(PrivateKey));
+        }
+
         public const string MACRO_PASSWORD = "%1RM_PASSWORD%";
         private string _password = "";
         [OtherName(Name = "1RM_PASSWORD")]
@@ -53,7 +75,7 @@ namespace _1RM.Model.Protocol.Base
             {
                 if (SetAndNotifyIfChanged(ref _password, value))
                 {
-                    if (!string.IsNullOrEmpty(_password) && _password != ServerEditorDifferentOptions)
+                    if (!_deserializing && !string.IsNullOrEmpty(_password) && _password != ServerEditorDifferentOptions)
                     {
                         _privateKey = "";
                         RaisePropertyChanged(nameof(PrivateKey));
@@ -82,7 +104,7 @@ namespace _1RM.Model.Protocol.Base
             {
                 if (SetAndNotifyIfChanged(ref _privateKey, value))
                 {
-                    if (!string.IsNullOrEmpty(_privateKey) && _privateKey != ServerEditorDifferentOptions)
+                    if (!_deserializing && !string.IsNullOrEmpty(_privateKey) && _privateKey != ServerEditorDifferentOptions)
                     {
                         _password = "";
                         RaisePropertyChanged(nameof(Password));
@@ -132,7 +154,8 @@ namespace _1RM.Model.Protocol.Base
             }
 
 
-            if (!ignoreEmptyString || !string.IsNullOrEmpty(credential.PrivateKeyPath))
+            if (!string.IsNullOrEmpty(credential.PrivateKeyPath) &&
+                (string.IsNullOrEmpty(credential.Password) || UsePrivateKeyForConnect != false))
             {
                 PrivateKey = credential.PrivateKeyPath;
                 Password = "";
@@ -142,6 +165,7 @@ namespace _1RM.Model.Protocol.Base
                 Password = credential.Password;
                 PrivateKey = "";
             }
+            else return;
             UsePrivateKeyForConnect = !string.IsNullOrEmpty(PrivateKey);
         }
 

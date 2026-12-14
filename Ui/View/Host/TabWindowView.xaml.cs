@@ -23,12 +23,17 @@ namespace _1RM.View.Host
         protected readonly TabWindowViewModel Vm;
         public string Token => Vm.Token;
 
+        internal bool IsCreatedByDragDetach { get; init; }
+        private HwndSource? _hwndSource;
+        private readonly HwndSourceHook _windowHook;
+
         private IntPtr _myHandle = IntPtr.Zero;
 
 
 
         public TabWindowView()
         {
+            _windowHook = AdditionalWndProc;
             InitializeComponent();
             Vm = new TabWindowViewModel(this);
             DataContext = Vm;
@@ -40,13 +45,16 @@ namespace _1RM.View.Host
             Focusable = true;
             this.Loaded += (_, _) =>
             {
-                InitWindowSizeOnLoaded();
+                if (_hwndSource != null || IsClosed) return;
+                if (!IsCreatedByDragDetach) InitWindowSizeOnLoaded();
+                foreach (var item in Vm.Items)
+                    item.Content.SetParentWindow(this);
                 TimerInitOnLoaded();
                 _myHandle = new WindowInteropHelper(this).Handle;
                 Keyboard.Focus(this);
 
-                var myHwndSource = System.Windows.Interop.HwndSource.FromHwnd(_myHandle);
-                myHwndSource?.AddHook(new HwndSourceHook(AdditionalWndProc));
+                _hwndSource = HwndSource.FromHwnd(_myHandle);
+                _hwndSource?.AddHook(_windowHook);
 
                 // remember window size when size changed
                 SizeChanged += (_, _) =>
@@ -100,6 +108,8 @@ namespace _1RM.View.Host
                 Closed += (_, _) =>
                 {
                     TimerDispose();
+                    if (_hwndSource is { IsDisposed: false }) _hwndSource.RemoveHook(_windowHook);
+                    _hwndSource = null;
                     try
                     {
                         var ids = Vm.Items.Select(x => x.Content.ConnectionId).ToArray();
@@ -124,7 +134,7 @@ namespace _1RM.View.Host
                     this.ShowInTaskbar = true;
                 };
 
-                if (IoC.Get<LocalityService>().TabWindowState != System.Windows.WindowState.Minimized)
+                if (!IsCreatedByDragDetach && IoC.Get<LocalityService>().TabWindowState != System.Windows.WindowState.Minimized)
                 {
                     this.WindowState = IoC.Get<LocalityService>().TabWindowState;
                 }

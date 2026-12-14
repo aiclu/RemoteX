@@ -45,9 +45,9 @@ namespace _1RM.Service.DataSource.DAO.Dapper
             lock (this)
             {
                 _dbConnection?.Close();
-                if (DatabaseType == DatabaseType.Sqlite)
+                if (_dbConnection is SQLiteConnection sqlite)
                 {
-                    SQLiteConnection.ClearAllPools();
+                    SQLiteConnection.ClearPool(sqlite);
                 }
             }
         }
@@ -312,74 +312,52 @@ VALUES
                 try
                 {
                     var credentialsToAdd = new List<Credential>();
-                    var credentials = new List<Credential>();
-                    var cred2Servers = new Dictionary<string, List<ProtocolBaseWithAddressPortUserPwd>>();
-                    foreach (var protocolBase in protocolBases)
+                    var batch = protocolBases.ToList();
+                    if (batch.Count == 0) return Result.Fail(info, DatabaseName, "No servers to insert.");
+                    var linked = batch.OfType<ProtocolBaseWithAddressPortUserPwd>()
+                        .Where(p => !string.IsNullOrEmpty(p.InheritedCredentialName)).ToList();
+                    if (linked.Count > 0)
                     {
-                        protocolBase.DecryptToConnectLevel();
-                        if (protocolBase is ProtocolBaseWithAddressPortUserPwd p && !string.IsNullOrEmpty(p.InheritedCredentialName))
+                        var existing = GetCredentials(false);
+                        if (!existing.IsSuccess) return existing;
+                        var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        var namesByHash = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                        foreach (var saved in existing.Items)
                         {
-                            var c = p.GetCredential();
-                            c.Address = "";
-                            c.Port = "";
-                            if (cred2Servers.ContainsKey(c.GetHash()))
-                            {
-                                cred2Servers[c.GetHash()].Add(p);
-                            }
-                            else
-                            {
-                                cred2Servers.Add(c.GetHash(), new List<ProtocolBaseWithAddressPortUserPwd>() { p });
-                            }
-                            credentials.Add(c);
+                            usedNames.Add(saved.Name);
+                            namesByHash.TryAdd(saved.Hash, saved.Name);
                         }
-                    }
-                    if (credentials.Count > 0)
-                    {
-                        var result1 = GetCredentials(false);
-                        if (!result1.IsSuccess) return result1;
-                        result = OpenConnection(info);
-                        if (!result.IsSuccess || _dbConnection == null) return result;
-                        var credentialsInDb = result1.Items;
-                        foreach (var credential in credentials)
-                        {
-                            var hash = credential.GetHash();
-                            // check if already exists
-                            if (credentialsInDb.Any(x => string.Equals(x.Hash, hash, StringComparison.OrdinalIgnoreCase))) continue;
-                            var name = credential.Name;
-                            // check name, append (1) or (2) or (3) if duplicate existed.
-                            {
-                                int i = 2;
-                                while (credentialsInDb.Any(x => x.Name == credential.Name))
-                                {
-                                    credential.Name = $"{name}({i})";
-                                    i++;
-                                }
-                            }
-                            if (credentialsToAdd.Any(x => string.Equals(x.GetHash(), hash, StringComparison.OrdinalIgnoreCase))) continue;
-                            // check name, append (1) or (2) or (3) if duplicate existed.
-                            {
-                                int i = 2;
-                                while (credentialsToAdd.Any(x => x.Name == credential.Name))
-                                {
-                                    credential.Name = $"{name}({i})";
-                                    i++;
-                                }
-                            }
 
-                            foreach (var ss in cred2Servers[hash])
+                        foreach (var server in linked)
+                        {
+                            // GetHash compares decrypted copies. Keep the actual server encrypted.
+                            var credential = server.GetCredential();
+                            credential.Address = "";
+                            credential.Port = "";
+                            var hash = credential.GetHash();
+                            if (!namesByHash.TryGetValue(hash, out var name))
                             {
-                                ss.InheritedCredentialName = credential.Name;
+                                var original = credential.Name;
+                                name = original;
+                                for (int i = 2; !usedNames.Add(name); i++)
+                                {
+                                    var suffix = $"({i})";
+                                    name = original[..Math.Min(original.Length, 128 - suffix.Length)] + suffix;
+                                }
+                                credential.Name = name;
+                                credential.EncryptToDatabaseLevel();
+                                credentialsToAdd.Add(credential);
+                                namesByHash.Add(hash, name);
                             }
-                            credentialsToAdd.Add(credential);
+                            server.InheritedCredentialName = name;
                         }
                     }
 
                     using var transaction = _dbConnection.BeginTransaction();
 
 
-                    bool ret = false;
                     var rng = new NUlid.Rng.MonotonicUlidRng();
-                    foreach (var protocolBase in protocolBases)
+                    foreach (var protocolBase in batch)
                     {
                         if (protocolBase.IsTmpSession())
                             protocolBase.Id = Ulid.NewUlid(rng).ToString();
@@ -389,8 +367,7 @@ VALUES
                     if (credentialsToAdd.Count > 0)
                     {
                         var tableCredentials = credentialsToAdd.Select(x => x.ToTableCredential()).ToList();
-                        ret = _dbConnection?.Execute(SqlInsertCredentialVault, tableCredentials) > 0;
-                        if (!ret)
+                        if (_dbConnection.Execute(SqlInsertCredentialVault, tableCredentials, transaction) != tableCredentials.Count)
                         {
                             transaction.Rollback();
                             return Result.Fail(info, DatabaseName, "Insert credentials failed, no rows affected.");
@@ -398,15 +375,15 @@ VALUES
                     }
 
                     // INSERT SERVERS
-                    var servers = protocolBases.Select(x => x.ToTableServer()).ToList();
-                    ret = _dbConnection?.Execute(SqlInsert, servers) > 0;
-                    if (!ret)
+                    var servers = batch.Select(x => x.ToTableServer()).ToList();
+                    if (_dbConnection.Execute(SqlInsert, servers, transaction) != servers.Count)
                     {
                         transaction.Rollback();
                         return Result.Fail(info, DatabaseName, "Insert servers failed, no rows affected.");
                     }
                     transaction.Commit();
 
+                    if (credentialsToAdd.Count > 0) SetTableUpdateTimestamp(TableCredential.TABLE_NAME);
                     SetTableUpdateTimestamp(TableServer.TABLE_NAME);
                     return Result.Success();
                 }

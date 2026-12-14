@@ -15,6 +15,7 @@ using _1RM.Utils.Tracing;
 using _1RM.View;
 using _1RM.View.Editor;
 using _1RM.View.Host;
+using _1RM.View.Host.ProtocolHosts;
 using _1RM.View.Utils;
 using Shawn.Utils;
 using Shawn.Utils.Wpf;
@@ -115,7 +116,7 @@ namespace _1RM.Service
                 p.StandardInput.WriteLine("exit");
 
                 // delete tmp rdp file, ETA 10s
-                var t = new Task(async () =>
+                _ = Task.Run(async () =>
                 {
                     try
                     {
@@ -128,61 +129,75 @@ namespace _1RM.Service
                         SimpleLogHelper.Error(e);
                     }
                 });
-                t.Start();
             }
         }
 
-        private void ConnectWithFullScreen(in ProtocolBase server, in Runner runner)
+        private void ConnectWithFullScreen(ProtocolBase server, Runner runner)
         {
-            // fullscreen normally
-            var host = runner.GetHost(server);
-            if (host == null)
-                return;
-
-            lock (_dictLock)
+            _dispatcher.Invoke(() =>
             {
-                Debug.Assert(!_connectionId2Hosts.ContainsKey(host.ConnectionId));
-                _connectionId2Hosts.TryAdd(host.ConnectionId, host);
-            }
-            host.OnClosed += OnRequestCloseConnection;
-            host.OnFullScreen2Window += this.MoveSessionToTabWindow;
-            this.MoveSessionToFullScreen(host.ConnectionId);
-            host.Conn();
-            SimpleLogHelper.Debug($@"Start Conn: {server.DisplayName}({server.GetHashCode()}) by host({host.GetHashCode()}) with full");
+                if (_released || App.ExitingFlag || ActivateOrReConnIfServerSessionIsOpened(server)) return;
+                StartHostedSession(runner.GetHost(server), null);
+            });
         }
 
         public string ConnectWithTab(in ProtocolBase protocolIn, in Runner runnerIn, string assignTabToken)
         {
-            TabWindowView? tab = null;
-            ProtocolBase protocol = protocolIn;
-            Runner runner = runnerIn;
-            Execute.OnUIThreadSync(() =>
+            var protocol = protocolIn;
+            var runner = runnerIn;
+            return _dispatcher.Invoke(() =>
             {
-                lock (_dictLock)
+                if (_released || App.ExitingFlag || ActivateOrReConnIfServerSessionIsOpened(protocol)) return "";
+                if (protocol.AlwaysOpenInNewTabWindow == true && string.IsNullOrEmpty(assignTabToken))
+                    assignTabToken = Guid.NewGuid().ToString();
+
+                var tab = GetOrCreateTabWindow(assignTabToken);
+                try
                 {
-                    if (protocol.AlwaysOpenInNewTabWindow == true && string.IsNullOrEmpty(assignTabToken))
-                    {
-                        assignTabToken = DateTime.Now.Ticks.ToString();
-                    }
-                    tab = this.GetOrCreateTabWindow(assignTabToken);
-                    if (tab == null) return;
-                    if (tab.IsClosing) return;
                     tab.Show();
                     tab.ShowInTaskbar = true;
-
-                    var host = runner.GetHost(protocol, tab);
-                    // get display area size for host
-                    Debug.Assert(!_connectionId2Hosts.ContainsKey(host.ConnectionId));
-                    host.OnClosed += OnRequestCloseConnection;
-                    host.OnFullScreen2Window += this.MoveSessionToTabWindow;
-                    tab.GetViewModel().AddItem(new TabItemViewModel(host, protocol.DisplayName));
-                    _connectionId2Hosts.TryAdd(host.ConnectionId, host);
-                    host.Conn();
-                    tab.WindowState = tab.WindowState == WindowState.Minimized ? WindowState.Normal : tab.WindowState;
+                    StartHostedSession(runner.GetHost(protocol, tab), tab);
+                    if (tab.WindowState == WindowState.Minimized) tab.WindowState = WindowState.Normal;
                     tab.Activate();
+                    return tab.Token;
+                }
+                catch
+                {
+                    CleanupProtocolsAndWindows();
+                    throw;
                 }
             });
-            return tab?.Token ?? "";
+        }
+
+        internal void StartHostedSession(HostBase host, TabWindowView? tab)
+        {
+            _dispatcher.VerifyAccess();
+            var id = host.ConnectionId;
+            if (!_connectionId2Hosts.TryAdd(id, host))
+            {
+                if (host is IDisposable disposable) disposable.Dispose();
+                return;
+            }
+            try
+            {
+                host.OnClosed += OnRequestCloseConnection;
+                host.OnFullScreen2Window += MoveSessionToTabWindow;
+                if (tab == null)
+                {
+                    MoveSessionToFullScreen(id);
+                }
+                else
+                {
+                    tab.GetViewModel().AddItem(new TabItemViewModel(host, host.ProtocolServer.DisplayName));
+                }
+                host.Conn();
+            }
+            catch
+            {
+                CloseHost(id, host);
+                CleanupProtocolsAndWindows();
+                throw;
+            }
         }
         #endregion
 

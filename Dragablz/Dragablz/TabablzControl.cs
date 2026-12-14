@@ -1070,7 +1070,7 @@ namespace Dragablz
                     tc =>
                         tc != this && tc.InterTabController != null && InterTabController != null
                         && Equals(tc.InterTabController.Partition, InterTabController.Partition)
-                        && tc._dragablzItemsControl != null)
+                        && tc._dragablzItemsControl is { IsVisible: true })
                 .Select(tc =>
                 {
                     var topLeft = tc._dragablzItemsControl!.PointToScreen(new Point());
@@ -1085,6 +1085,14 @@ namespace Dragablz
                         tc._dragablzItemsControl.PointToScreen(new Point(tc._dragablzItemsControl.ActualWidth,
                             tc._dragablzItemsControl.ActualHeight));
 
+                    var grace = tc.InterTabController!.ReentryGrace;
+                    if (grace > 0)
+                    {
+                        // Hit testing uses screen pixels. Convert the target's DIP margin at its own DPI.
+                        var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(tc);
+                        topLeft.Offset(lastFixedItem == null ? -grace * dpi.DpiScaleX : 0, -grace * dpi.DpiScaleY);
+                        bottomRight.Offset(grace * dpi.DpiScaleX, grace * dpi.DpiScaleY);
+                    }
                     return new { tc, topLeft, bottomRight };
                 });
 
