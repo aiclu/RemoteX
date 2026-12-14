@@ -13,7 +13,7 @@ RemoteX is a modern personal remote session manager and launcher. It is a single
 
 ## RemoteX 2.0
 
-- **Optional Fluent appearance** across the main workspace, settings, connection editor, launcher, common dialogs, session chrome, and list/card/tree views. Choose light, dark, or system appearance.
+- **Fluent appearance** across the main workspace, settings, connection editor, launcher, common dialogs, session chrome, and list/card/tree views. Choose light, dark, or system appearance.
 - **Compact connection management** with an adaptive search/action toolbar, aligned data-source headers and connection rows, clear sidebar tag selection, and view/sort menus with selection indicators.
 - **Refined launcher and session tabs** with compact Fluent results, quick connection and notes, rounded session tabs, and an alternate-connection menu beside the home list's Connect action.
 - **Consistent credential forms** with adaptive Fluent panels, compact mode selectors, aligned credential dialogs, and validation messages below the inputs.
@@ -25,7 +25,7 @@ RemoteX is a modern personal remote session manager and launcher. It is a single
 
 Choose **Light**, **Dark** or **Follow system** in **Settings → Theme** or the sidebar **Appearance** menu.
 
-See the [2.0.11 release notes](docs/releases/2.0.11.md) and the [development guide](DEVELOP.md).
+See the [2.0.12 release notes](docs/releases/2.0.12.md) and the [development guide](DEVELOP.md).
 
 ## Features
 
@@ -42,11 +42,11 @@ See the [2.0.11 release notes](docs/releases/2.0.11.md) and the [development gui
 
 ## 🚩Installation
 
-Latest version is 2.0.11.
+Latest version is 2.0.12.
 
 ### 🔻[Download](https://github.com/aiclu/RemoteX/releases)
 
-Download `RemoteX-2.0.11-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.11-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
+Download `RemoteX-2.0.12-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.12-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
 
 ### Requirements and upgrading
 
