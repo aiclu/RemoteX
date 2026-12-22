@@ -61,6 +61,47 @@ public class FluentTagViewTests
     }
 
     [TestMethod]
+    public void ReturningFromEditorIgnoresTransientZeroWidth() => Sta(() =>
+    {
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
+        var workspace = new FluentWorkspace();
+        var toggle = (Button)workspace.FindName("SidebarToggle");
+        var launcher = (Button)workspace.FindName("TagLauncher");
+        var search = (TextBox)workspace.FindName("Search");
+        var presenter = (ContentControl)workspace.FindName("ServerPresenter");
+        var tags = (ListBox)workspace.FindName("Tags");
+
+        void ReturnToHome()
+        {
+            workspace.ApplyHomeLayout(false, 800);
+            workspace.Visibility = Visibility.Collapsed;
+            workspace.ApplyHomeLayout(true, workspace.ActualWidth);
+            workspace.Visibility = Visibility.Visible;
+        }
+
+        workspace.ApplyHomeLayout(true, 800);
+        ReturnToHome();
+        Assert.AreEqual(Visibility.Visible, toggle.Visibility);
+        Assert.AreEqual(Visibility.Collapsed, launcher.Visibility);
+        Assert.AreSame(workspace.FindName("TagSlot"), tags.Parent);
+        Assert.IsFalse(FluentWorkspace.GetIsCompact(search));
+        Assert.IsFalse(FluentWorkspace.GetIsCompact(presenter));
+
+        toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        ReturnToHome();
+        Assert.AreEqual(Visibility.Visible, toggle.Visibility);
+        Assert.AreEqual(Visibility.Visible, launcher.Visibility);
+        Assert.AreSame(workspace.FindName("OverlayTagSlot"), tags.Parent);
+        workspace.ApplyHomeLayout(true, 450);
+        workspace.ApplyHomeLayout(false, 0);
+        workspace.ApplyHomeLayout(true, 0);
+        Assert.AreEqual(Visibility.Collapsed, toggle.Visibility);
+        workspace.ApplyHomeLayout(true, 800);
+        Assert.AreEqual(Visibility.Visible, toggle.Visibility);
+        Assert.AreEqual(Visibility.Visible, launcher.Visibility);
+    });
+
+    [TestMethod]
     public void NarrowSidebarReusesTagsAndRestoresWideLayout() => Sta(() =>
     {
         System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);

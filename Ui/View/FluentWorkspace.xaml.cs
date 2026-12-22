@@ -30,6 +30,7 @@ namespace _1RM.View
         private const double AutoCollapseWidth = 560;
         private bool _sidebarCollapsed;
         private bool _autoCollapsed;
+        private double _lastHomeWidth;
 
         public FluentWorkspace()
         {
@@ -40,6 +41,10 @@ namespace _1RM.View
             Unloaded += OnUnloaded;
             DataContextChanged += (_, _) => { if (IsLoaded) { Detach(); Attach(); Refresh(); } };
             SizeChanged += (_, _) => RefreshLayout();
+            IsVisibleChanged += (_, _) =>
+            {
+                if (IsVisible && IsHomeVisible) RefreshLayout();
+            };
         }
 
         private void OnLoaded(object sender, RoutedEventArgs e) { Attach(); Refresh(); }
@@ -123,6 +128,10 @@ namespace _1RM.View
 
         internal void ApplyHomeLayout(bool enabled, double width)
         {
+            // IsShownList can change before the collapsed workspace is arranged again.
+            // Restoring the same window size need not raise SizeChanged.
+            if (enabled && width > 0) _lastHomeWidth = width;
+            else width = _lastHomeWidth;
             _autoCollapsed = width < AutoCollapseWidth;
             var compact = _autoCollapsed || _sidebarCollapsed;
             var contentWidth = width - (compact ? 56 : 176);
