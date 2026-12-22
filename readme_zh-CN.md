@@ -18,6 +18,7 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 - **启动器与会话标签优化**：紧凑的 Fluent 搜索结果、快速连接和备注面板，协调的圆角会话标签，以及首页列表“连接”旁的备选连接菜单。
 - **统一凭据表单**：自适应 Fluent 凭据面板、紧凑模式选择栏，以及字段对齐、校验提示独立显示在输入框下方的凭据弹框。
 - **终端初始化保护**：缺少依赖时提供明确的重启指引；初始化失败会释放连接并保留可关闭、可重试的提示，错误反馈统一到本仓库的 GitHub Issues。
+- **SSH 和 SFTP** 支持 Keyboard-interactive 交互式认证，可按服务器提示输入验证码。
 - **终端剪贴板**支持 Ctrl+Shift+C 复制、Ctrl+Shift+V 粘贴，可在「设置 → 常规」开启选中文字自动复制。
 - **终端 Tab 补全**：Tab／Shift+Tab 正确发送到远端会话并保持 SSH 终端焦点，应用快捷键及终端外控件的焦点导航保持原行为。
 - 经典外观用户升级后默认跟随 Windows 明暗主题，并继承上次使用的列表、卡片或树形视图。原 Fluent 用户保留主题及视图选择。
@@ -26,7 +27,7 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 
 在 **设置 → 主题** 或侧栏 **外观** 菜单中选择浅色、深色或跟随系统。
 
-详见 [2.0.13 发布说明](docs/releases/2.0.13.md) 与 [开发指南](DEVELOP.md)。
+详见 [2.0.14 发布说明](docs/releases/2.0.14.md) 与 [开发指南](DEVELOP.md)。
 
 ## 功能特性
 
@@ -43,11 +44,11 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 
 ## 🚩安装
 
-最新版本为 2.0.13。
+最新版本为 2.0.14。
 
 ### 🔻[下载](https://github.com/aiclu/RemoteX/releases)
 
-下载 `RemoteX-2.0.13-net10-x64.zip`（框架依赖版）或 `RemoteX-2.0.13-net10-x64-self-contained.zip`（包含运行时的自包含版）。[GitHub Releases](https://github.com/aiclu/RemoteX/releases)
+下载 `RemoteX-2.0.14-net10-x64.zip`（框架依赖版）或 `RemoteX-2.0.14-net10-x64-self-contained.zip`（包含运行时的自包含版）。[GitHub Releases](https://github.com/aiclu/RemoteX/releases)
 
 ### 运行要求与升级
 
