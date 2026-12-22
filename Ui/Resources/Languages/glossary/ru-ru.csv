@@ -308,6 +308,7 @@ One option per line;Один вариант в строке
 Use vertical lines to separate descriptions;Используйте вертикальные линии для разделения описаний (значение|описание)
 Automatically focus on the content when selecting a tab;Автоматически фокусироваться на содержимом при выборе вкладки
 Copy the port along with the address when copying;Копировать порт вместе с адресом при копировании
+TerminalCopyOnSelect;Автоматически копировать выделенный в терминале текст
 Place the close button on the left side to prevent accidental touches;Разместите кнопку закрытия слева, чтобы предотвратить случайные нажатия.
 Ask for password when open connect;Запросить пароль при открытии подключения
 Remember the information above;Помните информацию выше

@@ -211,6 +211,16 @@
 
                 <Grid Style="{StaticResource FluentGridOneRow}">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"/>
+                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox Grid.Column="1" IsChecked="{Binding TerminalCopyOnSelect, Mode=TwoWay}">
+                        <TextBlock Text="{DynamicResource TerminalCopyOnSelect}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                </Grid>
+
+                <Grid Style="{StaticResource FluentGridOneRow}">
+                    <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
                         <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>

@@ -308,6 +308,7 @@ One option per line;Eine Option pro Zeile
 Use vertical lines to separate descriptions;Verwenden Sie einen senkrechten Strich (Pipe), um Beschreibungen zu trennen (Wert|Beschreibung).
 Automatically focus on the content when selecting a tab;Automatisch Focus auf den Inhalten setzten, wenn ein Tab ausgwählt wird
 Copy the port along with the address when copying;Beim Kopieren Adresse mit Port verwenden
+TerminalCopyOnSelect;Markierten Text im Terminal automatisch kopieren
 Place the close button on the left side to prevent accidental touches;Platzieren Sie die Schließtaste auf der linken Seite, um versehentliche Berührungen zu verhindern
 Ask for password when open connect;Beim Öffnen der Verbindung nach dem Passwort fragen
 Remember the information above;Denken Sie an die obigen Informationen

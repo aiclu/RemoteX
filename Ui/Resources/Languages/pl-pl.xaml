@@ -305,6 +305,7 @@
     <s:String x:Key="Use vertical lines to separate descriptions">Użyj pionowych linii, aby oddzielić opisy</s:String>
     <s:String x:Key="Automatically focus on the content when selecting a tab">Automatyczne ustawienie focusa po wybraniu karty</s:String>
     <s:String x:Key="Copy the port along with the address when copying">Podczas kopiowania skopiuj adres z portem</s:String>
+    <s:String x:Key="TerminalCopyOnSelect">Automatycznie kopiuj tekst zaznaczony w terminalu</s:String>
     <s:String x:Key="Place the close button on the left side to prevent accidental touches">Umieść przycisk zamykania po lewej stronie, aby zapobiec przypadkowym dotknięciom</s:String>
     <s:String x:Key="Ask for password when open connect">Zapytaj o hasło przy otwieraniu połączenia</s:String>
     <s:String x:Key="Remember the information above">Zapamiętaj powyższe informacje</s:String>

@@ -123,8 +123,11 @@ namespace _1RM.View.Host.ProtocolHosts
         private void EnsureTerminal()
         {
             if (_terminal != null) return;
+            var settings = IoC.Get<ConfigurationService>();
             _terminal = _terminalFactory();
-            TerminalKeyboardInput.Attach(_terminal, () => Status == ProtocolHostStatus.Connected ? _connection : null);
+            TerminalKeyboardInput.Attach(_terminal,
+                () => Status == ProtocolHostStatus.Connected ? _connection : null,
+                () => settings.General.TerminalCopyOnSelect);
             TerminalHost.Children.Add(_terminal);
         }
 

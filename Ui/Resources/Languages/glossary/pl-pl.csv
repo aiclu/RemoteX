@@ -308,6 +308,7 @@ One option per line;Jedna opcja w linii
 Use vertical lines to separate descriptions;Użyj pionowych linii, aby oddzielić opisy
 Automatically focus on the content when selecting a tab;Automatyczne ustawienie focusa po wybraniu karty
 Copy the port along with the address when copying;Podczas kopiowania skopiuj adres z portem
+TerminalCopyOnSelect;Automatycznie kopiuj tekst zaznaczony w terminalu
 Place the close button on the left side to prevent accidental touches;Umieść przycisk zamykania po lewej stronie, aby zapobiec przypadkowym dotknięciom
 Ask for password when open connect;Zapytaj o hasło przy otwieraniu połączenia
 Remember the information above;Zapamiętaj powyższe informacje

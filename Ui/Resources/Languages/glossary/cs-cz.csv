@@ -309,6 +309,7 @@ One option per line;Jedna možnost na řádek
 Use vertical lines to separate descriptions;K oddělení popisů použijte svislé čáry (hodnota|popis)
 Automatically focus on the content when selecting a tab;Při výběru karty se automaticky zaměří na obsah
 Copy the port along with the address when copying;Při kopírování zkopírujte port spolu s adresou
+TerminalCopyOnSelect;Automaticky kopírovat text vybraný v terminálu
 Place the close button on the left side to prevent accidental touches;Umístěte zavírací tlačítko na levou stranu, abyste zabránili náhodným dotykům
 Ask for password when open connect;Při otevření připojení požádat o heslo
 Remember the information above;Pamatujte na výše uvedené informace

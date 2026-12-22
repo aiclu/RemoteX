@@ -310,6 +310,7 @@ One option per line;1行に1項目
 Use vertical lines to separate descriptions;'|' で値とラベルを区切ります (値|ラベル)
 Automatically focus on the content when selecting a tab;タブを選択するとコンテンツに自動的にフォーカスします
 Copy the port along with the address when copying;［ホスト名をクリップボードにコピー］ではポート番号も付加する
+TerminalCopyOnSelect;ターミナルで選択したテキストを自動的にコピーする
 Place the close button on the left side to prevent accidental touches;誤操作を防ぐため、閉じるボタンを左側に配置する
 Ask for password when open connect;接続時にパスワードを要求する
 Remember the information above;上記の情報を記憶する

@@ -6,9 +6,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using _1RM.Service;
 using _1RM.View.Host.ProtocolHosts;
 using Microsoft.Terminal.Wpf;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Newtonsoft.Json;
 using Shawn.Utils.Wpf;
 
 namespace Tests.ViewModel;
@@ -37,11 +39,15 @@ public class TerminalKeyboardInputTests
         public readonly Button Next = new() { Content = "Outside terminal" };
         private readonly HwndSource _source;
         public readonly TerminalContainer Container;
+        public bool CopyOnSelect;
+        public string ClipboardText = "";
+        public int Copies;
 
         public TerminalWindow()
         {
             ActiveConnection = Connection;
-            TerminalKeyboardInput.Attach(Terminal, () => ActiveConnection);
+            TerminalKeyboardInput.Attach(Terminal, () => ActiveConnection, () => CopyOnSelect,
+                () => ClipboardText, text => { ClipboardText = text; Copies++; });
             var root = new DockPanel();
             DockPanel.SetDock(Next, Dock.Bottom);
             root.Children.Add(Next);
@@ -64,6 +70,18 @@ public class TerminalKeyboardInputTests
 
         public void SendTab(ModifierKeys modifiers = ModifierKeys.None, bool outsideTerminal = false)
             => SendKey(9, 0x0F, modifiers, outsideTerminal);
+
+        public void SelectText()
+        {
+            Connection.Output("RemoteX test selection");
+            Pump();
+            var start = new IntPtr(5 | (8 << 16));
+            var end = new IntPtr(100 | (8 << 16));
+            Assert.IsTrue(PostMessage(Container.Handle, 0x201, (IntPtr)1, start));
+            Assert.IsTrue(PostMessage(Container.Handle, 0x200, (IntPtr)1, end));
+            Assert.IsTrue(PostMessage(Container.Handle, 0x202, IntPtr.Zero, end));
+            Pump();
+        }
 
         public void FocusOutside()
         {
@@ -114,6 +132,63 @@ public class TerminalKeyboardInputTests
         Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => frame.Continue = false));
         Dispatcher.PushFrame(frame);
     }
+
+    [TestMethod]
+    public void TerminalCopyOnSelectIsOptInAndPersists()
+    {
+        var settings = JsonConvert.DeserializeObject<GeneralConfig>("{}")!;
+        Assert.IsFalse(settings.TerminalCopyOnSelect);
+        settings.TerminalCopyOnSelect = true;
+        var saved = JsonConvert.SerializeObject(settings);
+        Assert.IsTrue(JsonConvert.DeserializeObject<GeneralConfig>(saved)!.TerminalCopyOnSelect);
+    }
+
+    [TestMethod]
+    public void PasteIgnoresEmptyClipboardAndDisconnectedSession() => WpfTestHost.Run(() =>
+    {
+        using var window = new TerminalWindow();
+        const ModifierKeys chord = ModifierKeys.Control | ModifierKeys.Shift;
+        window.SendKey(0x56, 0x2F, chord);
+        Assert.AreEqual(0, window.Connection.Input.Count);
+        window.ActiveConnection = null;
+        window.Terminal.Connection = null!;
+        window.ClipboardText = "text";
+        window.SendKey(0x56, 0x2F, chord);
+        Assert.AreEqual(0, window.Connection.Input.Count);
+    });
+
+    [TestMethod]
+    public void ClipboardChordsCopyAndPasteWithoutControlCharacters() => WpfTestHost.Run(() =>
+    {
+        using var window = new TerminalWindow();
+        const ModifierKeys chord = ModifierKeys.Control | ModifierKeys.Shift;
+        window.SelectText();
+        Assert.AreEqual(0, window.Copies);
+        window.SendKey(0x43, 0x2E, chord);
+        Assert.AreEqual(1, window.Copies);
+        StringAssert.Contains(window.ClipboardText, "Remote");
+        window.SendKey(0x43, 0x2E, chord);
+        Assert.AreEqual(1, window.Copies);
+        window.ClipboardText = "中文 path/文 件";
+        window.SendKey(0x56, 0x2F, chord);
+        CollectionAssert.AreEqual(new[] { window.ClipboardText }, window.Connection.Input);
+        Assert.AreEqual(window.Container.Handle, GetFocus());
+    });
+
+    [TestMethod]
+    public void CopyOnSelectUsesCurrentSettingAndClearsSelection() => WpfTestHost.Run(() =>
+    {
+        using var window = new TerminalWindow();
+        window.CopyOnSelect = true;
+        window.SelectText();
+        Assert.AreEqual(1, window.Copies);
+        StringAssert.Contains(window.ClipboardText, "Remote");
+        Assert.IsTrue(string.IsNullOrEmpty(window.Terminal.GetSelectedText()));
+        window.CopyOnSelect = false;
+        window.SelectText();
+        Assert.AreEqual(1, window.Copies);
+        Assert.AreEqual(0, window.Connection.Input.Count);
+    });
 
     [TestMethod]
     public void TabSendsOneCompletionCharacterAndKeepsNativeFocus() => WpfTestHost.Run(() =>

@@ -308,6 +308,7 @@ One option per line;Une option par ligne
 Use vertical lines to separate descriptions;Utilisez des lignes verticales pour séparer les descriptions (valeur | description)
 Automatically focus on the content when selecting a tab;Se concentrer automatiquement sur le contenu lors de la sélection d'un onglet
 Copy the port along with the address when copying;Copiez le port avec l'adresse lors de la copie
+TerminalCopyOnSelect;Copier automatiquement le texte sélectionné dans le terminal
 Place the close button on the left side to prevent accidental touches;Placez le bouton de fermeture sur le côté gauche pour éviter les contacts accidentels
 Ask for password when open connect;Demander un mot de passe lors de l'ouverture de la connexion
 Remember the information above;N'oubliez pas les informations ci-dessus

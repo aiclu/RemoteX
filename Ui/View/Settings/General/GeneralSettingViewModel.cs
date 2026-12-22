@@ -186,6 +186,16 @@ namespace _1RM.View.Settings.General
         //    }
         //}
 
+        public bool TerminalCopyOnSelect
+        {
+            get => _configurationService.General.TerminalCopyOnSelect;
+            set
+            {
+                if (SetAndNotifyIfChanged(ref _configurationService.General.TerminalCopyOnSelect, value))
+                    _configurationService.Save();
+            }
+        }
+
         public bool CopyPortWhenCopyAddress
         {
             get => _configurationService.General.CopyPortWhenCopyAddress;

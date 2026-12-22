@@ -305,6 +305,7 @@
     <s:String x:Key="Use vertical lines to separate descriptions">'|' で値とラベルを区切ります (値|ラベル)</s:String>
     <s:String x:Key="Automatically focus on the content when selecting a tab">タブを選択するとコンテンツに自動的にフォーカスします</s:String>
     <s:String x:Key="Copy the port along with the address when copying">［ホスト名をクリップボードにコピー］ではポート番号も付加する</s:String>
+    <s:String x:Key="TerminalCopyOnSelect">ターミナルで選択したテキストを自動的にコピーする</s:String>
     <s:String x:Key="Place the close button on the left side to prevent accidental touches">誤操作を防ぐため、閉じるボタンを左側に配置する</s:String>
     <s:String x:Key="Ask for password when open connect">接続時にパスワードを要求する</s:String>
     <s:String x:Key="Remember the information above">上記の情報を記憶する</s:String>
