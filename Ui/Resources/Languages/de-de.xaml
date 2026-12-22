@@ -418,4 +418,6 @@
     <s:String x:Key="RemoteAppGuide">Anleitung anzeigen</s:String>
     <s:String x:Key="DefaultRunnerLabel">Standard-Runner</s:String>
     <s:String x:Key="BuiltInRunnerHint">Dieser integrierte Runner benötigt keine weiteren Einstellungen.</s:String>
+    <s:String x:Key="ExpandSidebar">Seitenleiste ausklappen</s:String>
+    <s:String x:Key="CollapseSidebar">Seitenleiste einklappen</s:String>
 </ResourceDictionary>

@@ -441,3 +441,5 @@ RemoteAppPublishHint;Publish the app on the server and grant the current user ac
 RemoteAppGuide;View setup guide
 DefaultRunnerLabel;Default runner
 BuiltInRunnerHint;This built-in runner needs no additional configuration.
+ExpandSidebar;Expand sidebar
+CollapseSidebar;Collapse sidebar

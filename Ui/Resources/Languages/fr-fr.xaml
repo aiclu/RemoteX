@@ -418,4 +418,6 @@
     <s:String x:Key="RemoteAppGuide">Voir le guide de configuration</s:String>
     <s:String x:Key="DefaultRunnerLabel">Exécuteur par défaut</s:String>
     <s:String x:Key="BuiltInRunnerHint">Cet exécuteur intégré ne nécessite aucune configuration supplémentaire.</s:String>
+    <s:String x:Key="ExpandSidebar">Développer le volet</s:String>
+    <s:String x:Key="CollapseSidebar">Réduire le volet</s:String>
 </ResourceDictionary>

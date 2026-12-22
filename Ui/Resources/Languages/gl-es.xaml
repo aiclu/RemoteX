@@ -418,4 +418,6 @@
     <s:String x:Key="RemoteAppGuide">Ver guía de configuración</s:String>
     <s:String x:Key="DefaultRunnerLabel">Executor predeterminado</s:String>
     <s:String x:Key="BuiltInRunnerHint">Este executor integrado non require configuración adicional.</s:String>
+    <s:String x:Key="ExpandSidebar">Expandir barra lateral</s:String>
+    <s:String x:Key="CollapseSidebar">Contraer barra lateral</s:String>
 </ResourceDictionary>

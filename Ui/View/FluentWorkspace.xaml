@@ -18,6 +18,13 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Bottom">
      <Border Height="1" Margin="8,8,8,6" Background="{DynamicResource FluentStroke}"/>
+     <Button x:Name="SidebarToggle" Style="{StaticResource FluentNavButton}" Click="ToggleSidebar"
+             AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
+      <DockPanel>
+       <TextBlock x:Name="SidebarChevron" Style="{StaticResource FluentNavigationIcon}"/>
+       <TextBlock x:Name="CollapseLabel" Text="{DynamicResource CollapseSidebar}" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+     </Button>
      <Button Style="{StaticResource FluentNavButton}" Command="{Binding CmdGoSysOptionsPage}" ToolTip="{DynamicResource Options}">
       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource FluentNavigationIcon}"/><TextBlock x:Name="SettingsLabel" Text="{DynamicResource Options}" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel>
      </Button>
@@ -59,9 +66,14 @@
       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE790;" Style="{StaticResource FluentNavigationIcon}"/><TextBlock x:Name="AppearanceLabel" Text="{DynamicResource FluentAppearance}" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel>
      </Button>
     </StackPanel>
-    <Button x:Name="AllConnectionsNavigation" DockPanel.Dock="Top" Style="{StaticResource FluentAllConnectionsButton}" Command="{Binding ActiveServerViewModel.CmdShowMainTab}" ToolTip="{DynamicResource FluentAllConnections}">
+    <Button x:Name="AllConnectionsNavigation" DockPanel.Dock="Top" Style="{StaticResource FluentAllConnectionsButton}" Click="OnTagClick" Command="{Binding ActiveServerViewModel.CmdShowMainTab}" ToolTip="{DynamicResource FluentAllConnections}">
      <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8F1;" Style="{StaticResource FluentNavigationIcon}"/><TextBlock x:Name="ConnectionsLabel" Text="{DynamicResource FluentAllConnections}" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel>
     </Button>
+    <Button x:Name="TagLauncher" DockPanel.Dock="Top" Style="{StaticResource FluentNavButton}" Visibility="Collapsed"
+            ToolTip="{DynamicResource Tags}" AutomationProperties.Name="{DynamicResource Tags}" Click="ToggleTagPanel">
+     <TextBlock Text="&#xE8EC;" Style="{StaticResource FluentNavigationIcon}"/>
+    </Button>
+    <Grid x:Name="TagSlot">
     <ListBox x:Name="Tags" Background="Transparent" BorderThickness="0" Padding="0" Template="{StaticResource FluentHomeItemsTemplate}"
              ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"
              VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"
@@ -106,6 +118,7 @@
       </DataTemplate>
      </ListBox.ItemTemplate>
     </ListBox>
+    </Grid>
    </DockPanel>
   </Border>
   <Border Grid.Column="1" x:Name="WorkspaceSurface">
@@ -220,5 +233,22 @@
    </Border>
    </Grid>
   </Border>
+  <Grid x:Name="TagOverlay" Grid.Column="1" Visibility="Collapsed" Margin="0,0,8,8">
+   <Border Background="Transparent" MouseDown="DismissTags"/>
+   <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,8,4,8" Width="224" Background="{DynamicResource FluentSurface}"
+           Padding="8" BorderThickness="1" BorderBrush="{DynamicResource FluentStroke}" CornerRadius="10"
+           KeyboardNavigation.TabNavigation="Cycle">
+    <DockPanel>
+     <DockPanel DockPanel.Dock="Top" Margin="10,0,0,4">
+      <Button DockPanel.Dock="Right" Style="{StaticResource FluentNavButton}" Click="ToggleTagPanel"
+              ToolTip="{DynamicResource Close}" AutomationProperties.Name="{DynamicResource Close}">
+       <TextBlock Text="&#xE711;" Style="{StaticResource FluentNavigationIcon}"/>
+      </Button>
+      <TextBlock Text="{DynamicResource Tags}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource FluentText}"/>
+     </DockPanel>
+     <Grid x:Name="OverlayTagSlot"/>
+    </DockPanel>
+   </Border>
+  </Grid>
  </Grid>
 </UserControl>

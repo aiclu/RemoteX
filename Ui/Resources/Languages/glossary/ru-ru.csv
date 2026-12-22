@@ -421,3 +421,5 @@ RemoteAppPublishHint;Опубликуйте приложение на серве
 RemoteAppGuide;Руководство по настройке
 DefaultRunnerLabel;Обработчик по умолчанию
 BuiltInRunnerHint;Для этого встроенного обработчика дополнительные настройки не требуются.
+ExpandSidebar;Развернуть боковую панель
+CollapseSidebar;Свернуть боковую панель

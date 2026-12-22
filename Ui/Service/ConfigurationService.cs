@@ -41,6 +41,7 @@ namespace _1RM.Service
         #region General
         public string CurrentLanguageCode = "en-us";
         public EnumServerViewStatus ServerViewStatus = EnumServerViewStatus.List;
+        public bool SidebarCollapsed = false;
         public enum EnumCloseButtonBehavior
         {
             Exit,

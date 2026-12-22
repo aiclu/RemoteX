@@ -423,3 +423,5 @@ RemoteAppPublishHint;サーバー上でアプリを公開し、現在のユー�
 RemoteAppGuide;設定ガイドを表示
 DefaultRunnerLabel;既定のランナー
 BuiltInRunnerHint;この組み込みランナーに追加の設定は不要です。
+ExpandSidebar;サイドバーを展開
+CollapseSidebar;サイドバーを折りたたむ

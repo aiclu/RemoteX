@@ -112,6 +112,27 @@ public sealed class HomeFixture
         Console.WriteLine($"PASS: complete home alignment <= 1 DIP at {width}, real rows={SourceGroupFixture.Descendants(View).OfType<FluentConnectionRow>().Count()}.");
     }
 
+    public void CheckTagOverlay()
+    {
+        var launcher = Named<Button>("TagLauncher");
+        var toggle = Named<Button>("SidebarToggle");
+        var overlay = Named<Grid>("TagOverlay");
+        if (launcher.Visibility != Visibility.Visible)
+            toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(launcher.Visibility == Visibility.Visible, "Collapsed sidebar must expose the tag button.");
+        launcher.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        View.UpdateLayout(); Drain();
+        var tags = Named<ListBox>("Tags");
+        var tag = SourceGroupFixture.Descendants(tags).OfType<Button>().First(b => b.DataContext is Tag);
+        Require(tag.Command == ActiveServerViewModel.CmdTagAddIncluded && tag.CommandParameter == Tags[0], "Include tag command.");
+        Require(tag.InputBindings[0].Command == ActiveServerViewModel.CmdTagAddExcluded, "Exclude tag command.");
+        Require(Bounds(tags).Right <= View.ActualWidth && Bounds(tags).Height > 0, "Tag panel must fit.");
+        tag.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(overlay.Visibility == Visibility.Collapsed, "Choosing a tag closes the panel.");
+        launcher.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        View.UpdateLayout(); Drain();
+    }
+
     public void CheckSelectionAndCommands()
     {
         var all = Named<Button>("AllConnectionsNavigation");

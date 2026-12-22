@@ -418,4 +418,6 @@
     <s:String x:Key="RemoteAppGuide">Zobacz instrukcję konfiguracji</s:String>
     <s:String x:Key="DefaultRunnerLabel">Domyślny program uruchamiający</s:String>
     <s:String x:Key="BuiltInRunnerHint">Ten wbudowany program nie wymaga dodatkowej konfiguracji.</s:String>
+    <s:String x:Key="ExpandSidebar">Rozwiń panel boczny</s:String>
+    <s:String x:Key="CollapseSidebar">Zwiń panel boczny</s:String>
 </ResourceDictionary>

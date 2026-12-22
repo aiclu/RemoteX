@@ -421,3 +421,5 @@ RemoteAppPublishHint;Publiez cette application sur le serveur et autorisez l’u
 RemoteAppGuide;Voir le guide de configuration
 DefaultRunnerLabel;Exécuteur par défaut
 BuiltInRunnerHint;Cet exécuteur intégré ne nécessite aucune configuration supplémentaire.
+ExpandSidebar;Développer le volet
+CollapseSidebar;Réduire le volet

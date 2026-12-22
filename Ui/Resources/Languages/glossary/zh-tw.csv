@@ -421,3 +421,5 @@ RemoteAppPublishHint;請先在伺服器上發佈此應用程式，並授予目�
 RemoteAppGuide;查看設定指南
 DefaultRunnerLabel;預設執行器
 BuiltInRunnerHint;此內建執行器無需額外設定。
+ExpandSidebar;展開側邊欄
+CollapseSidebar;摺疊側邊欄

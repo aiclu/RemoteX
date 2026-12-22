@@ -52,6 +52,34 @@ public class FluentTagViewTests
     }
 
     [TestMethod]
+    public void SidebarPreferenceRoundTripsAndDefaultsToExpanded()
+    {
+        var general = JsonConvert.DeserializeObject<_1RM.Service.GeneralConfig>("{}")!;
+        Assert.IsFalse(general.SidebarCollapsed);
+        general.SidebarCollapsed = true;
+        Assert.IsTrue(JsonConvert.DeserializeObject<_1RM.Service.GeneralConfig>(JsonConvert.SerializeObject(general))!.SidebarCollapsed);
+    }
+
+    [TestMethod]
+    public void NarrowSidebarReusesTagsAndRestoresWideLayout() => Sta(() =>
+    {
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
+        var workspace = new FluentWorkspace();
+        var tags = (ListBox)workspace.FindName("Tags");
+        var launcher = (Button)workspace.FindName("TagLauncher");
+        var overlay = (Grid)workspace.FindName("TagOverlay");
+        workspace.ApplyHomeLayout(true, 559);
+        Assert.AreEqual(Visibility.Visible, launcher.Visibility);
+        launcher.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.AreEqual(Visibility.Visible, overlay.Visibility);
+        Assert.AreSame(workspace.FindName("OverlayTagSlot"), tags.Parent);
+        workspace.ApplyHomeLayout(true, 560);
+        Assert.AreEqual(Visibility.Collapsed, overlay.Visibility);
+        Assert.AreEqual(Visibility.Collapsed, launcher.Visibility);
+        Assert.AreSame(workspace.FindName("TagSlot"), tags.Parent);
+    });
+
+    [TestMethod]
     public void SidebarHighlightFollowsFilterNotStaleListSelection() => Sta(() =>
     {
         System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);

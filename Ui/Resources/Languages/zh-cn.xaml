@@ -438,4 +438,6 @@
     <s:String x:Key="RemoteAppGuide">查看配置指南</s:String>
     <s:String x:Key="DefaultRunnerLabel">默认运行器</s:String>
     <s:String x:Key="BuiltInRunnerHint">此内置运行器无需额外配置。</s:String>
+    <s:String x:Key="ExpandSidebar">展开侧栏</s:String>
+    <s:String x:Key="CollapseSidebar">折叠侧栏</s:String>
 </ResourceDictionary>

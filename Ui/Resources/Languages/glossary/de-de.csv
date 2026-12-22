@@ -421,3 +421,5 @@ RemoteAppPublishHint;Veröffentlichen Sie die App auf dem Server und gewähren S
 RemoteAppGuide;Anleitung anzeigen
 DefaultRunnerLabel;Standard-Runner
 BuiltInRunnerHint;Dieser integrierte Runner benötigt keine weiteren Einstellungen.
+ExpandSidebar;Seitenleiste ausklappen
+CollapseSidebar;Seitenleiste einklappen

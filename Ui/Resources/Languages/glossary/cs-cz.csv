@@ -422,3 +422,5 @@ RemoteAppPublishHint;Nejdříve publikujte aplikaci na serveru a udělte aktuál
 RemoteAppGuide;Zobrazit návod k nastavení
 DefaultRunnerLabel;Výchozí spouštěč
 BuiltInRunnerHint;Tento vestavěný spouštěč nevyžaduje další nastavení.
+ExpandSidebar;Rozbalit postranní panel
+CollapseSidebar;Sbalit postranní panel

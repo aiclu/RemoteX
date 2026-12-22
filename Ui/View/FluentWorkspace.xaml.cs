@@ -27,10 +27,15 @@ namespace _1RM.View
         private ServerView.ServerPageViewModelBase? _tagPage;
         private FluentTagView? _tagView;
         private bool _listening;
+        private const double AutoCollapseWidth = 560;
+        private bool _sidebarCollapsed;
+        private bool _autoCollapsed;
 
         public FluentWorkspace()
         {
             InitializeComponent();
+            Tags.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnTagClick));
+            PreviewKeyDown += OnWorkspaceKeyDown;
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
             DataContextChanged += (_, _) => { if (IsLoaded) { Detach(); Attach(); Refresh(); } };
@@ -43,6 +48,7 @@ namespace _1RM.View
         {
             if (_listening) return;
             _vm = DataContext as MainWindowViewModel;
+            _sidebarCollapsed = _vm?.ConfigurationService.General.SidebarCollapsed == true;
             if (_vm != null) _vm.PropertyChanged += OnVmChanged;
             IoC.Get<FluentAppearanceService>().Changed += OnAppearanceChanged;
             _listening = true;
@@ -65,6 +71,7 @@ namespace _1RM.View
         }
         private void DetachTags()
         {
+            CloseTagPanel();
             if (_tagPage != null) _tagPage.PropertyChanged -= OnTagPageChanged;
             _tagPage = null;
             Tags.ItemsSource = null;
@@ -116,15 +123,75 @@ namespace _1RM.View
 
         internal void ApplyHomeLayout(bool enabled, double width)
         {
-            var compact = width < 720;
-            SetIsCompact(Search, compact);
-            SetIsCompact(ServerPresenter, width < 650);
+            _autoCollapsed = width < AutoCollapseWidth;
+            var compact = _autoCollapsed || _sidebarCollapsed;
+            var contentWidth = width - (compact ? 56 : 176);
+            SetIsCompact(Search, contentWidth < 544);
+            SetIsCompact(ServerPresenter, contentWidth < 594);
             NavColumn.Width = new GridLength(enabled ? (compact ? 56 : 176) : 0);
             Sidebar.Visibility = Toolbar.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
-            foreach (var label in new[] { ConnectionsLabel, SettingsLabel, AboutLabel, AppearanceLabel })
+            foreach (var label in new[] { ConnectionsLabel, SettingsLabel, AboutLabel, AppearanceLabel, CollapseLabel })
                 label.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-            Tags.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+            SidebarToggle.Visibility = _autoCollapsed ? Visibility.Collapsed : Visibility.Visible;
+            SidebarToggle.SetResourceReference(ToolTipProperty, compact ? "ExpandSidebar" : "CollapseSidebar");
+            SidebarChevron.Text = compact ? "\uE76C" : "\uE76B";
+            TagLauncher.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+            if (!enabled || !compact) CloseTagPanel();
+            // Keep the same virtualized list and workspace ancestor for all tag commands.
+            var slot = compact ? OverlayTagSlot : TagSlot;
+            if (Tags.Parent != slot)
+            {
+                ((Panel)Tags.Parent).Children.Remove(Tags);
+                slot.Children.Add(Tags);
+            }
             ListSurface.Margin = enabled ? new Thickness(12, 4, 12, 8) : new Thickness(0);
+        }
+
+        private void ToggleSidebar(object sender, RoutedEventArgs e)
+        {
+            if (_autoCollapsed) return;
+            _sidebarCollapsed = !_sidebarCollapsed;
+            if (_vm != null)
+            {
+                _vm.ConfigurationService.General.SidebarCollapsed = _sidebarCollapsed;
+                _vm.ConfigurationService.Save();
+            }
+            ApplyHomeLayout(true, ActualWidth);
+        }
+
+        private void ToggleTagPanel(object sender, RoutedEventArgs e)
+        {
+            if (TagOverlay.Visibility == Visibility.Visible)
+            {
+                CloseTagPanel();
+                TagLauncher.Focus();
+                return;
+            }
+            TagOverlay.Visibility = Visibility.Visible;
+            TagOverlay.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+        }
+
+        private void CloseTagPanel() => TagOverlay.Visibility = Visibility.Collapsed;
+
+        private void DismissTags(object sender, MouseButtonEventArgs e)
+        {
+            CloseTagPanel();
+            e.Handled = true;
+        }
+
+        private void OnTagClick(object sender, RoutedEventArgs e)
+        {
+            if (sender == AllConnectionsNavigation ||
+                (e.OriginalSource is Button && (Keyboard.Modifiers & ModifierKeys.Control) == 0))
+                CloseTagPanel();
+        }
+
+        private void OnWorkspaceKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape || TagOverlay.Visibility != Visibility.Visible) return;
+            CloseTagPanel();
+            TagLauncher.Focus();
+            e.Handled = true;
         }
 
         private void OpenMenu(object sender, RoutedEventArgs e)

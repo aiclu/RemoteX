@@ -438,4 +438,6 @@
     <s:String x:Key="RemoteAppGuide">View setup guide</s:String>
     <s:String x:Key="DefaultRunnerLabel">Default runner</s:String>
     <s:String x:Key="BuiltInRunnerHint">This built-in runner needs no additional configuration.</s:String>
+    <s:String x:Key="ExpandSidebar">Expand sidebar</s:String>
+    <s:String x:Key="CollapseSidebar">Collapse sidebar</s:String>
 </ResourceDictionary>

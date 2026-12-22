@@ -418,4 +418,6 @@
     <s:String x:Key="RemoteAppGuide">Руководство по настройке</s:String>
     <s:String x:Key="DefaultRunnerLabel">Обработчик по умолчанию</s:String>
     <s:String x:Key="BuiltInRunnerHint">Для этого встроенного обработчика дополнительные настройки не требуются.</s:String>
+    <s:String x:Key="ExpandSidebar">Развернуть боковую панель</s:String>
+    <s:String x:Key="CollapseSidebar">Свернуть боковую панель</s:String>
 </ResourceDictionary>

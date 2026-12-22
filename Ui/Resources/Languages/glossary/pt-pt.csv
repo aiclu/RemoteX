@@ -425,3 +425,5 @@ RemoteAppPublishHint;Publique a aplicação no servidor e conceda acesso ao util
 RemoteAppGuide;Ver guia de configuração
 DefaultRunnerLabel;Executor predefinido
 BuiltInRunnerHint;Este executor integrado não requer configuração adicional.
+ExpandSidebar;Expandir barra lateral
+CollapseSidebar;Recolher barra lateral

@@ -418,4 +418,6 @@
     <s:String x:Key="RemoteAppGuide">查看設定指南</s:String>
     <s:String x:Key="DefaultRunnerLabel">預設執行器</s:String>
     <s:String x:Key="BuiltInRunnerHint">此內建執行器無需額外設定。</s:String>
+    <s:String x:Key="ExpandSidebar">展開側邊欄</s:String>
+    <s:String x:Key="CollapseSidebar">摺疊側邊欄</s:String>
 </ResourceDictionary>

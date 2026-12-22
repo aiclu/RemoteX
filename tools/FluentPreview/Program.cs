@@ -354,6 +354,15 @@ partial class Program
                     fixture.Prepare(width, dark, type); fixture.CheckGeometry(width);
                     if (width == 1120) { fixture.CheckSelectionAndCommands(); fixture.CheckFullResize(width, dark, type); fixture.Prepare(width, dark, type); }
                 }, 610);
+                if (width == 300 || width == 800)
+                {
+                    var tags = new RemoteX.UiTesting.HomeFixture();
+                    Render(tags.View, "Home-TagOverlay", width, dark, type, 13, () =>
+                    {
+                        tags.Prepare(width, dark, type);
+                        tags.CheckTagOverlay();
+                    }, 500);
+                }
                 if (width != 800) continue;
                 var states = new RemoteX.UiTesting.HomeFixture();
                 states.ActiveServerViewModel.VmServerList[0].DataSource.IsWritable = false;

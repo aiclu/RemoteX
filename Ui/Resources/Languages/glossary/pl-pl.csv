@@ -421,3 +421,5 @@ RemoteAppPublishHint;Opublikuj aplikację na serwerze i przyznaj dostęp bieżą
 RemoteAppGuide;Zobacz instrukcję konfiguracji
 DefaultRunnerLabel;Domyślny program uruchamiający
 BuiltInRunnerHint;Ten wbudowany program nie wymaga dodatkowej konfiguracji.
+ExpandSidebar;Rozwiń panel boczny
+CollapseSidebar;Zwiń panel boczny

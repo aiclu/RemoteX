@@ -418,4 +418,6 @@
     <s:String x:Key="RemoteAppGuide">Zobrazit návod k nastavení</s:String>
     <s:String x:Key="DefaultRunnerLabel">Výchozí spouštěč</s:String>
     <s:String x:Key="BuiltInRunnerHint">Tento vestavěný spouštěč nevyžaduje další nastavení.</s:String>
+    <s:String x:Key="ExpandSidebar">Rozbalit postranní panel</s:String>
+    <s:String x:Key="CollapseSidebar">Sbalit postranní panel</s:String>
 </ResourceDictionary>

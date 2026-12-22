@@ -418,4 +418,6 @@
     <s:String x:Key="RemoteAppGuide">設定ガイドを表示</s:String>
     <s:String x:Key="DefaultRunnerLabel">既定のランナー</s:String>
     <s:String x:Key="BuiltInRunnerHint">この組み込みランナーに追加の設定は不要です。</s:String>
+    <s:String x:Key="ExpandSidebar">サイドバーを展開</s:String>
+    <s:String x:Key="CollapseSidebar">サイドバーを折りたたむ</s:String>
 </ResourceDictionary>
