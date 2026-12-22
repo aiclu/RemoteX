@@ -306,6 +306,22 @@
     <s:String x:Key="Automatically focus on the content when selecting a tab">Automatisch Focus auf den Inhalten setzten, wenn ein Tab ausgwählt wird</s:String>
     <s:String x:Key="Copy the port along with the address when copying">Beim Kopieren Adresse mit Port verwenden</s:String>
     <s:String x:Key="TerminalCopyOnSelect">Markierten Text im Terminal automatisch kopieren</s:String>
+    <s:String x:Key="AddArgument">Argument hinzufügen</s:String>
+    <s:String x:Key="NoArguments">Keine Befehlszeilenargumente</s:String>
+    <s:String x:Key="ArgumentValue">Wert</s:String>
+    <s:String x:Key="ArgumentActions">Aktionen</s:String>
+    <s:String x:Key="CommandPreview">Befehlsvorschau</s:String>
+    <s:String x:Key="ArgumentMoveUp">Nach oben</s:String>
+    <s:String x:Key="ArgumentMoveDown">Nach unten</s:String>
+    <s:String x:Key="AddAlternative">Alternative hinzufügen</s:String>
+    <s:String x:Key="ArgumentTypeNormal">Text</s:String>
+    <s:String x:Key="ArgumentTypeInt">Ganzzahl</s:String>
+    <s:String x:Key="ArgumentTypeFloat">Dezimalzahl</s:String>
+    <s:String x:Key="ArgumentTypeFile">Datei</s:String>
+    <s:String x:Key="ArgumentTypeSecret">Geheimer Wert</s:String>
+    <s:String x:Key="ArgumentTypeFlag">Schalter</s:String>
+    <s:String x:Key="ArgumentTypeSelection">Auswahl</s:String>
+    <s:String x:Key="ArgumentTypeConst">Konstante</s:String>
     <s:String x:Key="Place the close button on the left side to prevent accidental touches">Platzieren Sie die Schließtaste auf der linken Seite, um versehentliche Berührungen zu verhindern</s:String>
     <s:String x:Key="Ask for password when open connect">Beim Öffnen der Verbindung nach dem Passwort fragen</s:String>
     <s:String x:Key="Remember the information above">Denken Sie an die obigen Informationen</s:String>
@@ -400,4 +416,6 @@
     <s:String x:Key="FieldRequired">Erforderlich</s:String>
     <s:String x:Key="RemoteAppPublishHint">Veröffentlichen Sie die App auf dem Server und gewähren Sie dem aktuellen Benutzer Zugriff.</s:String>
     <s:String x:Key="RemoteAppGuide">Anleitung anzeigen</s:String>
+    <s:String x:Key="DefaultRunnerLabel">Standard-Runner</s:String>
+    <s:String x:Key="BuiltInRunnerHint">Dieser integrierte Runner benötigt keine weiteren Einstellungen.</s:String>
 </ResourceDictionary>

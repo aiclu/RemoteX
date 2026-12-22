@@ -309,6 +309,22 @@ Use vertical lines to separate descriptions;Use vertical lines to separate descr
 Automatically focus on the content when selecting a tab;Automatically focus on the content when selecting a tab
 Copy the port along with the address when copying;Copy the port along with the address when copying
 TerminalCopyOnSelect;Automatically copy selected text in the terminal
+AddArgument;Add argument
+NoArguments;No command-line arguments
+ArgumentValue;Value
+ArgumentActions;Actions
+CommandPreview;Command preview
+ArgumentMoveUp;Move up
+ArgumentMoveDown;Move down
+AddAlternative;Add alternative
+ArgumentTypeNormal;Text
+ArgumentTypeInt;Integer
+ArgumentTypeFloat;Decimal
+ArgumentTypeFile;File
+ArgumentTypeSecret;Secret
+ArgumentTypeFlag;Flag
+ArgumentTypeSelection;Selection
+ArgumentTypeConst;Constant
 Place the close button on the left side to prevent accidental touches;Place the close button on the left side to prevent accidental touches
 Ask for password when open connect;Ask for password when open connect
 Remember the information above;Remember the information above
@@ -423,3 +439,5 @@ RdpExpectedInteger;Enter an integer for {0}.
 FieldRequired;Required
 RemoteAppPublishHint;Publish the app on the server and grant the current user access before connecting.
 RemoteAppGuide;View setup guide
+DefaultRunnerLabel;Default runner
+BuiltInRunnerHint;This built-in runner needs no additional configuration.

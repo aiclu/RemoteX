@@ -306,6 +306,22 @@
     <s:String x:Key="Automatically focus on the content when selecting a tab">Автоматически фокусироваться на содержимом при выборе вкладки</s:String>
     <s:String x:Key="Copy the port along with the address when copying">Копировать порт вместе с адресом при копировании</s:String>
     <s:String x:Key="TerminalCopyOnSelect">Автоматически копировать выделенный в терминале текст</s:String>
+    <s:String x:Key="AddArgument">Добавить аргумент</s:String>
+    <s:String x:Key="NoArguments">Нет аргументов командной строки</s:String>
+    <s:String x:Key="ArgumentValue">Значение</s:String>
+    <s:String x:Key="ArgumentActions">Действия</s:String>
+    <s:String x:Key="CommandPreview">Предпросмотр команды</s:String>
+    <s:String x:Key="ArgumentMoveUp">Переместить вверх</s:String>
+    <s:String x:Key="ArgumentMoveDown">Переместить вниз</s:String>
+    <s:String x:Key="AddAlternative">Добавить альтернативу</s:String>
+    <s:String x:Key="ArgumentTypeNormal">Текст</s:String>
+    <s:String x:Key="ArgumentTypeInt">Целое число</s:String>
+    <s:String x:Key="ArgumentTypeFloat">Дробное число</s:String>
+    <s:String x:Key="ArgumentTypeFile">Файл</s:String>
+    <s:String x:Key="ArgumentTypeSecret">Секретное значение</s:String>
+    <s:String x:Key="ArgumentTypeFlag">Флаг</s:String>
+    <s:String x:Key="ArgumentTypeSelection">Выбор</s:String>
+    <s:String x:Key="ArgumentTypeConst">Константа</s:String>
     <s:String x:Key="Place the close button on the left side to prevent accidental touches">Разместите кнопку закрытия слева, чтобы предотвратить случайные нажатия.</s:String>
     <s:String x:Key="Ask for password when open connect">Запросить пароль при открытии подключения</s:String>
     <s:String x:Key="Remember the information above">Помните информацию выше</s:String>
@@ -400,4 +416,6 @@
     <s:String x:Key="FieldRequired">Обязательно</s:String>
     <s:String x:Key="RemoteAppPublishHint">Опубликуйте приложение на сервере и предоставьте текущему пользователю доступ.</s:String>
     <s:String x:Key="RemoteAppGuide">Руководство по настройке</s:String>
+    <s:String x:Key="DefaultRunnerLabel">Обработчик по умолчанию</s:String>
+    <s:String x:Key="BuiltInRunnerHint">Для этого встроенного обработчика дополнительные настройки не требуются.</s:String>
 </ResourceDictionary>

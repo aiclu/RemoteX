@@ -306,6 +306,22 @@
     <s:String x:Key="Automatically focus on the content when selecting a tab">タブを選択するとコンテンツに自動的にフォーカスします</s:String>
     <s:String x:Key="Copy the port along with the address when copying">［ホスト名をクリップボードにコピー］ではポート番号も付加する</s:String>
     <s:String x:Key="TerminalCopyOnSelect">ターミナルで選択したテキストを自動的にコピーする</s:String>
+    <s:String x:Key="AddArgument">引数を追加</s:String>
+    <s:String x:Key="NoArguments">コマンドライン引数はありません</s:String>
+    <s:String x:Key="ArgumentValue">値</s:String>
+    <s:String x:Key="ArgumentActions">操作</s:String>
+    <s:String x:Key="CommandPreview">コマンドのプレビュー</s:String>
+    <s:String x:Key="ArgumentMoveUp">上へ移動</s:String>
+    <s:String x:Key="ArgumentMoveDown">下へ移動</s:String>
+    <s:String x:Key="AddAlternative">代替接続を追加</s:String>
+    <s:String x:Key="ArgumentTypeNormal">テキスト</s:String>
+    <s:String x:Key="ArgumentTypeInt">整数</s:String>
+    <s:String x:Key="ArgumentTypeFloat">小数</s:String>
+    <s:String x:Key="ArgumentTypeFile">ファイル</s:String>
+    <s:String x:Key="ArgumentTypeSecret">機密値</s:String>
+    <s:String x:Key="ArgumentTypeFlag">フラグ</s:String>
+    <s:String x:Key="ArgumentTypeSelection">選択肢</s:String>
+    <s:String x:Key="ArgumentTypeConst">固定値</s:String>
     <s:String x:Key="Place the close button on the left side to prevent accidental touches">誤操作を防ぐため、閉じるボタンを左側に配置する</s:String>
     <s:String x:Key="Ask for password when open connect">接続時にパスワードを要求する</s:String>
     <s:String x:Key="Remember the information above">上記の情報を記憶する</s:String>
@@ -400,4 +416,6 @@
     <s:String x:Key="FieldRequired">必須</s:String>
     <s:String x:Key="RemoteAppPublishHint">サーバー上でアプリを公開し、現在のユーザーにアクセス権を付与してください。</s:String>
     <s:String x:Key="RemoteAppGuide">設定ガイドを表示</s:String>
+    <s:String x:Key="DefaultRunnerLabel">既定のランナー</s:String>
+    <s:String x:Key="BuiltInRunnerHint">この組み込みランナーに追加の設定は不要です。</s:String>
 </ResourceDictionary>

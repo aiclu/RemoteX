@@ -24,7 +24,11 @@ namespace _1RM.View
         public string DataSourceNameForLauncher
         {
             get => _dataSourceNameForLauncher;
-            set => SetAndNotifyIfChanged(ref _dataSourceNameForLauncher, value);
+            set
+            {
+                if (SetAndNotifyIfChanged(ref _dataSourceNameForLauncher, value))
+                    RaisePropertyChanged(nameof(LauncherMetadataHint));
+            }
         }
 
         /// <summary>
@@ -87,6 +91,15 @@ namespace _1RM.View
         /// like: "#work #asd", display in launcher page.
         /// </summary>
         public string TagString { get; private set; } = "";
+        public string? LauncherMetadataHint => (TagString, DataSourceNameForLauncher) switch
+        {
+            ("", "") => null,
+            ("", var source) => source,
+            (var tags, "") => tags,
+            _ => TagString + Environment.NewLine + DataSourceNameForLauncher
+        };
+        public string LauncherTags { get; private set; } = "";
+        public string LauncherTagOverflow { get; private set; } = "";
 
         public List<Tag> Tags { get; private set; } = new List<Tag>();
 
@@ -108,8 +121,14 @@ namespace _1RM.View
                     _server.Tags = _server.Tags.Select(x => x.ToLower()).ToList();
 
                     LastConnectTime = LocalityConnectRecorder.ConnectTimeGet(_server);
-                    TagString = string.Join(" ", _server.Tags.Select(x => "#" + x));
+                    var tags = _server.Tags;
+                    TagString = string.Join(" ", tags.Select(x => "#" + x));
+                    LauncherTags = tags.Count <= 2 ? TagString : $"#{tags[0]} #{tags[1]}";
+                    LauncherTagOverflow = tags.Count > 2 ? $"+{tags.Count - 2}" : "";
                     RaisePropertyChanged(nameof(TagString));
+                    RaisePropertyChanged(nameof(LauncherMetadataHint));
+                    RaisePropertyChanged(nameof(LauncherTags));
+                    RaisePropertyChanged(nameof(LauncherTagOverflow));
                     ReLoadTags();
                     RaisePropertyChanged(nameof(Id));
                     RaisePropertyChanged(nameof(DisplayName));

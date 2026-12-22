@@ -16,17 +16,17 @@ namespace _1RM.View
 {
     public class LauncherWindowViewModel : NotifyPropertyChangedBaseScreen
     {
-        public const double LAUNCHER_LIST_AREA_WIDTH = 400;
-        public const double LAUNCHER_GRID_KEYWORD_HEIGHT = 46;
-        public const double LAUNCHER_SERVER_LIST_ITEM_HEIGHT = 40;
-        public const double LAUNCHER_ACTION_LIST_ITEM_HEIGHT = 34;
-        public const double LAUNCHER_OUTLINE_CORNER_RADIUS = 8;
+        public const double LAUNCHER_LIST_AREA_WIDTH = 480;
+        public const double LAUNCHER_GRID_KEYWORD_HEIGHT = 48;
+        public const double LAUNCHER_SERVER_LIST_ITEM_HEIGHT = 48;
+        public const double LAUNCHER_ACTION_LIST_ITEM_HEIGHT = 40;
+        public const double LAUNCHER_OUTLINE_CORNER_RADIUS = 12;
         public static readonly CornerRadius LauncherOutlineCornerRadiusObj = new CornerRadius(LAUNCHER_OUTLINE_CORNER_RADIUS, LAUNCHER_OUTLINE_CORNER_RADIUS, LAUNCHER_OUTLINE_CORNER_RADIUS, LAUNCHER_OUTLINE_CORNER_RADIUS);
 
 
         public const int MAX_SERVER_COUNT = 8;
         public const double MAX_SELECTION_HEIGHT = LauncherWindowViewModel.LAUNCHER_SERVER_LIST_ITEM_HEIGHT * MAX_SERVER_COUNT;
-        public const double MAX_WINDOW_HEIGHT = LauncherWindowViewModel.LAUNCHER_GRID_KEYWORD_HEIGHT + MAX_SELECTION_HEIGHT;
+        public const double MAX_WINDOW_HEIGHT = LauncherWindowViewModel.LAUNCHER_GRID_KEYWORD_HEIGHT + MAX_SELECTION_HEIGHT + 8;
 
         private Visibility _serverSelectionsViewVisibility = Visibility.Visible;
         public Visibility ServerSelectionsViewVisibility
@@ -151,7 +151,7 @@ namespace _1RM.View
                 }
                 var height = ServerSelectionsViewVisibility == Visibility.Visible ? ServerSelectionsViewModel.ReCalcGridMainHeight() : QuickConnectionViewModel.ReCalcGridMainHeight();
                 GridMainHeight = height;
-                GridMainClip = new RectangleGeometry(new Rect(0, 0, GridMainWidth, height), 8, 8);
+                GridMainClip = new RectangleGeometry(new Rect(0, 0, GridMainWidth, height), LAUNCHER_OUTLINE_CORNER_RADIUS, LAUNCHER_OUTLINE_CORNER_RADIUS);
                 RaisePropertyChanged(nameof(GridNoteHeight));
             });
         }

@@ -309,6 +309,22 @@ Use vertical lines to separate descriptions;用竖线隔开值和描述(值|描�
 Automatically focus on the content when selecting a tab;选择 tab 后自动聚焦内容
 Copy the port along with the address when copying;复制地址时同时复制端口
 TerminalCopyOnSelect;自动复制终端中选中的文字
+AddArgument;添加参数
+NoArguments;暂无命令行参数
+ArgumentValue;参数值
+ArgumentActions;操作
+CommandPreview;命令预览
+ArgumentMoveUp;上移
+ArgumentMoveDown;下移
+AddAlternative;添加备选
+ArgumentTypeNormal;文本
+ArgumentTypeInt;整数
+ArgumentTypeFloat;小数
+ArgumentTypeFile;文件
+ArgumentTypeSecret;敏感值
+ArgumentTypeFlag;开关
+ArgumentTypeSelection;下拉选项
+ArgumentTypeConst;固定值
 Place the close button on the left side to prevent accidental touches;将关闭按钮放在左侧以防止误触
 Ask for password when open connect;打开连接时输入密码
 Remember the information above;记住上述信息
@@ -423,3 +439,5 @@ RdpExpectedInteger;参数 {0} 的值必须是整数。
 FieldRequired;必填
 RemoteAppPublishHint;请先在服务器上发布此应用，并授予当前用户访问权限。
 RemoteAppGuide;查看配置指南
+DefaultRunnerLabel;默认运行器
+BuiltInRunnerHint;此内置运行器无需额外配置。

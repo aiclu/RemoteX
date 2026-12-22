@@ -310,6 +310,22 @@ Use vertical lines to separate descriptions;K oddělení popisů použijte svisl
 Automatically focus on the content when selecting a tab;Při výběru karty se automaticky zaměří na obsah
 Copy the port along with the address when copying;Při kopírování zkopírujte port spolu s adresou
 TerminalCopyOnSelect;Automaticky kopírovat text vybraný v terminálu
+AddArgument;Přidat argument
+NoArguments;Žádné argumenty příkazového řádku
+ArgumentValue;Hodnota
+ArgumentActions;Akce
+CommandPreview;Náhled příkazu
+ArgumentMoveUp;Posunout nahoru
+ArgumentMoveDown;Posunout dolů
+AddAlternative;Přidat alternativu
+ArgumentTypeNormal;Text
+ArgumentTypeInt;Celé číslo
+ArgumentTypeFloat;Desetinné číslo
+ArgumentTypeFile;Soubor
+ArgumentTypeSecret;Tajná hodnota
+ArgumentTypeFlag;Přepínač
+ArgumentTypeSelection;Výběr
+ArgumentTypeConst;Konstanta
 Place the close button on the left side to prevent accidental touches;Umístěte zavírací tlačítko na levou stranu, abyste zabránili náhodným dotykům
 Ask for password when open connect;Při otevření připojení požádat o heslo
 Remember the information above;Pamatujte na výše uvedené informace
@@ -404,3 +420,5 @@ RdpExpectedInteger;Pro parametr {0} zadejte celé číslo.
 FieldRequired;Povinné
 RemoteAppPublishHint;Nejdříve publikujte aplikaci na serveru a udělte aktuálnímu uživateli přístup.
 RemoteAppGuide;Zobrazit návod k nastavení
+DefaultRunnerLabel;Výchozí spouštěč
+BuiltInRunnerHint;Tento vestavěný spouštěč nevyžaduje další nastavení.

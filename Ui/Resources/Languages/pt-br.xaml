@@ -306,6 +306,22 @@
     <s:String x:Key="Automatically focus on the content when selecting a tab">Concentre-se automaticamente no conteúdo ao selecionar uma guia</s:String>
     <s:String x:Key="Copy the port along with the address when copying">Copie a porta junto com o endereço ao copiar</s:String>
     <s:String x:Key="TerminalCopyOnSelect">Copiar automaticamente o texto selecionado no terminal</s:String>
+    <s:String x:Key="AddArgument">Adicionar argumento</s:String>
+    <s:String x:Key="NoArguments">Nenhum argumento de linha de comando</s:String>
+    <s:String x:Key="ArgumentValue">Valor</s:String>
+    <s:String x:Key="ArgumentActions">Ações</s:String>
+    <s:String x:Key="CommandPreview">Prévia do comando</s:String>
+    <s:String x:Key="ArgumentMoveUp">Mover para cima</s:String>
+    <s:String x:Key="ArgumentMoveDown">Mover para baixo</s:String>
+    <s:String x:Key="AddAlternative">Adicionar alternativa</s:String>
+    <s:String x:Key="ArgumentTypeNormal">Texto</s:String>
+    <s:String x:Key="ArgumentTypeInt">Inteiro</s:String>
+    <s:String x:Key="ArgumentTypeFloat">Decimal</s:String>
+    <s:String x:Key="ArgumentTypeFile">Arquivo</s:String>
+    <s:String x:Key="ArgumentTypeSecret">Valor secreto</s:String>
+    <s:String x:Key="ArgumentTypeFlag">Opção</s:String>
+    <s:String x:Key="ArgumentTypeSelection">Seleção</s:String>
+    <s:String x:Key="ArgumentTypeConst">Constante</s:String>
     <s:String x:Key="Place the close button on the left side to prevent accidental touches">Coloque o botão fechar no lado esquerdo para evitar toques acidentais</s:String>
     <s:String x:Key="Ask for password when open connect">Pedir senha quando abrir conectar</s:String>
     <s:String x:Key="Remember the information above">Lembre-se das informações acima</s:String>
@@ -400,4 +416,6 @@
     <s:String x:Key="FieldRequired">Obrigatório</s:String>
     <s:String x:Key="RemoteAppPublishHint">Publique o aplicativo no servidor e conceda acesso ao usuário atual.</s:String>
     <s:String x:Key="RemoteAppGuide">Ver guia de configuração</s:String>
+    <s:String x:Key="DefaultRunnerLabel">Executor padrão</s:String>
+    <s:String x:Key="BuiltInRunnerHint">Este executor integrado não requer configuração adicional.</s:String>
 </ResourceDictionary>

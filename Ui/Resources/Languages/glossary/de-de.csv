@@ -309,6 +309,22 @@ Use vertical lines to separate descriptions;Verwenden Sie einen senkrechten Stri
 Automatically focus on the content when selecting a tab;Automatisch Focus auf den Inhalten setzten, wenn ein Tab ausgwählt wird
 Copy the port along with the address when copying;Beim Kopieren Adresse mit Port verwenden
 TerminalCopyOnSelect;Markierten Text im Terminal automatisch kopieren
+AddArgument;Argument hinzufügen
+NoArguments;Keine Befehlszeilenargumente
+ArgumentValue;Wert
+ArgumentActions;Aktionen
+CommandPreview;Befehlsvorschau
+ArgumentMoveUp;Nach oben
+ArgumentMoveDown;Nach unten
+AddAlternative;Alternative hinzufügen
+ArgumentTypeNormal;Text
+ArgumentTypeInt;Ganzzahl
+ArgumentTypeFloat;Dezimalzahl
+ArgumentTypeFile;Datei
+ArgumentTypeSecret;Geheimer Wert
+ArgumentTypeFlag;Schalter
+ArgumentTypeSelection;Auswahl
+ArgumentTypeConst;Konstante
 Place the close button on the left side to prevent accidental touches;Platzieren Sie die Schließtaste auf der linken Seite, um versehentliche Berührungen zu verhindern
 Ask for password when open connect;Beim Öffnen der Verbindung nach dem Passwort fragen
 Remember the information above;Denken Sie an die obigen Informationen
@@ -403,3 +419,5 @@ RdpExpectedInteger;Geben Sie für {0} eine ganze Zahl ein.
 FieldRequired;Erforderlich
 RemoteAppPublishHint;Veröffentlichen Sie die App auf dem Server und gewähren Sie dem aktuellen Benutzer Zugriff.
 RemoteAppGuide;Anleitung anzeigen
+DefaultRunnerLabel;Standard-Runner
+BuiltInRunnerHint;Dieser integrierte Runner benötigt keine weiteren Einstellungen.

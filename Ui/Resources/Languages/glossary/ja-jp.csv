@@ -311,6 +311,22 @@ Use vertical lines to separate descriptions;'|' で値とラベルを区切り�
 Automatically focus on the content when selecting a tab;タブを選択するとコンテンツに自動的にフォーカスします
 Copy the port along with the address when copying;［ホスト名をクリップボードにコピー］ではポート番号も付加する
 TerminalCopyOnSelect;ターミナルで選択したテキストを自動的にコピーする
+AddArgument;引数を追加
+NoArguments;コマンドライン引数はありません
+ArgumentValue;値
+ArgumentActions;操作
+CommandPreview;コマンドのプレビュー
+ArgumentMoveUp;上へ移動
+ArgumentMoveDown;下へ移動
+AddAlternative;代替接続を追加
+ArgumentTypeNormal;テキスト
+ArgumentTypeInt;整数
+ArgumentTypeFloat;小数
+ArgumentTypeFile;ファイル
+ArgumentTypeSecret;機密値
+ArgumentTypeFlag;フラグ
+ArgumentTypeSelection;選択肢
+ArgumentTypeConst;固定値
 Place the close button on the left side to prevent accidental touches;誤操作を防ぐため、閉じるボタンを左側に配置する
 Ask for password when open connect;接続時にパスワードを要求する
 Remember the information above;上記の情報を記憶する
@@ -405,3 +421,5 @@ RdpExpectedInteger;{0} には整数を入力してください。
 FieldRequired;必須
 RemoteAppPublishHint;サーバー上でアプリを公開し、現在のユーザーにアクセス権を付与してください。
 RemoteAppGuide;設定ガイドを表示
+DefaultRunnerLabel;既定のランナー
+BuiltInRunnerHint;この組み込みランナーに追加の設定は不要です。

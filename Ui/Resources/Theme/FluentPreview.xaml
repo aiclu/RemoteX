@@ -238,13 +238,14 @@
         <Setter Property="CaretBrush" Value="{DynamicResource FluentText}"/>
         <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
-        <Setter Property="Padding" Value="10,4"/>
+        <!-- TextBox also forwards Padding to PART_ContentHost. Inset the outer border only. -->
+        <Setter Property="Padding" Value="0"/>
         <Setter Property="MinHeight" Value="32"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border x:Name="Chrome" BorderThickness="1" CornerRadius="6" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Chrome" BorderThickness="1" CornerRadius="6" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" Padding="10,4">
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <Path Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Stretch="Uniform"

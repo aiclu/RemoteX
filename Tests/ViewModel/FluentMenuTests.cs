@@ -197,6 +197,16 @@ namespace Tests.ViewModel
             var shortcut = (TextBlock)search.Template.FindName("Shortcut", search);
             Assert.AreEqual(Visibility.Visible, hint.Visibility);
             Assert.AreEqual(VerticalAlignment.Center, host.VerticalAlignment);
+            void CheckCaretAlignment()
+            {
+                search.UpdateLayout();
+                var caret = search.GetRectFromCharacterIndex(0);
+                var origin = hint.TranslatePoint(new Point(0, hint.ActualHeight / 2), search);
+                Assert.IsFalse(caret.IsEmpty);
+                Assert.AreEqual(origin.X, caret.Left, 1.0, "Caret should start at the leading edge of the hint.");
+                Assert.AreEqual(origin.Y, caret.Top + caret.Height / 2, 1.0);
+            }
+            CheckCaretAlignment();
             Assert.AreEqual(24.0, hint.TranslatePoint(new Point(0, hint.ActualHeight / 2), search).Y, 1.0);
             Assert.AreEqual(Visibility.Visible, shortcut.Visibility);
             FluentWorkspace.SetIsCompact(search, true);
@@ -206,6 +216,9 @@ namespace Tests.ViewModel
             FluentWorkspace.SetIsCompact(search, false);
             Assert.AreEqual(Visibility.Visible, shortcut.Visibility);
             Assert.AreEqual("研发 #RDP", search.Text);
+            search.Clear();
+            Assert.AreEqual(Visibility.Visible, hint.Visibility);
+            CheckCaretAlignment();
         });
         [TestMethod]
         public void ProtocolStyleUsesDynamicPaletteAndTracksSelection() => Sta(() =>

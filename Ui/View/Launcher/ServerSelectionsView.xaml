@@ -28,9 +28,9 @@
 
 
             <DataTemplate x:Key="FluentServerResult">
-                <Grid x:Name="FluentResultRow" Height="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentLauncher.RowHeight)}" Margin="12,0">
+                <Grid x:Name="FluentResultRow" Height="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentLauncher.RowHeight)}" Margin="18,0,12,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="32"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="32"/>
+                        <ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <Grid VerticalAlignment="Center" Width="24" HorizontalAlignment="Left">
                         <Image Width="24" Height="24" Source="{Binding Server.IconImg}"/>
@@ -38,7 +38,7 @@
                     </Grid>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
                         <local:LauncherHighlightedText x:Name="ResultTitle" Title="{Binding LauncherMainTitleViewModel}" ToolTip="{Binding DisplayName}" Style="{StaticResource LauncherTitleText}"/>
-                        <local:LauncherHighlightedText x:Name="ResultSubtitle">
+                        <local:LauncherHighlightedText x:Name="ResultSubtitle" Margin="0,2,0,0">
                             <local:LauncherHighlightedText.Style><Style TargetType="local:LauncherHighlightedText" BasedOn="{StaticResource LauncherSecondaryText}">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <!-- No credential content or tooltip exists while account display is disabled. -->
@@ -48,13 +48,39 @@
                             </Style></local:LauncherHighlightedText.Style>
                         </local:LauncherHighlightedText>
                     </StackPanel>
-                    <StackPanel Grid.Column="2" MaxWidth="92" VerticalAlignment="Center" HorizontalAlignment="Right">
-                        <TextBlock Text="{Binding Server.ProtocolDisplayName}" Style="{StaticResource LauncherSecondaryText}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                        <TextBlock ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource LauncherSecondaryText}" HorizontalAlignment="Stretch" TextAlignment="Right">
-                            <TextBlock.Text><MultiBinding StringFormat="{}{0} {1}"><Binding Path="TagString"/><Binding Path="DataSourceNameForLauncher"/></MultiBinding></TextBlock.Text>
-                        </TextBlock>
+                    <StackPanel x:Name="ResultMetadata" ToolTip="{Binding LauncherMetadataHint}" Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Background="Transparent">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="MaxWidth" Value="142"/>
+                                <Style.Triggers>
+                                    <Trigger Property="view:FluentLauncher.Compact" Value="True"><Setter Property="MaxWidth" Value="86"/></Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Border Style="{StaticResource LauncherBadge}">
+                            <TextBlock Text="{Binding Server.ProtocolDisplayName}" Style="{StaticResource LauncherProtocol}"/>
+                        </Border>
+                        <DockPanel Margin="0,2,0,0">
+                            <DockPanel.Style>
+                                <Style TargetType="DockPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding TagString}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DockPanel.Style>
+                            <TextBlock x:Name="TagOverflow" DockPanel.Dock="Right" Text="{Binding LauncherTagOverflow}" Margin="4,0,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource LauncherSecondaryText}">
+                                        <Style.Triggers>
+                                            <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock x:Name="VisibleTags" Text="{Binding LauncherTags}" TextAlignment="Right" Style="{StaticResource LauncherSecondaryText}"/>
+                        </DockPanel>
                     </StackPanel>
-                    <Button Grid.Column="3" Margin="4,0,0,0" Style="{StaticResource LauncherIconButton}" VerticalAlignment="Center" ToolTip="{DynamicResource Note}" AutomationProperties.Name="{DynamicResource Note}"
+                    <Button Grid.Column="2" Margin="0,0,8,0" Style="{StaticResource LauncherIconButton}" VerticalAlignment="Center" ToolTip="{DynamicResource Note}" AutomationProperties.Name="{DynamicResource Note}"
                             Visibility="{Binding Server.Note, Converter={StaticResource ConverterNoteToVisibility}}" Tag="{Binding Server.Id}" Click="ButtonShowNote_OnClick"
                             IsEnabled="{Binding DataContext.IsShowNoteFieldEnabled, RelativeSource={RelativeSource AncestorType=local:ServerSelectionsView}}">
                         <Path Width="14" Height="14" Data="{StaticResource NoteGeometry}" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
@@ -89,7 +115,7 @@
                          Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}"
                          Style="{StaticResource SearchBoxTbKeyWordStyle}"></TextBox>
 
-                <!-- show tags -->
+                <Border Style="{StaticResource LauncherDivider}"/>
             </Grid>
             <Border x:Name="FluentFilterStrip" Grid.Row="1" Padding="12,0,12,8" Height="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentLauncher.FilterHeight)}">
                 <Border.Style><Style TargetType="Border">
@@ -147,7 +173,10 @@
                         </Style></TextBlock.Style>
                     </TextBlock>
                 </StackPanel>
-                <TextBlock Grid.Column="3" MaxWidth="70" Text="{Binding SelectedItem.Server.ProtocolDisplayName}" Style="{StaticResource LauncherSecondaryText}"/>
+                <Border Grid.Column="3" Style="{StaticResource LauncherBadge}">
+                    <TextBlock Text="{Binding SelectedItem.Server.ProtocolDisplayName}" Style="{StaticResource LauncherProtocol}"/>
+                </Border>
+                <Border Grid.ColumnSpan="4" Style="{StaticResource LauncherDivider}" Margin="4,0"/>
             </Grid>
             <ListBox x:Name="ListBoxActions"
                      Grid.Row="1"

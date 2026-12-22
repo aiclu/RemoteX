@@ -17,10 +17,10 @@ namespace _1RM.Service
             var lineSpacing = double.IsFinite(fontLineSpacing) ? Math.Max(1.2, fontLineSpacing) : 1.2;
             var line = Math.Ceiling(font * lineSpacing);
             var smallLine = Math.Ceiling(Math.Max(10, font - 2) * lineSpacing);
-            Width = Math.Min(400, Math.Max(1, workWidth - 40));
-            SearchHeight = Math.Max(46, line + 24);
-            RowHeight = Math.Max(44, line + smallLine + 12);
-            ActionHeight = Math.Max(36, line + 16);
+            Width = Math.Min(480, Math.Max(1, workWidth - 40));
+            SearchHeight = Math.Max(48, line + 26);
+            RowHeight = Math.Max(48, line + smallLine + 14);
+            ActionHeight = Math.Max(40, line + 16);
             FilterHeight = smallLine + 16;
             ListPadding = 8;
             MaxHeight = Math.Max(1, workHeight - 100);

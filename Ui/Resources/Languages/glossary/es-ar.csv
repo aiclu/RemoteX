@@ -305,6 +305,22 @@ Use vertical lines to separate descriptions;Usá líneas verticales para separar
 Automatically focus on the content when selecting a tab;Enfocar automáticamente el contenido al seleccionar una pestaña;
 Copy the port along with the address when copying;Copiar el puerto junto con la dirección al copiar;
 TerminalCopyOnSelect;Copiar automáticamente el texto seleccionado en la terminal;
+AddArgument;Agregar argumento;
+NoArguments;No hay argumentos de línea de comandos;
+ArgumentValue;Valor;
+ArgumentActions;Acciones;
+CommandPreview;Vista previa del comando;
+ArgumentMoveUp;Subir;
+ArgumentMoveDown;Bajar;
+AddAlternative;Agregar alternativa;
+ArgumentTypeNormal;Texto;
+ArgumentTypeInt;Entero;
+ArgumentTypeFloat;Decimal;
+ArgumentTypeFile;Archivo;
+ArgumentTypeSecret;Valor secreto;
+ArgumentTypeFlag;Indicador;
+ArgumentTypeSelection;Selección;
+ArgumentTypeConst;Constante;
 Place the close button on the left side to prevent accidental touches;Ubicar el botón de cerrar a la izquierda para evitar toques accidentales;
 Ask for password when open connect;Pedir contraseña al conectar;
 Remember the information above;Recordar la información anterior;
@@ -399,3 +415,5 @@ RdpExpectedInteger;Ingresá un número entero para {0}.
 FieldRequired;Obligatorio
 RemoteAppPublishHint;Publicá la aplicación en el servidor y otorgale acceso al usuario actual.
 RemoteAppGuide;Ver guía de configuración
+DefaultRunnerLabel;Ejecutor predeterminado
+BuiltInRunnerHint;Este ejecutor integrado no requiere configuración adicional.

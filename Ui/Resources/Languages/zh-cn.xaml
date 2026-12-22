@@ -306,6 +306,22 @@
     <s:String x:Key="Automatically focus on the content when selecting a tab">选择 tab 后自动聚焦内容</s:String>
     <s:String x:Key="Copy the port along with the address when copying">复制地址时同时复制端口</s:String>
     <s:String x:Key="TerminalCopyOnSelect">自动复制终端中选中的文字</s:String>
+    <s:String x:Key="AddArgument">添加参数</s:String>
+    <s:String x:Key="NoArguments">暂无命令行参数</s:String>
+    <s:String x:Key="ArgumentValue">参数值</s:String>
+    <s:String x:Key="ArgumentActions">操作</s:String>
+    <s:String x:Key="CommandPreview">命令预览</s:String>
+    <s:String x:Key="ArgumentMoveUp">上移</s:String>
+    <s:String x:Key="ArgumentMoveDown">下移</s:String>
+    <s:String x:Key="AddAlternative">添加备选</s:String>
+    <s:String x:Key="ArgumentTypeNormal">文本</s:String>
+    <s:String x:Key="ArgumentTypeInt">整数</s:String>
+    <s:String x:Key="ArgumentTypeFloat">小数</s:String>
+    <s:String x:Key="ArgumentTypeFile">文件</s:String>
+    <s:String x:Key="ArgumentTypeSecret">敏感值</s:String>
+    <s:String x:Key="ArgumentTypeFlag">开关</s:String>
+    <s:String x:Key="ArgumentTypeSelection">下拉选项</s:String>
+    <s:String x:Key="ArgumentTypeConst">固定值</s:String>
     <s:String x:Key="Place the close button on the left side to prevent accidental touches">将关闭按钮放在左侧以防止误触</s:String>
     <s:String x:Key="Ask for password when open connect">打开连接时输入密码</s:String>
     <s:String x:Key="Remember the information above">记住上述信息</s:String>
@@ -420,4 +436,6 @@
     <s:String x:Key="FieldRequired">必填</s:String>
     <s:String x:Key="RemoteAppPublishHint">请先在服务器上发布此应用，并授予当前用户访问权限。</s:String>
     <s:String x:Key="RemoteAppGuide">查看配置指南</s:String>
+    <s:String x:Key="DefaultRunnerLabel">默认运行器</s:String>
+    <s:String x:Key="BuiltInRunnerHint">此内置运行器无需额外配置。</s:String>
 </ResourceDictionary>

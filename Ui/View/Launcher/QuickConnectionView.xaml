@@ -28,11 +28,14 @@
 
 
             <DataTemplate x:Key="FluentQuickResult">
-                <Grid Height="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentLauncher.RowHeight)}" Margin="12,0">
+                <Grid Height="{Binding RelativeSource={RelativeSource Self}, Path=(view:FluentLauncher.RowHeight)}" Margin="18,0,12,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding Host}" ToolTip="{Binding Host}" Style="{StaticResource LauncherTitleText}" Margin="0,0,8,0"/>
-                    <TextBlock Grid.Column="1" Text="{Binding Protocol}" Style="{StaticResource LauncherSecondaryText}" Margin="0,0,4,0" MaxWidth="70"/>
-                    <Button Grid.Column="2" Tag="{Binding}" VerticalAlignment="Center" ToolTip="{DynamicResource Delete}" AutomationProperties.Name="{DynamicResource Delete}" Click="ButtonDeleteItem_OnClick">
+                    <Border Grid.Column="1" Style="{StaticResource LauncherBadge}" Margin="0,0,6,0"
+                            Visibility="{Binding Visibility, ElementName=DeleteHistory}">
+                        <TextBlock Text="{Binding Protocol}" Style="{StaticResource LauncherProtocol}"/>
+                    </Border>
+                    <Button x:Name="DeleteHistory" Grid.Column="2" Tag="{Binding}" VerticalAlignment="Center" ToolTip="{DynamicResource Delete}" AutomationProperties.Name="{DynamicResource Delete}" Click="ButtonDeleteItem_OnClick">
                         <Button.Style><Style TargetType="Button" BasedOn="{StaticResource LauncherIconButton}"><Style.Triggers><DataTrigger Binding="{Binding Protocol}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
                         <Path Width="10" Height="10" Data="M0,0 L10,10 M10,0 L0,10" StrokeThickness="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </Button>
@@ -72,7 +75,7 @@
                       SelectedItem="{Binding SelectedProtocol}"
                       ItemsSource="{Binding Protocols}">
                 <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                    <Setter Property="Margin" Value="8,6"/>
+                    <Setter Property="Margin" Value="16,7,12,7"/>
                     <Setter Property="MinWidth" Value="68"/>
                     <Setter Property="MaxWidth" Value="112"/>
                     <Setter Property="FontSize" Value="{DynamicResource GlobalFontSizeBody}"/>
@@ -89,6 +92,7 @@
                      Style="{StaticResource SearchBoxTbKeyWordStyle}"
                      Grid.Column="1" 
                      ></TextBox>
+            <Border Grid.ColumnSpan="2" Style="{StaticResource LauncherDivider}"/>
         </Grid>
 
         <ListBox x:Name="ListBoxHistory"

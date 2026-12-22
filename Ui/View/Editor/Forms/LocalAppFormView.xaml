@@ -3,22 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:fluent="clr-namespace:_1RM.View"
              xmlns:argument="clr-namespace:_1RM.View.Editor.Forms.Argument"
              xmlns:controls="clr-namespace:_1RM.Controls"
-             xmlns:system="clr-namespace:System;assembly=System.Runtime"
              xmlns:forms="clr-namespace:_1RM.View.Editor.Forms"
              xmlns:s="https://github.com/canton7/Stylet"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance forms:LocalAppFormViewModel}"
              d:DesignHeight="1450" d:DesignWidth="800">
-    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/></ResourceDictionary.MergedDictionaries>
-        <GridLength x:Key="RowHeight1">30</GridLength>
-        <GridLength x:Key="RowHeight2">20</GridLength>
-        <system:Double x:Key="InputHeight">30</system:Double>
-        <system:Double x:Key="WidthName">100</system:Double>
-        <system:Double x:Key="WidthKey">100</system:Double>
-        <system:Double x:Key="WidthValue">300</system:Double>
-    </ResourceDictionary></UserControl.Resources>
+    <UserControl.Resources>
+        <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/>
+    </UserControl.Resources>
     <StackPanel>
 
         <StackPanel>
@@ -27,15 +22,16 @@
                 <StackPanel Style="{StaticResource FluentFieldStack}">
                     <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource 'Exe path'}"></TextBlock>
                     <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                        <TextBox Tag="e.g. C:/vnc/viewer.exe or %VNC%/viewer.exe"
-                                 LostFocus="TextBoxExePath_OnLostFocus"
-                                 Text="{Binding ExePath, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                                 ></TextBox>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource FluentPageButton}" Margin="8,0,0,0"
+                                    VerticalAlignment="Top" Content="{DynamicResource Select}" Command="{Binding CmdSelectExePath}"/>
+                            <fluent:FluentValidatedField>
+                                <TextBox Tag="e.g. C:/vnc/viewer.exe or %VNC%/viewer.exe" LostFocus="TextBoxExePath_OnLostFocus"
+                                         Validation.ErrorTemplate="{x:Null}"
+                                         Text="{Binding ExePath, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
+                            </fluent:FluentValidatedField>
+                        </DockPanel>
                     </Grid>
-                    <Button Style="{StaticResource FluentPageButton}"
-                            Margin="5 0 0 0"
-                            Content="{DynamicResource Select}" 
-                            Command="{Binding CmdSelectExePath}"></Button>
                 </StackPanel>
             </Grid>
 
@@ -43,7 +39,7 @@
                 <StackPanel Style="{StaticResource FluentFieldStack}">
                     <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource 'Hosting'}"></TextBlock>
                     <CheckBox IsChecked="{Binding New.RunWithHosting}">
-                        <TextBlock Style="{StaticResource TextBlockBase}" Foreground="Red" Text="{DynamicResource 'Caution: some exe can not be hosted in RemoteX.'}" TextWrapping="Wrap"></TextBlock>
+                        <TextBlock Style="{StaticResource TextBlockBase}" Foreground="{DynamicResource FluentError}" Text="{DynamicResource 'Caution: some exe can not be hosted in RemoteX.'}" TextWrapping="Wrap"></TextBlock>
                     </CheckBox>
                 </StackPanel>
             </Grid>
@@ -59,108 +55,82 @@
             </StackPanel>
         </Grid>
 
-
         <StackPanel>
 
             <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'Connection Info'}"></TextBlock>
 
-            <StackPanel Orientation="Horizontal" MinHeight="{StaticResource InputHeight}"  Margin="0 0 0 15"
+            <StackPanel Style="{StaticResource FluentFieldStack}" Margin="0,0,0,12"
                         Visibility="{Binding RequiredHostName, Converter={StaticResource ConverterBool2Visible}}">
-                <Grid>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Hostname}"></TextBlock>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}"
-                               VerticalAlignment="Top"
-                               Opacity="0.5" FontSize="{DynamicResource GlobalFontSizeSmall}" Margin="0 25 30 0"
-                               Text="%1RM_HOSTNAME%"></TextBlock>
-                </Grid>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Hostname}"/>
+                    <TextBlock Text="%1RM_HOSTNAME%" FontSize="{DynamicResource GlobalFontSizeSmall}" Foreground="{DynamicResource FluentMuted}" Margin="0,0,8,4"/>
+                </StackPanel>
                 <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                             Tag="{Binding HintHostName}"
-                             Height="{StaticResource InputHeight}" 
-                    ></TextBox>
+                    <fluent:FluentValidatedField>
+                        <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
+                             Tag="{Binding HintHostName}" Validation.ErrorTemplate="{x:Null}"/>
+                    </fluent:FluentValidatedField>
                 </Grid>
             </StackPanel>
 
-
-            <StackPanel Orientation="Horizontal" MinHeight="{StaticResource InputHeight}"  Margin="0 0 0 15"
+            <StackPanel Style="{StaticResource FluentFieldStack}" Margin="0,0,0,12"
                         Visibility="{Binding RequiredPort, Converter={StaticResource ConverterBool2Visible}}">
-                <Grid>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Port}"></TextBlock>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}"
-                               VerticalAlignment="Top"
-                               Opacity="0.5" FontSize="{DynamicResource GlobalFontSizeSmall}" Margin="0 25 30 0" 
-                               Text="%1RM_PORT%"></TextBlock>
-                </Grid>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Port}"/>
+                    <TextBlock Text="%1RM_PORT%" FontSize="{DynamicResource GlobalFontSizeSmall}" Foreground="{DynamicResource FluentMuted}" Margin="0,0,8,4"/>
+                </StackPanel>
                 <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <TextBox Text="{Binding Port, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                             Tag="{Binding HintPort}"
-                             Height="{StaticResource InputHeight}" 
-                    ></TextBox>
+                    <fluent:FluentValidatedField>
+                        <TextBox Text="{Binding Port, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
+                             Tag="{Binding HintPort}" Validation.ErrorTemplate="{x:Null}"/>
+                    </fluent:FluentValidatedField>
                 </Grid>
             </StackPanel>
 
-
-            <StackPanel Orientation="Horizontal" MinHeight="{StaticResource InputHeight}"  Margin="0 0 0 15"
+            <StackPanel Style="{StaticResource FluentFieldStack}" Margin="0,0,0,12"
                         Visibility="{Binding RequiredUserName, Converter={StaticResource ConverterBool2Visible}}">
-                <Grid>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource User}"></TextBlock>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}"
-                               VerticalAlignment="Top"
-                               Opacity="0.5" FontSize="{DynamicResource GlobalFontSizeSmall}" Margin="0 25 30 0" 
-                               Text="%1RM_USERNAME%"></TextBlock>
-                </Grid>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource User}"/>
+                    <TextBlock Text="%1RM_USERNAME%" FontSize="{DynamicResource GlobalFontSizeSmall}" Foreground="{DynamicResource FluentMuted}" Margin="0,0,8,4"/>
+                </StackPanel>
                 <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                             Tag="{Binding HintUserName}"
-                             Height="{StaticResource InputHeight}" 
-                    ></TextBox>
+                    <fluent:FluentValidatedField>
+                        <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
+                             Tag="{Binding HintUserName}" Validation.ErrorTemplate="{x:Null}"/>
+                    </fluent:FluentValidatedField>
                 </Grid>
             </StackPanel>
 
-
-            <StackPanel Orientation="Horizontal" MinHeight="{StaticResource InputHeight}" Margin="0 0 0 15" 
+            <StackPanel Style="{StaticResource FluentFieldStack}" Margin="0,0,0,12"
                         Visibility="{Binding RequiredPassword, Converter={StaticResource ConverterBool2Visible}}">
-                <Grid>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Password}"></TextBlock>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}"
-                               VerticalAlignment="Top"
-                               Opacity="0.5" FontSize="{DynamicResource GlobalFontSizeSmall}" Margin="0 25 30 0" 
-                               Text="%1RM_PASSWORD%"></TextBlock>
-                </Grid>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Password}"/>
+                    <TextBlock Text="%1RM_PASSWORD%" FontSize="{DynamicResource GlobalFontSizeSmall}" Foreground="{DynamicResource FluentMuted}" Margin="0,0,8,4"/>
+                </StackPanel>
                 <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <controls:PasswordInput Height="{StaticResource InputHeight}" 
-                                            Tag="{Binding HintPassword}"
-                                            Password="{Binding Password, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                                            />
+                    <fluent:FluentValidatedField>
+                        <controls:PasswordInput Tag="{Binding HintPassword}"
+                                            Password="{Binding Password, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}" Validation.ErrorTemplate="{x:Null}"/>
+                    </fluent:FluentValidatedField>
                 </Grid>
             </StackPanel>
 
-
-
-
-            <StackPanel Orientation="Horizontal" MinHeight="{StaticResource InputHeight}" Margin="0 0 0 15" 
+            <StackPanel Style="{StaticResource FluentFieldStack}" Margin="0,0,0,12"
                         Visibility="{Binding RequiredPrivateKey, Converter={StaticResource ConverterBool2Visible}}">
-                <Grid>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource 'Private key'}"></TextBlock>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}"
-                               VerticalAlignment="Top"
-                               Opacity="0.5" FontSize="{DynamicResource GlobalFontSizeSmall}" Margin="0 25 30 0" 
-                               Text="%1RM_PRIVATE_KEY_PATH%"></TextBlock>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource 'Private key'}"/>
+                    <TextBlock Text="%1RM_PRIVATE_KEY_PATH%" FontSize="{DynamicResource GlobalFontSizeSmall}" Foreground="{DynamicResource FluentMuted}" Margin="0,0,8,4"/>
+                </StackPanel>
+                <Grid Style="{StaticResource FluentEditorRowGridInput}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource FluentPageButton}" Margin="8,0,0,0"
+                                Content="{DynamicResource Select}" Click="ButtonOpenPrivateKey_OnClick"/>
+                        <TextBox Name="TbPrivateKey" Text="{Binding PrivateKey}" Tag="{Binding HintPrivateKey}"/>
+                    </DockPanel>
                 </Grid>
-                <Grid Style="{StaticResource FluentEditorRowGridInput}" Height="{StaticResource InputHeight}">
-                    <TextBox Name="TbPrivateKey" Text="{Binding PrivateKey}" 
-                             Tag="{Binding HintPrivateKey}"></TextBox>
-                </Grid>
-                <Button Style="{StaticResource FluentPageButton}"
-                        Margin="5"
-                        Content="{DynamicResource Select}" 
-                        Click="ButtonOpenPrivateKey_OnClick" 
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Stretch">
-                </Button>
             </StackPanel>
 
-            <ContentControl s:View.Model="{Binding AlternativeCredentialListViewModel}">
+            <ContentControl s:View.Model="{Binding AlternativeCredentialListViewModel}" HorizontalContentAlignment="Stretch">
                 <ContentControl.Style>
                     <Style TargetType="ContentControl">
                         <Style.Triggers>

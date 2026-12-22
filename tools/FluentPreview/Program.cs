@@ -17,6 +17,8 @@ using System.Xml.Linq;
 using _1RM;
 using _1RM.Service;
 using _1RM.View;
+using _1RM.Model.Protocol;
+using _1RM.View.Editor.Forms.Argument;
 
 partial class Program
 {
@@ -48,6 +50,15 @@ partial class Program
         public ICommand CmdCancel { get; } = new NoOpCommand();
         public ICommand CmdQuit { get; } = new NoOpCommand();
     }
+    public class RunnerFixture
+    {
+        public string[] Protocols { get; } = { "VNC", "SSH", "Telnet", "Serial", "SFTP", "FTP" };
+        public string SelectedProtocol { get; set; } = "FTP";
+        public _1RM.Model.ProtocolRunner.Default.InternalDefaultRunner[] Runners { get; } = { new("FTP") { Name = "Built-in FTP" } };
+        public _1RM.Model.ProtocolRunner.Default.InternalDefaultRunner SelectedRunner { get; set; }
+        public RunnerFixture() => SelectedRunner = Runners[0];
+    }
+
     public class QuickFixture
     {
         public string Filter { get; set; } = "";
@@ -158,6 +169,21 @@ partial class Program
         var appearance = Activator.CreateInstance(type, config)!;
         IoC.GetByType = (t, key) => t == type ? appearance : t == typeof(ConfigurationService) ? config : null;
         var forms = Environment.GetCommandLineArgs().Contains("--forms");
+        if (Environment.GetCommandLineArgs().Contains("--arguments"))
+        {
+            _1RM.Utils.UnSafeStringEncipher.Init("RemoteX.UnitTests.NonProduction");
+            IoC.GetByType = (t, key) => t == type ? appearance : t == typeof(ConfigurationService) ? config
+                : t == typeof(Shawn.Utils.Interface.ILanguageService) ? languages : null;
+            languages.SetLanguage("zh-cn");
+            foreach (var dark in new[] { false, true })
+            {
+                cfg.Theme.ColorMode = dark ? "Dark" : "Light";
+                RenderArguments(800, dark, type);
+                RenderArguments(360, dark, type);
+            }
+            ((IDisposable)appearance).Dispose();
+            return;
+        }
         if (forms || Environment.GetCommandLineArgs().Contains("--editor"))
         {
             IoC.GetByType = (t, key) => t == type ? appearance : t == typeof(ConfigurationService) ? config
@@ -232,6 +258,16 @@ partial class Program
                     if (!double.IsNaN(panel.Width) || panel.BorderThickness != new Thickness(1))
                         throw new InvalidOperationException("Compiled credential panel did not apply Fluent styling.");
                 }, heightOverride: 280);
+            }
+            ((IDisposable)appearance).Dispose(); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--runners"))
+        {
+            foreach (var dark in new[] { false, true })
+            foreach (var width in new[] { 760, 380 })
+            {
+                var page = new _1RM.View.Settings.ProtocolConfig.ProtocolRunnerSettingsPageView { DataContext = new RunnerFixture() };
+                Render(page, "Protocol-Runners", width, dark, type, heightOverride: 400);
             }
             ((IDisposable)appearance).Dispose(); return;
         }
@@ -601,6 +637,66 @@ partial class Program
             fixture.CheckActionBounds();
         });
     }
+    static void RenderArguments(int width, bool dark, Type service)
+    {
+        var app = new LocalApp { DisplayName = "演示应用", ExePath = @"C:\Apps\demo.exe", Address = "demo.example" };
+        var form = new _1RM.View.Editor.Forms.LocalAppFormView();
+        var alternate = new _1RM.View.Editor.Forms.AlternativeCredential.AlternativeCredentialListView();
+        alternate.InitializeComponent();
+        var slot = ((StackPanel)form.Content).Children.OfType<StackPanel>()
+            .SelectMany(panel => panel.Children.OfType<ContentControl>())
+            .Single(c => BindingOperations.GetBinding(c, Stylet.Xaml.View.ModelProperty)?.Path.Path == "AlternativeCredentialListViewModel");
+        BindingOperations.ClearBinding(slot, Stylet.Xaml.View.ModelProperty);
+        alternate.DataContext = new { New = app };
+        slot.Content = alternate;
+        var args = ((StackPanel)form.Content).Children.OfType<ArgumentListControl>().Single();
+        var model = new _1RM.View.Editor.Forms.LocalAppFormViewModel(app);
+        form.DataContext = model;
+        var editor = new _1RM.View.Editor.ServerEditorPageView();
+        editor.InitializeComponent();
+        editor.DataContext = new { IsEditMode = true, CmdEditArgument = new NoOpCommand(), CmdToggleEditMode = new NoOpCommand() };
+        editor.Content = new Border { Background = Brushes.Transparent, Padding = new Thickness(16), Child = form };
+        ((Border)editor.Content).SetResourceReference(Border.BackgroundProperty, "FluentSurface");
+        var size = width < 720 ? 16 : 13;
+        Render(editor, "Editor-AppEmpty", width, dark, service, size, () => {
+            if (((TextBlock)args.FindName("EmptyMessage")).Visibility != Visibility.Visible)
+                throw new InvalidOperationException("Missing empty state.");
+        }, width < 720 ? 830 : 560);
+        app.ArgumentList.Add(new AppArgument { Name="服务器", Key="--host", AddBlankAfterKey=true, Value="demo.example" });
+        app.ArgumentList.Add(new AppArgument { Name="端口", Key="-p", AddBlankAfterKey=true, Type=AppArgumentType.Int, Value="2222" });
+        app.ArgumentList.Add(new AppArgument { Name="模式", Key="--mode=", Type=AppArgumentType.Selection,
+            Selections = new() { ["auto"]="自动", ["manual"]="手动" }, Value="auto" });
+        app.ArgumentList.Add(new AppArgument { Name="密钥", Key="--token=", Type=AppArgumentType.Secret, Value="fake-secret" });
+        Render(editor, "Editor-AppArguments", width, dark, service, size, () => {
+            var preview = (TextBox)args.FindName("CommandPreview");
+            if (preview.Text.Contains("fake-secret") || !preview.Text.Contains("******") || !preview.Text.Contains("2222"))
+                throw new InvalidOperationException("Incorrect or unmasked command preview.");
+            if (preview.TranslatePoint(new Point(0, preview.ActualHeight), editor).Y > editor.ActualHeight)
+                throw new InvalidOperationException("Clipped preview.");
+        }, width < 720 ? 1320 : 820);
+        editor.DataContext = new { IsEditMode = false, CmdEditArgument = new NoOpCommand(), CmdToggleEditMode = new NoOpCommand() };
+        app.ArgumentList.Clear();
+        app.ArgumentList.Add(new AppArgument { Name="配置文件", Key="--config=", Type=AppArgumentType.File, Value="demo.ini" });
+        app.ArgumentList.Add(new AppArgument { Name="调试", Key="--debug", Type=AppArgumentType.Flag, Value="1", Description="详细日志" });
+        app.ArgumentList.Add(new AppArgument { Name="缩放比例", Key="--scale=", Type=AppArgumentType.Float, Value="1.2" });
+        app.ArgumentList.Add(new AppArgument { Name="主题", Key="--theme=", Type=AppArgumentType.Const, Value="system" });
+        Render(editor, "Editor-AppValues", width, dark, service, size, () => {
+            var preview = (TextBox)args.FindName("CommandPreview");
+            if (!preview.Text.Contains("--debug") || !preview.Text.Contains("demo.ini"))
+                throw new InvalidOperationException("Preview did not follow the parameter list.");
+        }, width < 720 ? 1180 : 820);
+        var dialog = new ArgumentEditView();
+        dialog.InitializeComponent();
+        var body = (FrameworkElement)dialog.Content;
+        dialog.Content = null;
+        body.Resources.MergedDictionaries.Add(dialog.Resources);
+        body.DataContext = new ArgumentEditViewModel(app, new(), new AppArgument {
+            Name="模式", Key="--mode=", Type=AppArgumentType.Selection, Selections = new() { ["auto"]="自动", ["manual"]="手动" }
+        });
+        Render(body, "Dialog-ArgumentEdit", Math.Min(width,480), dark, service, size, heightOverride: 710, bodyMaxHeight: 620);
+        dialog.Close();
+    }
+
     static void RenderEditor(int width, bool dark, Type service)
     {
         var editor = new _1RM.View.Editor.ServerEditorPageView();

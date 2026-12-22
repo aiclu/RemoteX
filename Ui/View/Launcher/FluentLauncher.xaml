@@ -21,6 +21,25 @@
     <Style x:Key="LauncherTitleText" TargetType="TextBlock" BasedOn="{StaticResource LauncherText}">
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
+    <Style x:Key="LauncherBadge" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource FluentCanvas}"/>
+        <Setter Property="Padding" Value="7,1"/>
+        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="MaxWidth" Value="100"/>
+    </Style>
+    <Style x:Key="LauncherProtocol" TargetType="TextBlock" BasedOn="{StaticResource LauncherSecondaryText}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+    </Style>
+    <Style x:Key="LauncherDivider" TargetType="Border">
+        <Setter Property="Margin" Value="16,0"/>
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+        <Setter Property="Background" Value="{DynamicResource FluentStroke}"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
     <ControlTemplate x:Key="LauncherButtonTemplate" TargetType="Button">
             <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="4" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -43,8 +62,8 @@
     </Style>
     <ControlTemplate x:Key="LauncherItemTemplate" TargetType="ListBoxItem">
         <Grid Background="Transparent" SnapsToDevicePixels="True" view:FluentLauncher.RowSelected="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}}">
-            <Border x:Name="Surface" Margin="4,1" CornerRadius="6" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"/>
-            <Border x:Name="SelectionIndicator" Width="3" Margin="4,9,0,9" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource FluentAccent}" Visibility="Collapsed"/>
+            <Border x:Name="Surface" Margin="6,1" CornerRadius="8" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"/>
+            <Border x:Name="SelectionIndicator" Width="3" Margin="6,11,0,11" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource FluentAccent}" Visibility="Collapsed"/>
             <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
         </Grid>
         <ControlTemplate.Triggers>
@@ -57,23 +76,22 @@
     <ControlTemplate x:Key="LauncherSearchTemplate" TargetType="TextBox">
         <Grid Margin="0,4">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <Path x:Name="SearchIcon" Margin="12,0,10,0" Width="16" Height="16" Stretch="Uniform" Data="M7,0.75 A6.25,6.25 0 1 1 6.99,0.75 M11.5,11.5 L16,16" StrokeThickness="1.5" Stroke="{DynamicResource FluentMuted}" VerticalAlignment="Center"/>
+            <Path x:Name="SearchIcon" Margin="16,0,12,0" Width="16" Height="16" Stretch="Uniform" Data="M7,0.75 A6.25,6.25 0 1 1 6.99,0.75 M11.5,11.5 L16,16" StrokeThickness="1.5" Stroke="{DynamicResource FluentMuted}" VerticalAlignment="Center"/>
             <Grid Grid.Column="1" Margin="0,0,8,0">
-                <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Foreground="{DynamicResource FluentMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed" IsHitTestVisible="False"/>
+                <TextBlock x:Name="Hint" Margin="2,0" Text="{TemplateBinding Tag}" Foreground="{DynamicResource FluentMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed" IsHitTestVisible="False"/>
                 <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
             </Grid>
-            <TextBlock x:Name="Shortcut" Grid.Column="2" Margin="0,0,12,0" Text="{DynamicResource FluentLauncherQuickHint}" Style="{StaticResource LauncherSecondaryText}" IsHitTestVisible="False"/>
-            <Border x:Name="FocusLine" Grid.ColumnSpan="3" Height="1" VerticalAlignment="Bottom" Background="{DynamicResource FluentAccent}" Visibility="Collapsed"/>
+            <TextBlock x:Name="Shortcut" Grid.Column="2" Margin="0,0,16,0" Text="{DynamicResource FluentLauncherQuickHint}" Style="{StaticResource LauncherSecondaryText}" IsHitTestVisible="False"/>
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible"/></Trigger>
-            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="FocusLine" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="SearchIcon" Property="Stroke" Value="{DynamicResource FluentAccent}"/></Trigger>
             <Trigger Property="view:FluentLauncher.QuickMode" Value="True"><Setter TargetName="SearchIcon" Property="Visibility" Value="Collapsed"/><Setter TargetName="Shortcut" Property="Visibility" Value="Collapsed"/></Trigger>
             <Trigger Property="view:FluentLauncher.Compact" Value="True"><Setter TargetName="Shortcut" Property="Visibility" Value="Collapsed"/></Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
     <Style x:Key="LauncherShell" TargetType="Border">
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
         <Setter Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.16"/></Setter.Value></Setter>
     </Style>

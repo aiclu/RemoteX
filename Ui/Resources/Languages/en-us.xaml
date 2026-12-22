@@ -306,6 +306,22 @@
     <s:String x:Key="Automatically focus on the content when selecting a tab">Automatically focus on the content when selecting a tab</s:String>
     <s:String x:Key="Copy the port along with the address when copying">Copy the port along with the address when copying</s:String>
     <s:String x:Key="TerminalCopyOnSelect">Automatically copy selected text in the terminal</s:String>
+    <s:String x:Key="AddArgument">Add argument</s:String>
+    <s:String x:Key="NoArguments">No command-line arguments</s:String>
+    <s:String x:Key="ArgumentValue">Value</s:String>
+    <s:String x:Key="ArgumentActions">Actions</s:String>
+    <s:String x:Key="CommandPreview">Command preview</s:String>
+    <s:String x:Key="ArgumentMoveUp">Move up</s:String>
+    <s:String x:Key="ArgumentMoveDown">Move down</s:String>
+    <s:String x:Key="AddAlternative">Add alternative</s:String>
+    <s:String x:Key="ArgumentTypeNormal">Text</s:String>
+    <s:String x:Key="ArgumentTypeInt">Integer</s:String>
+    <s:String x:Key="ArgumentTypeFloat">Decimal</s:String>
+    <s:String x:Key="ArgumentTypeFile">File</s:String>
+    <s:String x:Key="ArgumentTypeSecret">Secret</s:String>
+    <s:String x:Key="ArgumentTypeFlag">Flag</s:String>
+    <s:String x:Key="ArgumentTypeSelection">Selection</s:String>
+    <s:String x:Key="ArgumentTypeConst">Constant</s:String>
     <s:String x:Key="Place the close button on the left side to prevent accidental touches">Place the close button on the left side to prevent accidental touches</s:String>
     <s:String x:Key="Ask for password when open connect">Ask for password when open connect</s:String>
     <s:String x:Key="Remember the information above">Remember the information above</s:String>
@@ -420,4 +436,6 @@
     <s:String x:Key="FieldRequired">Required</s:String>
     <s:String x:Key="RemoteAppPublishHint">Publish the app on the server and grant the current user access before connecting.</s:String>
     <s:String x:Key="RemoteAppGuide">View setup guide</s:String>
+    <s:String x:Key="DefaultRunnerLabel">Default runner</s:String>
+    <s:String x:Key="BuiltInRunnerHint">This built-in runner needs no additional configuration.</s:String>
 </ResourceDictionary>

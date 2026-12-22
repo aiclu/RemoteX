@@ -309,6 +309,22 @@ Use vertical lines to separate descriptions;Используйте вертик�
 Automatically focus on the content when selecting a tab;Автоматически фокусироваться на содержимом при выборе вкладки
 Copy the port along with the address when copying;Копировать порт вместе с адресом при копировании
 TerminalCopyOnSelect;Автоматически копировать выделенный в терминале текст
+AddArgument;Добавить аргумент
+NoArguments;Нет аргументов командной строки
+ArgumentValue;Значение
+ArgumentActions;Действия
+CommandPreview;Предпросмотр команды
+ArgumentMoveUp;Переместить вверх
+ArgumentMoveDown;Переместить вниз
+AddAlternative;Добавить альтернативу
+ArgumentTypeNormal;Текст
+ArgumentTypeInt;Целое число
+ArgumentTypeFloat;Дробное число
+ArgumentTypeFile;Файл
+ArgumentTypeSecret;Секретное значение
+ArgumentTypeFlag;Флаг
+ArgumentTypeSelection;Выбор
+ArgumentTypeConst;Константа
 Place the close button on the left side to prevent accidental touches;Разместите кнопку закрытия слева, чтобы предотвратить случайные нажатия.
 Ask for password when open connect;Запросить пароль при открытии подключения
 Remember the information above;Помните информацию выше
@@ -403,3 +419,5 @@ RdpExpectedInteger;Введите целое число для параметр�
 FieldRequired;Обязательно
 RemoteAppPublishHint;Опубликуйте приложение на сервере и предоставьте текущему пользователю доступ.
 RemoteAppGuide;Руководство по настройке
+DefaultRunnerLabel;Обработчик по умолчанию
+BuiltInRunnerHint;Для этого встроенного обработчика дополнительные настройки не требуются.

@@ -309,6 +309,22 @@ Use vertical lines to separate descriptions;Użyj pionowych linii, aby oddzieli�
 Automatically focus on the content when selecting a tab;Automatyczne ustawienie focusa po wybraniu karty
 Copy the port along with the address when copying;Podczas kopiowania skopiuj adres z portem
 TerminalCopyOnSelect;Automatycznie kopiuj tekst zaznaczony w terminalu
+AddArgument;Dodaj argument
+NoArguments;Brak argumentów wiersza poleceń
+ArgumentValue;Wartość
+ArgumentActions;Akcje
+CommandPreview;Podgląd polecenia
+ArgumentMoveUp;Przenieś w górę
+ArgumentMoveDown;Przenieś w dół
+AddAlternative;Dodaj alternatywę
+ArgumentTypeNormal;Tekst
+ArgumentTypeInt;Liczba całkowita
+ArgumentTypeFloat;Liczba dziesiętna
+ArgumentTypeFile;Plik
+ArgumentTypeSecret;Wartość poufna
+ArgumentTypeFlag;Flaga
+ArgumentTypeSelection;Wybór
+ArgumentTypeConst;Stała
 Place the close button on the left side to prevent accidental touches;Umieść przycisk zamykania po lewej stronie, aby zapobiec przypadkowym dotknięciom
 Ask for password when open connect;Zapytaj o hasło przy otwieraniu połączenia
 Remember the information above;Zapamiętaj powyższe informacje
@@ -403,3 +419,5 @@ RdpExpectedInteger;Wprowadź liczbę całkowitą dla parametru {0}.
 FieldRequired;Wymagane
 RemoteAppPublishHint;Opublikuj aplikację na serwerze i przyznaj dostęp bieżącemu użytkownikowi.
 RemoteAppGuide;Zobacz instrukcję konfiguracji
+DefaultRunnerLabel;Domyślny program uruchamiający
+BuiltInRunnerHint;Ten wbudowany program nie wymaga dodatkowej konfiguracji.

@@ -68,6 +68,7 @@ namespace _1RM.View.Editor.Forms
                 {
                     New.ExePath = value;
                     RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(Demo));
                 }
             }
         }

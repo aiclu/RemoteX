@@ -1,195 +1,116 @@
 ﻿<styles:WindowChromeBase x:Class="_1RM.View.Editor.Forms.Argument.ArgumentEditView"
- xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:styles="clr-namespace:Shawn.Utils.WpfResources.Theme.Styles;assembly=Shawn.Utils.WpfResources" xmlns:Argument="clr-namespace:_1RM.View.Editor.Forms.Argument" mc:Ignorable="d" ShowInTaskbar="False" SizeToContent="WidthAndHeight" WindowStyle="None" Background="Transparent" MaxWidth="1800" AllowsTransparency="True" d:DataContext="{d:DesignInstance Argument:ArgumentEditViewModel}" xmlns:fluent="clr-namespace:_1RM.View" fluent:FluentPage.Scope="True" fluent:FluentWindowBounds.Enabled="True">
-  <Window.Resources>
-    <ResourceDictionary>
-      <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentDialogs.xaml" />
-      </ResourceDictionary.MergedDictionaries>
-      <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-        <Setter Property="VerticalAlignment" Value="Center"></Setter>
-        <Setter Property="HorizontalAlignment" Value="Right"></Setter>
-        <Setter Property="TextWrapping" Value="Wrap"></Setter>
-        <Setter Property="Margin" Value="15 0 0 0"></Setter>
-        <Setter Property="Width" Value="100"></Setter>
-        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-        <Style.Triggers>
-          <Trigger Property="fluent:FluentPage.Narrow" Value="True">
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="TextAlignment" Value="Left" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Width" Value="Auto" />
-          </Trigger>
-        </Style.Triggers>
-      </Style>
-      <Style TargetType="TextBox" BasedOn="{StaticResource TextBoxAccentStyle}">
-        <Setter Property="Height" Value="26"></Setter>
-        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-        <Setter Property="MinHeight" Value="32" />
-      </Style>
-      <Style TargetType="PasswordBox" BasedOn="{StaticResource PasswordBoxAccentStyle}">
-        <Setter Property="Height" Value="26"></Setter>
-        <Setter Property="Foreground" Value="{DynamicResource FluentText}" />
-        <Setter Property="MinHeight" Value="32" />
-      </Style>
-      <Style TargetType="CheckBox" BasedOn="{StaticResource CheckBoxAccentStyle}">
-        <Setter Property="Margin" Value="10 0 0 0"></Setter>
-      </Style>
-      <Style x:Key="ErrorTip" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-        <Setter Property="TextWrapping" Value="WrapWithOverflow"></Setter>
-        <Setter Property="Margin" Value="0 3 0 0"></Setter>
-        <Setter Property="Foreground" Value="Red"></Setter>
-      </Style>
-    </ResourceDictionary>
-  </Window.Resources>
-  <Border Background="{DynamicResource PrimaryMidBrush}" BorderBrush="{DynamicResource PrimaryLightBrush}" BorderThickness="1" CornerRadius="{StaticResource DefaultCornerRadius}" ClipToBounds="True">
-    <Grid IsSharedSizeScope="True">
-      <HeaderedContentControl Style="{StaticResource FluentDialogFrame}">
-        <HeaderedContentControl.Header>
-          <StackPanel Margin="0 0 0 20" Orientation="Horizontal" HorizontalAlignment="Center">
-            <Button Command="{Binding CmdSave}" Content="{DynamicResource Save}" MinWidth="100" Margin="10 0"></Button>
-            <Button Command="{Binding CmdCancel}" Content="{DynamicResource Cancel}" MinWidth="100" Margin="10 0"></Button>
-          </StackPanel>
-        </HeaderedContentControl.Header>
-        <StackPanel Margin="20 0">
-          <TextBlock Text="{DynamicResource 'Cmd parameter'}" Margin="15" FontSize="{DynamicResource GlobalFontSizeSubtitle}" Height="30" HorizontalAlignment="Left" Width="Auto"></TextBlock>
-          <StackPanel>
-            <Grid Margin="0 0 0 20" fluent:FluentFieldLayout.FlattenRows="True">
-              <Grid.Style>
-                <Style TargetType="Grid">
-                  <Style.Triggers>
-                    <Trigger Property="fluent:FluentPage.Narrow" Value="True">
-                      <Setter Property="fluent:FluentFieldLayout.Enabled" Value="True" />
-                    </Trigger>
-                  </Style.Triggers>
-                </Style>
-              </Grid.Style>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="A"></ColumnDefinition>
-                <ColumnDefinition Width="280" SharedSizeGroup="B"></ColumnDefinition>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="C"></ColumnDefinition>
-              </Grid.ColumnDefinitions>
-              <TextBlock Grid.Column="0" Text="{DynamicResource Type}"></TextBlock>
-              <ComboBox Grid.Row="0" Grid.Column="1" SelectedItem="{Binding Type}" ItemsSource="{Binding ArgumentTypes}" />
-            </Grid>
-            <Grid Margin="0 0 0 20" fluent:FluentFieldLayout.FlattenRows="True">
-              <Grid.Style>
-                <Style TargetType="Grid">
-                  <Style.Triggers>
-                    <Trigger Property="fluent:FluentPage.Narrow" Value="True">
-                      <Setter Property="fluent:FluentFieldLayout.Enabled" Value="True" />
-                    </Trigger>
-                  </Style.Triggers>
-                </Style>
-              </Grid.Style>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="A"></ColumnDefinition>
-                <ColumnDefinition Width="280" SharedSizeGroup="B"></ColumnDefinition>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="C"></ColumnDefinition>
-              </Grid.ColumnDefinitions>
-              <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Name}"></TextBlock>
-              <TextBox Grid.Column="1" Name="TbName" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}" Validation.ErrorTemplate="{StaticResource ErrorTemplate}" />
-            </Grid>
-            <Grid Margin="0 0 0 20" fluent:FluentFieldLayout.FlattenRows="True">
-              <Grid.Style>
-                <Style TargetType="Grid">
-                  <Style.Triggers>
-                    <Trigger Property="fluent:FluentPage.Narrow" Value="True">
-                      <Setter Property="fluent:FluentFieldLayout.Enabled" Value="True" />
-                    </Trigger>
-                  </Style.Triggers>
-                </Style>
-              </Grid.Style>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="A"></ColumnDefinition>
-                <ColumnDefinition Width="280" SharedSizeGroup="B"></ColumnDefinition>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="C"></ColumnDefinition>
-              </Grid.ColumnDefinitions>
-              <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Prefix}"></TextBlock>
-              <TextBox Name="TbKey" Grid.Column="1" Text="{Binding Key, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}" Validation.ErrorTemplate="{StaticResource ErrorTemplate}" />
-            </Grid>
-            <Grid Margin="0 0 0 20">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="A"></ColumnDefinition>
-                <ColumnDefinition Width="280" SharedSizeGroup="B"></ColumnDefinition>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="C"></ColumnDefinition>
-              </Grid.ColumnDefinitions>
-              <CheckBox Grid.Column="1" IsChecked="{Binding New.AddBlankAfterKey}" Margin="0" Content="{DynamicResource 'append blank after prefix'}"></CheckBox>
-            </Grid>
-            <Grid Margin="0 0 0 20" Visibility="{Binding IsNullableVisibility}">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="A"></ColumnDefinition>
-                <ColumnDefinition Width="280" SharedSizeGroup="B"></ColumnDefinition>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="C"></ColumnDefinition>
-              </Grid.ColumnDefinitions>
-              <CheckBox Grid.Column="1" IsChecked="{Binding New.AddBlankAfterValue}" Margin="0" Content="{DynamicResource 'append blank after value'}"></CheckBox>
-            </Grid>
-            <Grid Margin="0 0 0 20" Visibility="{Binding IsNullableVisibility}">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="A"></ColumnDefinition>
-                <ColumnDefinition Width="280" SharedSizeGroup="B"></ColumnDefinition>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="C"></ColumnDefinition>
-              </Grid.ColumnDefinitions>
-              <Grid Grid.Row="0" Grid.Column="1">
-                <CheckBox IsChecked="{Binding New.IsNullable}" Content="{DynamicResource Nullable}" Margin="0"></CheckBox>
-              </Grid>
-            </Grid>
-            <Grid Margin="0 0 0 20" fluent:FluentFieldLayout.FlattenRows="True">
-              <Grid.Style>
-                <Style TargetType="Grid">
-                  <Style.Triggers>
-                    <Trigger Property="fluent:FluentPage.Narrow" Value="True">
-                      <Setter Property="fluent:FluentFieldLayout.Enabled" Value="True" />
-                    </Trigger>
-                  </Style.Triggers>
-                </Style>
-              </Grid.Style>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="A"></ColumnDefinition>
-                <ColumnDefinition Width="280" SharedSizeGroup="B"></ColumnDefinition>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="C"></ColumnDefinition>
-              </Grid.ColumnDefinitions>
-              <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Description}"></TextBlock>
-              <TextBox Grid.Column="1" Text="{Binding New.Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}" Validation.ErrorTemplate="{StaticResource ErrorTemplate}" />
-            </Grid>
-            <Grid Margin="0 0 0 20" Visibility="{Binding IsConst, Converter={StaticResource ConverterBool2Visible}}" fluent:FluentFieldLayout.FlattenRows="True">
-              <Grid.Style>
-                <Style TargetType="Grid">
-                  <Style.Triggers>
-                    <Trigger Property="fluent:FluentPage.Narrow" Value="True">
-                      <Setter Property="fluent:FluentFieldLayout.Enabled" Value="True" />
-                    </Trigger>
-                  </Style.Triggers>
-                </Style>
-              </Grid.Style>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="A"></ColumnDefinition>
-                <ColumnDefinition Width="280" SharedSizeGroup="B"></ColumnDefinition>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="C"></ColumnDefinition>
-              </Grid.ColumnDefinitions>
-              <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource 'Const value'}"></TextBlock>
-              <TextBox Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}" />
-            </Grid>
-            <Grid Visibility="{Binding SelectionsVisibility}" Margin="0 0 0 20" fluent:FluentFieldLayout.FlattenRows="True">
-              <Grid.Style>
-                <Style TargetType="Grid">
-                  <Style.Triggers>
-                    <Trigger Property="fluent:FluentPage.Narrow" Value="True">
-                      <Setter Property="fluent:FluentFieldLayout.Enabled" Value="True" />
-                    </Trigger>
-                  </Style.Triggers>
-                </Style>
-              </Grid.Style>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="A"></ColumnDefinition>
-                <ColumnDefinition Width="280" SharedSizeGroup="B"></ColumnDefinition>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="C"></ColumnDefinition>
-              </Grid.ColumnDefinitions>
-              <TextBlock Grid.Column="0" Text="{DynamicResource Selections}"></TextBlock>
-              <TextBox Grid.Column="1" Text="{Binding Selections, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}" Validation.ErrorTemplate="{StaticResource ErrorTemplate}" Height="80" AcceptsReturn="True" VerticalContentAlignment="Top" HorizontalScrollBarVisibility="Auto" InputMethod.IsInputMethodEnabled="False" InputScope="Number" Tag="{Binding SelectionsTag}"></TextBox>
-            </Grid>
-          </StackPanel>
-        </StackPanel>
-      </HeaderedContentControl>
-    </Grid>
-  </Border>
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:styles="clr-namespace:Shawn.Utils.WpfResources.Theme.Styles;assembly=Shawn.Utils.WpfResources"
+    xmlns:protocol="clr-namespace:_1RM.Model.Protocol"
+    xmlns:fluent="clr-namespace:_1RM.View"
+    ShowInTaskbar="False" Width="480" SizeToContent="Height" WindowStyle="None" Background="Transparent"
+    AllowsTransparency="True" fluent:FluentPage.Scope="True" fluent:FluentWindowBounds.Enabled="True">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentDialogs.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="ArgumentLabel" TargetType="TextBlock" BasedOn="{StaticResource FluentDialogText}">
+                <Setter Property="Margin" Value="0,12,0,4"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+            </Style>
+            <DataTemplate x:Key="ArgumentTypeLabel">
+                <TextBlock>
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource FluentDialogText}">
+                            <Setter Property="Text" Value="{Binding}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding}" Value="{x:Static protocol:AppArgumentType.Normal}">
+                                    <Setter Property="Text" Value="{DynamicResource ArgumentTypeNormal}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding}" Value="{x:Static protocol:AppArgumentType.Int}">
+                                    <Setter Property="Text" Value="{DynamicResource ArgumentTypeInt}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding}" Value="{x:Static protocol:AppArgumentType.Float}">
+                                    <Setter Property="Text" Value="{DynamicResource ArgumentTypeFloat}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding}" Value="{x:Static protocol:AppArgumentType.File}">
+                                    <Setter Property="Text" Value="{DynamicResource ArgumentTypeFile}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding}" Value="{x:Static protocol:AppArgumentType.Secret}">
+                                    <Setter Property="Text" Value="{DynamicResource ArgumentTypeSecret}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding}" Value="{x:Static protocol:AppArgumentType.Flag}">
+                                    <Setter Property="Text" Value="{DynamicResource ArgumentTypeFlag}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding}" Value="{x:Static protocol:AppArgumentType.Selection}">
+                                    <Setter Property="Text" Value="{DynamicResource ArgumentTypeSelection}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding}" Value="{x:Static protocol:AppArgumentType.Const}">
+                                    <Setter Property="Text" Value="{DynamicResource ArgumentTypeConst}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Border Background="{DynamicResource FluentSurface}" BorderBrush="{DynamicResource FluentStroke}"
+            CornerRadius="8" BorderThickness="1" ClipToBounds="True" VerticalAlignment="Top">
+        <HeaderedContentControl Style="{StaticResource FluentDialogFrame}">
+            <HeaderedContentControl.Header>
+                <WrapPanel Margin="4,4,8,4" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource FluentFormSave}" Focusable="True" Command="{Binding CmdSave}" Content="{DynamicResource Save}"/>
+                    <Button Style="{StaticResource FluentFormButton}" Focusable="True" Command="{Binding CmdCancel}" Content="{DynamicResource Cancel}"/>
+                </WrapPanel>
+            </HeaderedContentControl.Header>
+            <StackPanel Margin="8,4,8,8">
+                <TextBlock Text="{DynamicResource 'Cmd parameter'}" Style="{StaticResource FluentDialogText}"
+                           FontSize="{DynamicResource GlobalFontSizeTitle}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <TextBlock Style="{StaticResource ArgumentLabel}" Text="{DynamicResource Type}"/>
+                <ComboBox SelectedItem="{Binding Type}" ItemsSource="{Binding ArgumentTypes}" ItemTemplate="{StaticResource ArgumentTypeLabel}"/>
+                <TextBlock Style="{StaticResource ArgumentLabel}" Text="{DynamicResource Name}"/>
+                <fluent:FluentValidatedField>
+                    <TextBox x:Name="TbName" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}"
+                             Validation.ErrorTemplate="{x:Null}" Style="{StaticResource FluentRequiredInput}"/>
+                </fluent:FluentValidatedField>
+                <TextBlock Style="{StaticResource ArgumentLabel}" Text="{DynamicResource Prefix}"/>
+                <fluent:FluentValidatedField>
+                    <TextBox x:Name="TbKey" Text="{Binding Key, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}"
+                             Validation.ErrorTemplate="{x:Null}"/>
+                </fluent:FluentValidatedField>
+                <WrapPanel Margin="0,4,0,0">
+                    <CheckBox Margin="0,0,16,0" Foreground="{DynamicResource FluentText}" IsChecked="{Binding New.AddBlankAfterKey}">
+                        <TextBlock Text="{DynamicResource 'append blank after prefix'}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                    <CheckBox Margin="0,0,16,0" Foreground="{DynamicResource FluentText}" Visibility="{Binding IsNullableVisibility}" IsChecked="{Binding New.AddBlankAfterValue}">
+                        <TextBlock Text="{DynamicResource 'append blank after value'}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                    <CheckBox Margin="0,0,16,0" Foreground="{DynamicResource FluentText}" Visibility="{Binding IsNullableVisibility}" IsChecked="{Binding New.IsNullable}">
+                        <TextBlock Text="{DynamicResource Nullable}" Foreground="{DynamicResource FluentText}"/>
+                    </CheckBox>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource ArgumentLabel}" Text="{DynamicResource Description}"/>
+                <fluent:FluentValidatedField>
+                    <TextBox Text="{Binding New.Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}"
+                             Validation.ErrorTemplate="{x:Null}"/>
+                </fluent:FluentValidatedField>
+                <StackPanel Visibility="{Binding IsConst, Converter={StaticResource ConverterBool2Visible}}">
+                    <TextBlock Style="{StaticResource ArgumentLabel}" Text="{DynamicResource 'Const value'}"/>
+                    <fluent:FluentValidatedField>
+                        <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}"
+                                 Validation.ErrorTemplate="{x:Null}"/>
+                    </fluent:FluentValidatedField>
+                </StackPanel>
+                <StackPanel Visibility="{Binding SelectionsVisibility}">
+                    <TextBlock Style="{StaticResource ArgumentLabel}" Text="{DynamicResource Selections}"/>
+                    <fluent:FluentValidatedField>
+                        <TextBox Text="{Binding Selections, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}"
+                                 Validation.ErrorTemplate="{x:Null}"
+                                 MinHeight="92" MaxHeight="160" VerticalContentAlignment="Top" AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+                    </fluent:FluentValidatedField>
+                    <TextBlock Text="{Binding SelectionsTag}" Foreground="{DynamicResource FluentMuted}"
+                               FontSize="{DynamicResource GlobalFontSizeSmall}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </HeaderedContentControl>
+    </Border>
 </styles:WindowChromeBase>

@@ -28,7 +28,10 @@ public sealed class LauncherFixture : IDisposable
         public RDP Server { get; }
         public string DisplayName => Server.DisplayName;
         public string SubTitle => Server.SubTitle;
-        public string TagString { get; } = "#研发 #personal";
+        public string TagString => string.Join(" ", Server.Tags.Select(tag => "#" + tag));
+        public string LauncherMetadataHint => TagString + Environment.NewLine + DataSourceNameForLauncher;
+        public string LauncherTags => string.Join(" ", Server.Tags.Take(2).Select(tag => "#" + tag));
+        public string LauncherTagOverflow => Server.Tags.Count > 2 ? $"+{Server.Tags.Count - 2}" : "";
         public string DataSourceNameForLauncher { get; }
         public ServerTitleViewModel LauncherMainTitleViewModel { get; }
         public ServerTitleViewModel LauncherSubTitleViewModel { get; }
@@ -36,6 +39,13 @@ public sealed class LauncherFixture : IDisposable
         {
             Server = new RDP { Id = "MOCK-" + index, DisplayName = index == 1 ? "开发环境 · 非常长的连接名称用于省略检查 Development" : new[] { "UAT 服务器", "研发服务器", "Linux 网关", "测试数据库" }[index % 4],
                 Address = "demo-" + index + ".example.invalid", UserName = "demo-user", IconBase64 = icon, ColorHex = index % 3 == 1 ? "#D97706" : "#00000000", Note = index == 0 ? "# 部署备注\n\n- 仅使用模拟数据\n- 不连接或保存\n\n**检查信息层级与滚动**" : "" };
+            Server.Tags = (index % 4) switch
+            {
+                0 => new() { "研发", "personal", "team", "demo" },
+                1 => new() { "stage" },
+                2 => new() { "研发", "personal" },
+                _ => new()
+            };
             DataSourceNameForLauncher = index % 2 == 0 ? "Local" : "Team";
             LauncherMainTitleViewModel = new(DisplayName); LauncherMainTitleViewModel.UnHighLightAll();
             LauncherSubTitleViewModel = new(SubTitle); LauncherSubTitleViewModel.UnHighLightAll();
@@ -214,7 +224,7 @@ public sealed class LauncherFixture : IDisposable
         _noteHost.Visibility = note ? Visibility.Visible : Visibility.Collapsed;
         var height = Height(quick ? QuickData.ConnectHistory.Count : actions ? Model.Actions.Count : Model.VmServerList.Count, actions, !quick && Model.TagFilters.Count > 0);
         _content.Width = Metric("Width"); _content.Height = height;
-        _content.Clip = new RectangleGeometry(new Rect(0, 0, _content.Width, height), 8, 8);
+        _content.Clip = new RectangleGeometry(new Rect(0, 0, _content.Width, height), 12, 12);
         Note.Width = Math.Max(0, Math.Min(320, workWidth - Metric("Width") - 60)); Note.Height = Height(8, false, false);
         Model.Refresh();
         Layout();

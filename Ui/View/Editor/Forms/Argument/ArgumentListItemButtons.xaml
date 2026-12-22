@@ -1,75 +1,50 @@
 ﻿<UserControl x:Class="_1RM.View.Editor.Forms.Argument.ArgumentListItemButtons"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:editor="clr-namespace:_1RM.View.Editor"
-             xmlns:protocol="clr-namespace:_1RM.Model.Protocol"
-             mc:Ignorable="d" 
-             VerticalAlignment="Center"
-             VerticalContentAlignment="Center"
-             d:DataContext="{d:DesignInstance protocol:AppArgument}"
-             d:DesignHeight="450" d:DesignWidth="800">
-
-<UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
-    <StackPanel Orientation="Horizontal" 
-                VerticalAlignment="Center" 
-                Margin="0 0 10 0"
-                Visibility="{Binding IsEditable, Converter={StaticResource ConverterBool2Visible}}">
-
-        <Button Margin="2 0"
-                Command="{Binding Path=DataContext.CmdMoveArgumentUp, RelativeSource={RelativeSource AncestorType={x:Type editor:ServerEditorPageView}}}" 
-                Visibility="{Binding Path=DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType={x:Type editor:ServerEditorPageView}}, Converter={StaticResource ConverterBool2Visible}}" 
-                CommandParameter="{Binding}">
-            <Grid Height="15" Width="15">
-                <Path Data="{StaticResource GeometryArrowUp}"
-                      Stroke="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                      Fill="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                      StrokeThickness="2" Stretch="Uniform" />
-            </Grid>
+             xmlns:editor="clr-namespace:_1RM.View.Editor" VerticalAlignment="Center">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="Button" BasedOn="{StaticResource FluentPageButton}">
+                <Setter Property="Focusable" Value="True"/>
+                <Setter Property="Width" Value="32"/>
+                <Setter Property="Padding" Value="8"/>
+                <Setter Property="Margin" Value="2,0"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="CommandParameter" Value="{Binding}"/>
+                <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+            </Style>
+            <Style TargetType="Path">
+                <Setter Property="Width" Value="14"/>
+                <Setter Property="Height" Value="14"/>
+                <Setter Property="Stretch" Value="Uniform"/>
+                <Setter Property="StrokeThickness" Value="1.5"/>
+                <Setter Property="StrokeStartLineCap" Value="Round"/>
+                <Setter Property="StrokeEndLineCap" Value="Round"/>
+                <Setter Property="StrokeLineJoin" Value="Round"/>
+                <Setter Property="Stroke" Value="{DynamicResource FluentText}"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <WrapPanel>
+        <Button ToolTip="{DynamicResource ArgumentMoveUp}"
+                Command="{Binding DataContext.CmdMoveArgumentUp, RelativeSource={RelativeSource AncestorType=editor:ServerEditorPageView}}">
+            <Path Data="M1,7 L7,1 13,7 M7,1 V13"/>
         </Button>
-
-        <Button Margin="2 0"
-                Command="{Binding Path=DataContext.CmdMoveArgumentDown, RelativeSource={RelativeSource AncestorType={x:Type editor:ServerEditorPageView}}}" 
-                Visibility="{Binding Path=DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType={x:Type editor:ServerEditorPageView}}, Converter={StaticResource ConverterBool2Visible}}" 
-                CommandParameter="{Binding}">
-            <Grid Height="15" Width="15">
-                <Path Data="{StaticResource GeometryArrowDown}"
-                      Stroke="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                      Fill="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                      StrokeThickness="2" Stretch="Uniform" />
-            </Grid>
+        <Button ToolTip="{DynamicResource ArgumentMoveDown}"
+                Command="{Binding DataContext.CmdMoveArgumentDown, RelativeSource={RelativeSource AncestorType=editor:ServerEditorPageView}}">
+            <Path Data="M1,7 L7,13 13,7 M7,13 V1"/>
         </Button>
-        <Button Margin="2 0"
-                Visibility="{Binding Path=DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType={x:Type editor:ServerEditorPageView}}, Converter={StaticResource ConverterBool2Visible}}" 
-                Command="{Binding Path=DataContext.CmdEditArgument, RelativeSource={RelativeSource AncestorType={x:Type editor:ServerEditorPageView}}}" 
-                CommandParameter="{Binding}">
-            <Button.Style>
-                <Style TargetType="Button" BasedOn="{StaticResource ButtonAccentStyle}">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsEditable}" Value="False">
-                            <Setter Property="Visibility" Value="Collapsed"></Setter>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Button.Style>
-            <Grid Height="15" Width="15">
-                <Path Data="{StaticResource GeometryEdit}"
-                      Stroke="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                      Fill="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                      StrokeThickness="1" Stretch="Uniform" />
-            </Grid>
+        <Button ToolTip="{DynamicResource Edit}"
+                Command="{Binding DataContext.CmdEditArgument, RelativeSource={RelativeSource AncestorType=editor:ServerEditorPageView}}">
+            <Path Data="M1,13 L2,9 10,1 13,4 5,12 Z M8,3 L11,6"/>
         </Button>
-        <Button Margin="2 0"
-                Command="{Binding Path=DataContext.CmdDeleteArgument, RelativeSource={RelativeSource AncestorType={x:Type editor:ServerEditorPageView}}}" 
-                Visibility="{Binding Path=DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType={x:Type editor:ServerEditorPageView}}, Converter={StaticResource ConverterBool2Visible}}" 
-                CommandParameter="{Binding}">
-            <Grid Height="15" Width="15">
-                <Path Data="{StaticResource GeometryDelete}"
-                      Stroke="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                      Fill="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                      StrokeThickness="1" Stretch="Uniform" />
-            </Grid>
+        <Button ToolTip="{DynamicResource Delete}"
+                Command="{Binding DataContext.CmdDeleteArgument, RelativeSource={RelativeSource AncestorType=editor:ServerEditorPageView}}">
+            <Path Data="M1,3 H13 M5,3 V1 H9 V3 M2,3 L3,13 H11 L12,3 M5,6 V10 M9,6 V10"/>
         </Button>
-    </StackPanel>
+    </WrapPanel>
 </UserControl>

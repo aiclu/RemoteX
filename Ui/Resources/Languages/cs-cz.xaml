@@ -306,6 +306,22 @@
     <s:String x:Key="Automatically focus on the content when selecting a tab">Při výběru karty se automaticky zaměří na obsah</s:String>
     <s:String x:Key="Copy the port along with the address when copying">Při kopírování zkopírujte port spolu s adresou</s:String>
     <s:String x:Key="TerminalCopyOnSelect">Automaticky kopírovat text vybraný v terminálu</s:String>
+    <s:String x:Key="AddArgument">Přidat argument</s:String>
+    <s:String x:Key="NoArguments">Žádné argumenty příkazového řádku</s:String>
+    <s:String x:Key="ArgumentValue">Hodnota</s:String>
+    <s:String x:Key="ArgumentActions">Akce</s:String>
+    <s:String x:Key="CommandPreview">Náhled příkazu</s:String>
+    <s:String x:Key="ArgumentMoveUp">Posunout nahoru</s:String>
+    <s:String x:Key="ArgumentMoveDown">Posunout dolů</s:String>
+    <s:String x:Key="AddAlternative">Přidat alternativu</s:String>
+    <s:String x:Key="ArgumentTypeNormal">Text</s:String>
+    <s:String x:Key="ArgumentTypeInt">Celé číslo</s:String>
+    <s:String x:Key="ArgumentTypeFloat">Desetinné číslo</s:String>
+    <s:String x:Key="ArgumentTypeFile">Soubor</s:String>
+    <s:String x:Key="ArgumentTypeSecret">Tajná hodnota</s:String>
+    <s:String x:Key="ArgumentTypeFlag">Přepínač</s:String>
+    <s:String x:Key="ArgumentTypeSelection">Výběr</s:String>
+    <s:String x:Key="ArgumentTypeConst">Konstanta</s:String>
     <s:String x:Key="Place the close button on the left side to prevent accidental touches">Umístěte zavírací tlačítko na levou stranu, abyste zabránili náhodným dotykům</s:String>
     <s:String x:Key="Ask for password when open connect">Při otevření připojení požádat o heslo</s:String>
     <s:String x:Key="Remember the information above">Pamatujte na výše uvedené informace</s:String>
@@ -400,4 +416,6 @@
     <s:String x:Key="FieldRequired">Povinné</s:String>
     <s:String x:Key="RemoteAppPublishHint">Nejdříve publikujte aplikaci na serveru a udělte aktuálnímu uživateli přístup.</s:String>
     <s:String x:Key="RemoteAppGuide">Zobrazit návod k nastavení</s:String>
+    <s:String x:Key="DefaultRunnerLabel">Výchozí spouštěč</s:String>
+    <s:String x:Key="BuiltInRunnerHint">Tento vestavěný spouštěč nevyžaduje další nastavení.</s:String>
 </ResourceDictionary>

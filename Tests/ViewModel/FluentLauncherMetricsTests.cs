@@ -8,14 +8,16 @@ namespace Tests.ViewModel
     public class FluentLauncherMetricsTests
     {
         [DataTestMethod]
-        [DataRow(-1, 46.0)]
-        [DataRow(0, 46.0)]
-        [DataRow(1, 98.0)]
-        [DataRow(8, 406.0)]
-        [DataRow(10000, 406.0)]
+        [DataRow(-1, 48.0)]
+        [DataRow(0, 48.0)]
+        [DataRow(1, 104.0)]
+        [DataRow(8, 440.0)]
+        [DataRow(10000, 440.0)]
         public void FluentShowsAtMostEightRows(int count, double height)
         {
-            Assert.AreEqual(height, new FluentLauncherMetrics(12, 1920, 1080).HeightFor(count));
+            var metrics = new FluentLauncherMetrics(12, 1920, 1080);
+            Assert.AreEqual(480, metrics.Width);
+            Assert.AreEqual(height, metrics.HeightFor(count));
         }
         [TestMethod]
         public void LargerFontsIncreaseBothRowTypesAndSearchArea()
@@ -36,7 +38,7 @@ namespace Tests.ViewModel
         [TestMethod]
         public void InvalidFontFallsBackToDefault()
         {
-            Assert.AreEqual(44, new FluentLauncherMetrics(double.NaN, 1920, 1080).RowHeight);
+            Assert.AreEqual(48, new FluentLauncherMetrics(double.NaN, 1920, 1080).RowHeight);
         }
         [TestMethod]
         public void FiltersUseOneLineOnlyAndKeepActionHeight()

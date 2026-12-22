@@ -56,7 +56,7 @@
                                         PreviewMouseMove="WinTitleBar_OnPreviewMouseMove"
                                         Visibility="{Binding ElementName=ServerSelectionsView, Path=Visibility, Converter={StaticResource ConverterEqual2Collapsed}, ConverterParameter={x:Static Visibility.Visible}}">
                         </ContentControl>
-                        <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource FluentStroke}" IsHitTestVisible="False">
+                        <Border CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource FluentStroke}" IsHitTestVisible="False">
                             <Border.Style><Style TargetType="Border">
                                 <Setter Property="Visibility" Value="Visible"/>
                             </Style></Border.Style>

@@ -70,6 +70,30 @@ public class FluentLauncherStyleTests
         }
     });
     [TestMethod]
+    public void SearchAndQuickConnectionCaretStartAtHintAfterClear() => Sta(() =>
+    {
+        using var fixture = new LauncherFixture();
+        fixture.Appearance();
+        foreach (var mode in new[] { "results", "quick" })
+        foreach (var font in new[] { 13.0, 20.0 })
+        {
+            fixture.Prepare(font, mode: mode);
+            var search = mode == "quick" ? (TextBox)fixture.Quick.FindName("TbKeyWord") : fixture.Search;
+            var hint = (TextBlock)search.Template.FindName("Hint", search);
+            search.Text = "研发 #RDP";
+            fixture.Layout();
+            Assert.AreEqual(Visibility.Collapsed, hint.Visibility);
+            search.Clear();
+            fixture.Layout();
+            Assert.AreEqual(Visibility.Visible, hint.Visibility);
+            var origin = hint.TranslatePoint(new Point(0, hint.ActualHeight / 2), search);
+            var caret = search.GetRectFromCharacterIndex(0);
+            Assert.IsFalse(caret.IsEmpty);
+            Assert.AreEqual(origin.X, caret.Left, 1.0, mode);
+            Assert.AreEqual(origin.Y, caret.Top + caret.Height / 2, 1.0, mode);
+        }
+    });
+    [TestMethod]
     public void FiltersDoNotCoverSearchAndInputInstanceAndCaretSurviveRelayout() => Sta(() =>
     {
         using var fixture = new LauncherFixture(); fixture.Appearance(); fixture.Prepare();
@@ -88,6 +112,25 @@ public class FluentLauncherStyleTests
         }
         fixture.Model.TagFilters.Clear(); fixture.Prepare();
         Assert.AreEqual(Visibility.Collapsed, fixture.FilterStrip.Visibility);
+    });
+    [TestMethod]
+    public void ResultMetadataLimitsTagsAndKeepsFullSourceInTooltip() => Sta(() =>
+    {
+        using var fixture = new LauncherFixture();
+        fixture.Appearance(); fixture.Prepare();
+        var row = fixture.Result(0);
+        var metadata = LauncherFixture.Descendants<StackPanel>(row).Single(p => p.Name == "ResultMetadata");
+        var tags = LauncherFixture.Descendants<TextBlock>(metadata).Single(t => t.Name == "VisibleTags");
+        var overflow = LauncherFixture.Descendants<TextBlock>(metadata).Single(t => t.Name == "TagOverflow");
+        Assert.AreEqual(2, tags.Text.Count(c => c == '#'));
+        Assert.AreEqual("+2", overflow.Text);
+        var hint = (string)metadata.ToolTip;
+        Assert.IsTrue(hint.Contains(fixture.Model.VmServerList[0].TagString));
+        Assert.IsTrue(hint.Contains("Local"));
+        var other = LauncherFixture.Descendants<StackPanel>(fixture.Result(1)).Single(p => p.Name == "ResultMetadata");
+        Assert.AreEqual(metadata.TranslatePoint(new Point(metadata.ActualWidth, 0), fixture.Results).X,
+            other.TranslatePoint(new Point(other.ActualWidth, 0), fixture.Results).X, 1.0);
+        Assert.AreEqual(Visibility.Collapsed, LauncherFixture.Descendants<TextBlock>(other).Single(t => t.Name == "TagOverflow").Visibility);
     });
     [TestMethod]
     public void HiddenAccountsHaveNeitherTextNorTooltipsInResultsAndActionHeader() => Sta(() =>
