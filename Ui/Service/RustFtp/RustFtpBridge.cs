@@ -50,7 +50,8 @@ namespace _1RM.Service.RustFtp
         public static RustFtpBridge ConnectSftp(string host, ushort port, string user, string? password, string? keyPath)
         {
             var errBuf = new byte[1024];
-            var rc = FtpRustNative.sr_sftp_connect(host, port, user, password, keyPath, out var handle, errBuf, errBuf.Length);
+            var rc = FtpRustNative.sr_sftp_connect_interactive(host, port, user, password, keyPath, out var handle, errBuf, errBuf.Length,
+                RustSsh.SshChallenge.Create("SFTP", host, port, user));
             if (rc != FtpRustNative.SR_OK)
                 throw new InvalidOperationException(ErrorText(rc, errBuf));
             return new RustFtpBridge(SessionKind.Sftp, handle);

@@ -29,7 +29,7 @@ namespace _1RM.Service.RustSsh
         /// Allocate a new session handle.
         /// </summary>
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
-        internal static partial int sr_connect(
+        internal static partial int sr_connect_interactive(
             string host,
             ushort port,
             string user,
@@ -37,7 +37,8 @@ namespace _1RM.Service.RustSsh
             string? keyPath,
             out long handle,
             [Out] byte[] errBuf,
-            int errCap);
+            int errCap,
+            SshChallenge.Callback prompt);
 
         /// <summary>
         /// Allocate a new telnet session handle (raw TCP with minimal IAC negotiation).

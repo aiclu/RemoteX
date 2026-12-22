@@ -154,7 +154,12 @@
 
     <!-- Rust SSH core DLL. -->
     <ItemGroup>
-        <None Include="..\ssh-rust\target\release\ssh_rust.dll" Condition="Exists('..\ssh-rust\target\release\ssh_rust.dll')">
+        <None Include="..\ssh-rust\target\debug\ssh_rust.dll" Condition="'$(Configuration)' == 'Debug' And Exists('..\ssh-rust\target\debug\ssh_rust.dll')">
+            <Link>ssh_rust.dll</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Visible>false</Visible>
+        </None>
+        <None Include="..\ssh-rust\target\release\ssh_rust.dll" Condition="Exists('..\ssh-rust\target\release\ssh_rust.dll') And ('$(Configuration)' != 'Debug' Or !Exists('..\ssh-rust\target\debug\ssh_rust.dll'))">
             <Link>ssh_rust.dll</Link>
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
             <Visible>false</Visible>
@@ -331,6 +336,9 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Page Update="View\Utils\SshChallengeView.xaml">
+            <SubType>Designer</SubType>
+        </Page>
         <Page Update="Controls\AutoCompleteComboBox.xaml">
             <SubType>Designer</SubType>
         </Page>

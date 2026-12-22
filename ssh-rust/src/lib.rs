@@ -10,6 +10,7 @@
 //!   - sr_connect / sr_write / sr_poll_read / sr_resize / sr_disconnect
 //!   - sr_set_log_callback (tracing -> C#)
 
+mod auth;
 mod encrypt;
 mod ftp;
 mod log;
@@ -136,6 +137,24 @@ pub unsafe extern "C" fn sr_connect(
     err_buf: *mut c_char,
     err_cap: usize,
 ) -> i32 {
+    unsafe { sr_connect_interactive(host, port, user, password, key_path, handle_out, err_buf, err_cap, None) }
+}
+
+/// # Safety
+/// Same buffer contract as `sr_connect`. The optional callback must remain
+/// valid for this synchronous call and respect the supplied capacity.
+#[no_mangle]
+pub unsafe extern "C" fn sr_connect_interactive(
+    host: *const c_char,
+    port: u16,
+    user: *const c_char,
+    password: *const c_char,
+    key_path: *const c_char,
+    handle_out: *mut i64,
+    err_buf: *mut c_char,
+    err_cap: usize,
+    prompt: Option<auth::PromptFn>,
+) -> i32 {
     guard(|| {
         if handle_out.is_null() {
             // SAFETY: caller must provide a valid out-param; null is an error.
@@ -165,6 +184,7 @@ pub unsafe extern "C" fn sr_connect(
             password,
             key_path,
             Duration::from_secs(15),
+            prompt,
             None, // startup command is injected by the host once connected
         ) {
             Ok(session) => {
@@ -178,7 +198,7 @@ pub unsafe extern "C" fn sr_connect(
                 SR_OK
             }
             Err(e) => {
-                let msg = e.to_string();
+                let msg = match e { SrError::Connect(detail) => detail, other => other.to_string() };
                 // SAFETY: err_buf provided by caller.
                 unsafe { write_err(err_buf, err_cap, &msg) };
                 SR_ERR_CONNECT
@@ -682,6 +702,24 @@ pub unsafe extern "C" fn sr_sftp_connect(
     err_buf: *mut c_char,
     err_cap: usize,
 ) -> i32 {
+    unsafe { sr_sftp_connect_interactive(host, port, user, password, key_path, handle_out, err_buf, err_cap, None) }
+}
+
+/// # Safety
+/// Same buffer contract as `sr_sftp_connect`. The optional callback must remain
+/// valid for this synchronous call and respect the supplied capacity.
+#[no_mangle]
+pub unsafe extern "C" fn sr_sftp_connect_interactive(
+    host: *const c_char,
+    port: u16,
+    user: *const c_char,
+    password: *const c_char,
+    key_path: *const c_char,
+    handle_out: *mut i64,
+    err_buf: *mut c_char,
+    err_cap: usize,
+    prompt: Option<auth::PromptFn>,
+) -> i32 {
     guard(|| {
         if handle_out.is_null() {
             unsafe { write_err(err_buf, err_cap, "null handle_out") };
@@ -694,7 +732,7 @@ pub unsafe extern "C" fn sr_sftp_connect(
         };
         let password = unsafe { cstr_to_owned(password) };
         let key_path = unsafe { cstr_to_owned(key_path) };
-        match sftp_connect(&host, port, &user, password, key_path, Duration::from_secs(60)) {
+        match sftp_connect(&host, port, &user, password, key_path, Duration::from_secs(60), prompt) {
             Ok(h) => {
                 unsafe { *handle_out = h };
                 SR_OK

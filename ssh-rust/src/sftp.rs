@@ -53,6 +53,7 @@ pub fn connect(
     password: Option<String>,
     key_path: Option<String>,
     timeout: Duration,
+    prompt: Option<crate::auth::PromptFn>,
 ) -> Result<i64, String> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
@@ -61,52 +62,26 @@ pub fn connect(
         .map_err(|e| format!("tokio runtime: {e}"))?;
 
     let connect_result = runtime.block_on(async {
-        // Wrap the entire connect+auth+sftp-init in a single timeout so a hung
-        // SFTP handshake (the "sftp init Timeout" failure mode reported by users
-        // on slower / non-default-configured servers) cannot wedge the call.
-        //
-        // The inner async block is the unit of work, retryed up to `SFTP_CONNECT_ATTEMPTS`
-        // times with a short back-off. The first attempt usually wins; retrying rescues
-        // servers whose SFTP subsystem is slow to come up (e.g. systemd-forked
-        // internal-sftp that needs ~2s of cold-start on the first connection).
+        // Time the subsystem separately so waiting for an OTP cannot trigger a new login.
         const SFTP_CONNECT_ATTEMPTS: u32 = 3;
         let mut last_err: Option<String> = None;
         for attempt in 1..=SFTP_CONNECT_ATTEMPTS {
-            let attempt_result = tokio::time::timeout(timeout, async {
-                let config = Arc::new(russh::client::Config {
-                    inactivity_timeout: Some(Duration::from_secs(60 * 15)),
-                    keepalive_interval: Some(Duration::from_secs(30)),
-                    ..<_>::default()
-                });
-                let mut session = tokio::time::timeout(
-                    Duration::from_secs(20),
-                    russh::client::connect(config, (host, port), Handler {}),
-                )
-                .await
-                .map_err(|_| format!("tcp connect to {host}:{port} timed out"))?
-                .map_err(|e| format!("connect {host}:{port}: {e}"))?;
+            let config = Arc::new(russh::client::Config {
+                inactivity_timeout: Some(Duration::from_secs(60 * 15)),
+                keepalive_interval: Some(Duration::from_secs(30)),
+                ..<_>::default()
+            });
+            let mut session = tokio::time::timeout(
+                Duration::from_secs(20),
+                russh::client::connect(config, (host, port), Handler {}),
+            )
+            .await
+            .map_err(|_| format!("tcp connect to {host}:{port} timed out"))?
+            .map_err(|e| format!("connect {host}:{port}: {e}"))?;
 
-                // Authenticate.
-                if let Some(pw) = &password {
-                    session
-                        .authenticate_password(user, pw)
-                        .await
-                        .map_err(|e| format!("auth: {e}"))?;
-                } else if let Some(key_path) = &key_path {
-                    let key = russh::keys::load_secret_key(key_path, None)
-                        .map_err(|e| format!("load key {key_path}: {e}"))?;
-                    let hash_alg = session
-                        .best_supported_rsa_hash()
-                        .await
-                        .map_err(|e| format!("rsa hash: {e}"))?
-                        .flatten();
-                    session
-                        .authenticate_publickey(user, russh::keys::PrivateKeyWithHashAlg::new(Arc::new(key), hash_alg))
-                        .await
-                        .map_err(|e| format!("auth publickey: {e}"))?;
-                } else {
-                    return Err("no password or key provided".to_string());
-                }
+            crate::auth::authenticate(&mut session, user, password.as_deref(), key_path.as_deref(), prompt)
+                .await?;
+            let attempt_result = tokio::time::timeout(timeout, async {
                 // Open a session channel, request the "sftp" subsystem and run
                 // SFTP over it. NB: `request_subsystem` is mandatory — without it
                 // the server never starts the SFTP subsystem and the version

@@ -18,6 +18,7 @@ using _1RM.View;
 using _1RM.View.ErrorReport;
 using _1RM.View.Host.ProtocolHosts;
 using _1RM.View.Settings;
+using _1RM.View.Utils;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RemoteX.UiTesting;
 using Shawn.Utils.Interface;
@@ -63,6 +64,20 @@ public class TerminalFailureUiTests
             Application.Current.Resources.MergedDictionaries.Remove(resources);
             IoC.GetByType = previous;
         }
+    });
+
+    [TestMethod]
+    public void DialogUsesMaskedResponseAndIdentifiesDestination() => Sta(() =>
+    {
+        var model = new SshChallengeViewModel("SFTP · demo@example.invalid:22", "Verification code:");
+        var dialog = new SshChallengeView(model);
+        try
+        {
+            Assert.AreSame(model, dialog.DataContext);
+            Assert.IsInstanceOfType<PasswordBox>(dialog.FindName("Answer"));
+            Assert.AreEqual("输入凭据", dialog.Title);
+        }
+        finally { dialog.Close(); }
     });
 
     private static FieldInfo Field(Type type, string name) => type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!;

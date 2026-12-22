@@ -54,7 +54,8 @@ namespace _1RM.Service.RustSsh
             int connectTimeoutMs = 10000)
         {
             return ConnectCore((errBuf, out handle) =>
-                SshRustNative.sr_connect(host, port, user, password, keyPath, out handle, errBuf, errBuf.Length));
+                SshRustNative.sr_connect_interactive(host, port, user, password, keyPath, out handle, errBuf, errBuf.Length,
+                    SshChallenge.Create("SSH", host, port, user)));
         }
 
         /// <summary>

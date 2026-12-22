@@ -83,6 +83,7 @@ async fn connect_async(
     password: Option<String>,
     key_path: Option<String>,
     timeout: Duration,
+    prompt: Option<crate::auth::PromptFn>,
 ) -> Result<russh::client::Handle<crate::Handler>, SrError> {
     let config = Arc::new(russh::client::Config {
         // Never auto-disconnect an idle interactive session (the 10s connect
@@ -101,41 +102,9 @@ async fn connect_async(
         .map_err(|_| SrError::Connect(format!("connection to {host}:{port} timed out after {}s", timeout.as_secs())))?
         .map_err(|e| SrError::Connect(e.to_string()))?;
 
-    let auth_result = match (password, key_path) {
-        (Some(_), Some(_)) => {
-            return Err(SrError::Connect(
-                "password and private key are mutually exclusive".into(),
-            ));
-        }
-        (Some(pw), None) => session
-            .authenticate_password(user, pw)
-            .await
-            .map_err(|e| SrError::Connect(e.to_string()))?,
-        (None, Some(key_path)) => {
-            // russh accepts OpenSSH/PEM private keys here. PuTTY .ppk and
-            // passphrase-protected keys are intentionally not supported by the
-            // built-in runner; external runners can be used for those formats.
-            let key = russh::keys::load_secret_key(key_path, None)
-                .map_err(|e| SrError::Connect(format!("cannot load private key: {e}")))?;
-            let hash_alg = session
-                .best_supported_rsa_hash()
-                .await
-                .map_err(|e| SrError::Connect(e.to_string()))?
-                .flatten();
-            session
-                .authenticate_publickey(
-                    user,
-                    russh::keys::PrivateKeyWithHashAlg::new(Arc::new(key), hash_alg),
-                )
-                .await
-                .map_err(|e| SrError::Connect(e.to_string()))?
-        }
-        (None, None) => return Err(SrError::Connect("no credentials".into())),
-    };
-
-    if auth_result != russh::client::AuthResult::Success {
-        return Err(SrError::Connect("authentication failed".into()));
-    }
+    crate::auth::authenticate(&mut session, &user, password.as_deref(), key_path.as_deref(), prompt)
+        .await
+        .map_err(SrError::Connect)?;
     Ok(session)
 }
 
@@ -223,6 +192,7 @@ impl SshSession {
         password: Option<String>,
         key_path: Option<String>,
         timeout: Duration,
+        prompt: Option<crate::auth::PromptFn>,
         startup_command: Option<String>,
     ) -> Result<Self, SrError> {
         let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -241,14 +211,14 @@ impl SshSession {
         let err2 = error.clone();
 
         let connect_result = runtime.block_on(async {
-            match connect_async(host, port, user, password, key_path, timeout).await {
+            match connect_async(host, port, user, password, key_path, timeout, prompt).await {
                 Ok(session) => {
                     tokio::spawn(run_read_loop(
                         session, out2, closed2, err2.clone(), input_rx, startup_command,
                     ));
                     Ok::<_, SrError>(())
                 }
-                Err(e) => Err(SrError::Connect(e.to_string())),
+                Err(e) => Err(e),
             }
         });
 

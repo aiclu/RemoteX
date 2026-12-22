@@ -100,7 +100,7 @@ namespace _1RM.Service.RustFtp
         // ---- SFTP ----
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
-        internal static partial int sr_sftp_connect(
+        internal static partial int sr_sftp_connect_interactive(
             string host,
             ushort port,
             string user,
@@ -108,7 +108,8 @@ namespace _1RM.Service.RustFtp
             string? keyPath,
             out long handle,
             [Out] byte[] errBuf,
-            int errCap);
+            int errCap,
+            RustSsh.SshChallenge.Callback prompt);
 
         [LibraryImport(DllName)]
         internal static partial int sr_sftp_disconnect(long handle);

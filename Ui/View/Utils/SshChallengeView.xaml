@@ -1,0 +1,21 @@
+<Window x:Class="_1RM.View.Utils.SshChallengeView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource 'Enter your credentials'}" Width="420" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource FluentSurface}" Foreground="{DynamicResource FluentText}">
+    <Window.Resources>
+        <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentDialogs.xaml"/>
+    </Window.Resources>
+    <StackPanel Margin="20,16">
+        <TextBlock Text="{Binding Destination}" Style="{StaticResource FluentDialogText}" FontWeight="SemiBold"/>
+        <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto" Margin="0,12,0,8">
+            <TextBlock Text="{Binding Prompt}" Style="{StaticResource FluentDialogText}"/>
+        </ScrollViewer>
+        <PasswordBox x:Name="Answer" MaxLength="1024" AutomationProperties.Name="{Binding Prompt}"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="{DynamicResource OK}" IsDefault="True" Click="Confirm" Style="{StaticResource FluentFormSave}"/>
+            <Button Content="{DynamicResource Cancel}" IsCancel="True" Style="{StaticResource FluentFormButton}"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
