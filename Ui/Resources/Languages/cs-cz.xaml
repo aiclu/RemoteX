@@ -84,6 +84,7 @@
     <s:String x:Key="file_transmit_host_message_files_download_to_dir">Použít tuto složku</s:String>
     <s:String x:Key="file_transmit_host_message_select_files_to_upload">Vyberte soubory k nahrání</s:String>
     <s:String x:Key="file_transmit_host_command_refresh">Načíst znovu (F5)</s:String>
+    <s:String x:Key="file_transmit_host_datetime_format">Formát data a času</s:String>
     <s:String x:Key="Create a folder">Vytvořit složku</s:String>
     <s:String x:Key="file_transmit_host_command_upload">Nahrát (Ctrl + V)</s:String>
     <s:String x:Key="file_transmit_host_command_select_files_upload">Vyberte soubory k nahrání</s:String>

@@ -84,6 +84,7 @@
     <s:String x:Key="file_transmit_host_message_files_download_to_dir">Usa questa cartella</s:String>
     <s:String x:Key="file_transmit_host_message_select_files_to_upload">Seleziona i file da caricare</s:String>
     <s:String x:Key="file_transmit_host_command_refresh">Aggiorna (F5)</s:String>
+    <s:String x:Key="file_transmit_host_datetime_format">Formato data e ora</s:String>
     <s:String x:Key="Create a folder">Crea una cartella</s:String>
     <s:String x:Key="file_transmit_host_command_upload">Carica (Ctrl V)</s:String>
     <s:String x:Key="file_transmit_host_command_select_files_upload">Seleziona i file da caricare</s:String>

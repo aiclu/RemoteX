@@ -84,6 +84,7 @@
     <s:String x:Key="file_transmit_host_message_files_download_to_dir">Usar esta carpeta</s:String>
     <s:String x:Key="file_transmit_host_message_select_files_to_upload">Por favor seleccioná archivos para subir</s:String>
     <s:String x:Key="file_transmit_host_command_refresh">Actualizar (F5)</s:String>
+    <s:String x:Key="file_transmit_host_datetime_format">Formato de fecha y hora</s:String>
     <s:String x:Key="Create a folder">Crear una carpeta</s:String>
     <s:String x:Key="file_transmit_host_command_upload">Subir (Ctrl + V)</s:String>
     <s:String x:Key="file_transmit_host_command_select_files_upload">Seleccionar archivos para subir</s:String>

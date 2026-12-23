@@ -563,7 +563,8 @@ pub unsafe extern "C" fn sr_ftp_upload(
 
 /// Encrypt `plain` with the given salt (and optional secondary key).
 /// The ciphertext is written into `out_buf`; `out_len` receives the byte length.
-/// Returns SR_ERR_INVALID_ARG when the buffer is too small.
+/// A size query or short buffer returns SR_OK with the required length and no
+/// output. Check out_len against out_cap on every call, as the length can vary.
 ///
 /// # Safety
 /// string params must be null or valid NUL-terminated strings; `out_buf`/`out_cap`

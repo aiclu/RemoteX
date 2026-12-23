@@ -83,6 +83,7 @@ file_transmit_host_message_files_download_to;保存先フォルダーを選択
 file_transmit_host_message_files_download_to_dir;＜保存先フォルダーを開いてください＞
 file_transmit_host_message_select_files_to_upload;アップロードするファイルの選択
 file_transmit_host_command_refresh;更新 (F5)
+file_transmit_host_datetime_format;日時の形式
 Create a folder;フォルダーを作成
 file_transmit_host_command_upload;コピーしたファイルやフォルダーをアップロード (Ctrl + V)
 file_transmit_host_command_select_files_upload;ファイルをアップロード...

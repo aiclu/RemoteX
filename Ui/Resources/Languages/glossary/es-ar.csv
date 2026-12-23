@@ -83,6 +83,7 @@ file_transmit_host_message_files_download_to;Por favor seleccioná una carpeta p
 file_transmit_host_message_files_download_to_dir;Usar esta carpeta;
 file_transmit_host_message_select_files_to_upload;Por favor seleccioná archivos para subir;
 file_transmit_host_command_refresh;Actualizar (F5);
+file_transmit_host_datetime_format;Formato de fecha y hora
 Create a folder;Crear una carpeta;
 file_transmit_host_command_upload;Subir (Ctrl + V);
 file_transmit_host_command_select_files_upload;Seleccionar archivos para subir;

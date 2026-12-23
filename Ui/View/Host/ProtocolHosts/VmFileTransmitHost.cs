@@ -503,7 +503,10 @@ namespace _1RM.View.Host.ProtocolHosts
                             return;
 
                         var vm = IoC.Get<SessionControlService>().GetTabByConnectionId(ConnectionId)?.GetViewModel();
-                        if (true == MessageBoxHelper.Confirm(IoC.Translate("confirm_to_delete"), ownerViewModel: vm == null ? this : vm))
+                        var prompt = IoC.Translate(RemoteItems.Count(item => item.IsSelected) > 1
+                            ? "confirm_to_delete_selected" : "confirm_to_delete");
+                        if (MessageBoxHelper.Confirm(prompt, IoC.Translate("Delete"), IoC.Translate("Cancel"),
+                                title: IoC.Translate("Delete"), ownerViewModel: vm == null ? this : vm))
                         {
                             DeleteSelectedItems();
                         }

@@ -83,6 +83,7 @@ file_transmit_host_message_files_download_to;将文件下载到所选文件夹
 file_transmit_host_message_files_download_to_dir;选择该文件夹
 file_transmit_host_message_select_files_to_upload;请选择要上传的文件
 file_transmit_host_command_refresh;刷新(F5)
+file_transmit_host_datetime_format;日期和时间格式
 Create a folder;新建文件夹
 file_transmit_host_command_upload;上传(Ctrl + V)
 file_transmit_host_command_select_files_upload;选择文件上传

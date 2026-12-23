@@ -84,6 +84,7 @@
     <s:String x:Key="file_transmit_host_message_files_download_to_dir">＜保存先フォルダーを開いてください＞</s:String>
     <s:String x:Key="file_transmit_host_message_select_files_to_upload">アップロードするファイルの選択</s:String>
     <s:String x:Key="file_transmit_host_command_refresh">更新 (F5)</s:String>
+    <s:String x:Key="file_transmit_host_datetime_format">日時の形式</s:String>
     <s:String x:Key="Create a folder">フォルダーを作成</s:String>
     <s:String x:Key="file_transmit_host_command_upload">コピーしたファイルやフォルダーをアップロード (Ctrl + V)</s:String>
     <s:String x:Key="file_transmit_host_command_select_files_upload">ファイルをアップロード...</s:String>

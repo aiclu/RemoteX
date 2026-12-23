@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -51,12 +52,47 @@ namespace _1RM.View.Host.ProtocolHosts
                 throw new ArgumentException($"Send {protocolServer.GetType()} to {nameof(FileTransmitHost)}!");
 
             DataContext = _vmRemote;
+            InitializeFileColumns();
 
             _vmRemote.PropertyChanged += OnVmRemotePropertyChanged;
 
             this.AllowDrop = true;
             this.DragEnter += OnDragEnter;
             this.Drop += OnDrop;
+        }
+
+        private void InitializeFileColumns()
+        {
+            // Keep references by field even when the user reorders the headers.
+            var columns = ((GridView)TvFileList.View).Columns.ToArray();
+            var preferredName = _vmRemote.ColumnFileNameLength;
+            columns[1].Width = Math.Max(_vmRemote.ColumnFileTimeLength, Math.Max(184, TvFileList.FontSize * 14));
+            columns[2].Width = Math.Max(_vmRemote.ColumnFileTypeLength, 80);
+            columns[3].Width = Math.Max(_vmRemote.ColumnFileSizeLength, Math.Max(104, TvFileList.FontSize * 8));
+
+            void FitName(double width)
+            {
+                if (width <= 0) return;
+                var remaining = width - columns.Skip(1).Sum(c => double.IsNaN(c.Width) ? c.ActualWidth : c.Width);
+                columns[0].Width = Math.Max(Math.Max(156, preferredName), Math.Floor(remaining) - 2);
+            }
+
+            TvFileList.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) =>
+            {
+                if (e.ViewportWidthChange != 0 && e.OriginalSource is ScrollViewer viewer && viewer.TemplatedParent == TvFileList)
+                    FitName(e.ViewportWidth);
+            }));
+            TvFileList.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, e) =>
+            {
+                if (e.OriginalSource is not Thumb { TemplatedParent: GridViewColumnHeader header }
+                    || header.Column is not { } column || !double.IsFinite(column.Width)) return;
+                var width = Math.Max(52, column.Width);
+                column.Width = width;
+                if (column == columns[0]) _vmRemote.ColumnFileNameLength = preferredName = width;
+                if (column == columns[1]) _vmRemote.ColumnFileTimeLength = width;
+                if (column == columns[2]) _vmRemote.ColumnFileTypeLength = width;
+                if (column == columns[3]) _vmRemote.ColumnFileSizeLength = width;
+            }), true);
         }
 
         private void OnVmRemotePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -181,6 +217,8 @@ namespace _1RM.View.Host.ProtocolHosts
         private void FileList_OnPreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
         {
             _vmRemote.FileList_OnPreviewMouseRightButtonDown(sender, e);
+            if (TvFileList.ContextMenu is { } menu)
+                menu.Style = (Style)FindResource("SessionMenu");
         }
 
         private void TvFileList_OnSelectionChanged(object sender, SelectionChangedEventArgs e)

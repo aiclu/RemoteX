@@ -83,6 +83,7 @@ file_transmit_host_message_files_download_to;將檔案下載到選擇的資料�
 file_transmit_host_message_files_download_to_dir;使用此資料夾
 file_transmit_host_message_select_files_to_upload;請選擇要上傳的檔案
 file_transmit_host_command_refresh;重新整理 (F5)
+file_transmit_host_datetime_format;日期與時間格式
 Create a folder;新增資料夾
 file_transmit_host_command_upload;上傳 (Ctrl + V)
 file_transmit_host_command_select_files_upload;上傳檔案

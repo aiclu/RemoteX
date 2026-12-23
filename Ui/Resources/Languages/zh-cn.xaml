@@ -84,6 +84,7 @@
     <s:String x:Key="file_transmit_host_message_files_download_to_dir">选择该文件夹</s:String>
     <s:String x:Key="file_transmit_host_message_select_files_to_upload">请选择要上传的文件</s:String>
     <s:String x:Key="file_transmit_host_command_refresh">刷新(F5)</s:String>
+    <s:String x:Key="file_transmit_host_datetime_format">日期和时间格式</s:String>
     <s:String x:Key="Create a folder">新建文件夹</s:String>
     <s:String x:Key="file_transmit_host_command_upload">上传(Ctrl + V)</s:String>
     <s:String x:Key="file_transmit_host_command_select_files_upload">选择文件上传</s:String>

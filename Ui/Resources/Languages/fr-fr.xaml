@@ -84,6 +84,7 @@
     <s:String x:Key="file_transmit_host_message_files_download_to_dir">Utiliser ce dossier</s:String>
     <s:String x:Key="file_transmit_host_message_select_files_to_upload">Veuillez sélectionner les fichiers à télécharger</s:String>
     <s:String x:Key="file_transmit_host_command_refresh">Actualiser (F5)</s:String>
+    <s:String x:Key="file_transmit_host_datetime_format">Format de date et d'heure</s:String>
     <s:String x:Key="Create a folder">Créer le dossier</s:String>
     <s:String x:Key="file_transmit_host_command_upload">Télécharger (Ctrl + V)</s:String>
     <s:String x:Key="file_transmit_host_command_select_files_upload">Sélectionnez les fichiers à télécharger</s:String>

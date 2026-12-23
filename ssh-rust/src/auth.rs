@@ -69,13 +69,31 @@ pub async fn authenticate(
             }
         }
         (pw, None) => {
-            let result = match pw {
-                Some(pw) => exchange(session.authenticate_password(user, pw)).await,
-                None => exchange(session.authenticate_none(user)).await,
-            };
-            match result.map_err(transport)? {
+            // Discover methods before sending a secret. Some servers advertise only
+            // publickey and keyboard-interactive and reject a password request.
+            let methods = match exchange(session.authenticate_none(user))
+                .await
+                .map_err(transport)?
+            {
                 AuthResult::Success => return Ok(()),
                 AuthResult::Failure { remaining_methods } => remaining_methods,
+            };
+            if let Some(pw) = pw.filter(|_| methods.contains(&MethodKind::Password)) {
+                match exchange(session.authenticate_password(user, pw))
+                    .await
+                    .map_err(transport)?
+                {
+                    AuthResult::Success => return Ok(()),
+                    AuthResult::Failure { remaining_methods } => remaining_methods,
+                }
+            } else {
+                if pw.is_some() && !methods.contains(&MethodKind::KeyboardInteractive) {
+                    return Err(
+                        "server did not offer password or keyboard-interactive authentication"
+                            .into(),
+                    );
+                }
+                methods
             }
         }
     };
@@ -92,13 +110,16 @@ pub async fn authenticate(
         .await
         .map_err(transport)?;
     let mut saved = password;
+    let mut stage = "before any prompt";
     let mut rounds = 0;
     let mut budget = 16;
     loop {
         match reply {
             Challenge::Success => return Ok(()),
             Challenge::Failure { .. } => {
-                return Err("SSH keyboard-interactive authentication rejected".into())
+                return Err(format!(
+                    "SSH keyboard-interactive authentication rejected ({stage})"
+                ));
             }
             Challenge::InfoRequest {
                 instructions,
@@ -115,10 +136,12 @@ pub async fn authenticate(
                     for prompt in prompts {
                         if is_password(&prompt.prompt, prompt.echo) {
                             if let Some(pw) = saved.take() {
+                                stage = "after automatic password response";
                                 answers.push(pw.to_owned());
                                 continue;
                             }
                         }
+                        stage = "after interactive input";
                         answers.push(ask(callback, &instructions, &prompt.prompt)?);
                     }
                     Ok(answers)
@@ -169,6 +192,17 @@ mod tests {
     struct MockServer(u8);
     impl server::Handler for MockServer {
         type Error = russh::Error;
+        async fn auth_none(&mut self, user: &str) -> Result<Auth, Self::Error> {
+            let mut methods = russh::MethodSet::empty();
+            methods.push(MethodKind::PublicKey);
+            if user != "interactive-only" && user != "early-reject" {
+                methods.push(MethodKind::Password);
+            }
+            methods.push(MethodKind::KeyboardInteractive);
+            Ok(Auth::Reject {
+                proceed_with_methods: Some(methods),
+            })
+        }
         async fn channel_open_session(
             &mut self,
             _: russh::Channel<server::Msg>,
@@ -200,7 +234,11 @@ mod tests {
             }
             Ok(())
         }
-        async fn auth_password(&mut self, _: &str, pw: &str) -> Result<Auth, Self::Error> {
+        async fn auth_password(&mut self, user: &str, pw: &str) -> Result<Auth, Self::Error> {
+            if user == "interactive-only" {
+                // Simulate a server that refuses any further auth after an unsupported method.
+                self.0 = 99;
+            }
             if pw == "standard" {
                 return Ok(Auth::Accept);
             }
@@ -220,10 +258,17 @@ mod tests {
             _: &str,
             response: Option<server::Response<'a>>,
         ) -> Result<Auth, Self::Error> {
+            if user == "early-reject" {
+                return Ok(Auth::Reject {
+                    proceed_with_methods: None,
+                });
+            }
             let answer = response.and_then(|mut r| r.next());
             let prompt = match (self.0, answer.as_deref()) {
                 (0, None) => "Password: ",
-                (1, Some(b"saved")) if user == "single" => return Ok(Auth::Accept),
+                (1, Some(b"saved")) if user == "single" || user == "interactive-only" => {
+                    return Ok(Auth::Accept)
+                }
                 (1, Some(b"saved")) => "Verification code:",
                 (2, Some(b"123456")) => return Ok(Auth::Accept),
                 _ => {
@@ -335,6 +380,11 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn respects_interactive_only_method_list() {
+        login("interactive-only", "saved", None).await.unwrap();
+    }
+
+    #[tokio::test]
     async fn in_memory_password_and_interactive() {
         login("single", "standard", None).await.unwrap();
         login("single", "saved", None).await.unwrap();
@@ -343,6 +393,10 @@ mod tests {
 
     #[tokio::test]
     async fn in_memory_rejection_and_cancellation() {
+        assert!(login("early-reject", "saved", None)
+            .await
+            .unwrap_err()
+            .contains("before any prompt"));
         assert!(login("single", "key-only", Some(otp))
             .await
             .unwrap_err()
@@ -350,7 +404,7 @@ mod tests {
         assert!(login("single", "incorrect", None)
             .await
             .unwrap_err()
-            .contains("interactive authentication rejected"));
+            .contains("after automatic password response"));
         assert!(login("mfa", "saved", Some(cancel))
             .await
             .unwrap_err()

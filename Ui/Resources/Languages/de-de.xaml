@@ -84,6 +84,7 @@
     <s:String x:Key="file_transmit_host_message_files_download_to_dir">Den Ordner verwenden</s:String>
     <s:String x:Key="file_transmit_host_message_select_files_to_upload">Bitte die Dateien zum Hochladen auswählen</s:String>
     <s:String x:Key="file_transmit_host_command_refresh">Aktualisieren (F5)</s:String>
+    <s:String x:Key="file_transmit_host_datetime_format">Datums- und Uhrzeitformat</s:String>
     <s:String x:Key="Create a folder">Ordner erstellen</s:String>
     <s:String x:Key="file_transmit_host_command_upload">Upload (STRG + V)</s:String>
     <s:String x:Key="file_transmit_host_command_select_files_upload">Dateien zum Hochladen auswählen</s:String>

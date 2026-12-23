@@ -83,6 +83,7 @@ file_transmit_host_message_files_download_to;Seleziona una cartella in cui salva
 file_transmit_host_message_files_download_to_dir;Usa questa cartella
 file_transmit_host_message_select_files_to_upload;Seleziona i file da caricare
 file_transmit_host_command_refresh;Aggiorna (F5)
+file_transmit_host_datetime_format;Formato data e ora
 Create a folder;Crea una cartella
 file_transmit_host_command_upload;Carica (Ctrl V)
 file_transmit_host_command_select_files_upload;Seleziona i file da caricare

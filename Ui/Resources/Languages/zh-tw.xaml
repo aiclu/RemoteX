@@ -84,6 +84,7 @@
     <s:String x:Key="file_transmit_host_message_files_download_to_dir">使用此資料夾</s:String>
     <s:String x:Key="file_transmit_host_message_select_files_to_upload">請選擇要上傳的檔案</s:String>
     <s:String x:Key="file_transmit_host_command_refresh">重新整理 (F5)</s:String>
+    <s:String x:Key="file_transmit_host_datetime_format">日期與時間格式</s:String>
     <s:String x:Key="Create a folder">新增資料夾</s:String>
     <s:String x:Key="file_transmit_host_command_upload">上傳 (Ctrl + V)</s:String>
     <s:String x:Key="file_transmit_host_command_select_files_upload">上傳檔案</s:String>

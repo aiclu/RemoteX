@@ -55,94 +55,55 @@ namespace _1RM.Service.RustFtp
         /// <summary>Encrypt with an optional secondary key (matches 1Remote.Security).</summary>
         public static string EncryptWithKey(string plain, string salt, string? secondaryKey)
         {
-            // First pass: get required buffer size.
-            var rc = StringEncryptRustNative.sr_string_encrypt(
-                plain, salt, secondaryKey,
-                IntPtr.Zero, 0, out var needed, IntPtr.Zero, 0);
-            if (rc != StringEncryptRustNative.SR_OK)
-            {
-                throw new InvalidOperationException($"encrypt failed (rc={rc})");
-            }
-            var bytes = new byte[needed];
-            var handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
-            try
-            {
-                var errBuf = new byte[1024];
-                var errPinned = GCHandle.Alloc(errBuf, GCHandleType.Pinned);
-                try
-                {
-                    rc = StringEncryptRustNative.sr_string_encrypt(
-                        plain, salt, secondaryKey,
-                        handle.AddrOfPinnedObject(), bytes.Length,
-                        out var outLen, errPinned.AddrOfPinnedObject(), errBuf.Length);
-                    if (rc != StringEncryptRustNative.SR_OK)
-                    {
-                        var msg = ErrorText(errBuf);
-                        throw new InvalidOperationException($"encrypt failed: {msg} (rc={rc})");
-                    }
-                    return Encoding.UTF8.GetString(bytes, 0, (int)outLen);
-                }
-                finally
-                {
-                    errPinned.Free();
-                }
-            }
-            finally
-            {
-                handle.Free();
-            }
+            var result = ReadResult((IntPtr buffer, int capacity, out nint length) =>
+                StringEncryptRustNative.sr_string_encrypt(plain, salt, secondaryKey,
+                    buffer, capacity, out length, IntPtr.Zero, 0));
+            return !string.IsNullOrEmpty(result) ? result
+                : throw new InvalidOperationException("Native credential encryption failed.");
         }
 
-        /// <summary>Decrypt via the Rust core. Returns null when not decryptable.</summary>
         public static string? Decrypt(string cipher, string salt)
         {
             return DecryptWithKey(cipher, salt, null);
         }
 
-        /// <summary>Decrypt with an optional secondary key. Returns null when not decryptable.</summary>
         public static string? DecryptWithKey(string cipher, string salt, string? secondaryKey)
         {
-            var rc = StringEncryptRustNative.sr_string_decrypt(
-                cipher, salt, secondaryKey,
-                IntPtr.Zero, 0, out var needed, IntPtr.Zero, 0);
-            if (rc != StringEncryptRustNative.SR_OK)
+            return ReadResult((IntPtr buffer, int capacity, out nint length) =>
+                StringEncryptRustNative.sr_string_decrypt(cipher, salt, secondaryKey,
+                    buffer, capacity, out length, IntPtr.Zero, 0));
+        }
+
+        internal delegate int WriteResult(IntPtr buffer, int capacity, out nint length);
+
+        internal static unsafe string? ReadResult(WriteResult write)
+        {
+            // SR_OK can mean size only. Each call encrypts again, so the timestamp
+            // suffix can change the required length between probing and writing.
+            var capacity = 0;
+            for (var attempt = 0; attempt < 4; attempt++)
             {
-                // Not decryptable (wrong salt/key/cipher) — caller treats as plaintext.
-                return null;
-            }
-            var bytes = new byte[needed];
-            var handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
-            try
-            {
-                var errBuf = new byte[1024];
-                var errPinned = GCHandle.Alloc(errBuf, GCHandleType.Pinned);
+                var buffer = new byte[capacity];
                 try
                 {
-                    rc = StringEncryptRustNative.sr_string_decrypt(
-                        cipher, salt, secondaryKey,
-                        handle.AddrOfPinnedObject(), bytes.Length,
-                        out var outLen, errPinned.AddrOfPinnedObject(), errBuf.Length);
-                    if (rc != StringEncryptRustNative.SR_OK)
+                    fixed (byte* ptr = buffer)
                     {
-                        return null;
+                        var rc = write((IntPtr)ptr, capacity, out var length);
+                        if (rc != StringEncryptRustNative.SR_OK)
+                            return null;
+                        if (length < 0 || length > Array.MaxLength)
+                            throw new InvalidOperationException("Invalid native credential result length.");
+                        if (length <= capacity)
+                            return Encoding.UTF8.GetString(buffer, 0, (int)length);
+                        capacity = (int)length;
                     }
-                    return Encoding.UTF8.GetString(bytes, 0, (int)outLen);
                 }
                 finally
                 {
-                    errPinned.Free();
+                    System.Security.Cryptography.CryptographicOperations.ZeroMemory(buffer);
                 }
             }
-            finally
-            {
-                handle.Free();
-            }
-        }
-
-        private static string ErrorText(byte[] errBuf)
-        {
-            var len = Array.IndexOf(errBuf, (byte)0);
-            return len < 0 ? "" : Encoding.UTF8.GetString(errBuf, 0, len);
+            throw new InvalidOperationException("Native credential result exceeded the buffer repeatedly.");
         }
     }
 }

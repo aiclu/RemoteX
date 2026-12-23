@@ -84,6 +84,7 @@
     <s:String x:Key="file_transmit_host_message_files_download_to_dir">Use this folder</s:String>
     <s:String x:Key="file_transmit_host_message_select_files_to_upload">Please select files to upload</s:String>
     <s:String x:Key="file_transmit_host_command_refresh">Refresh (F5)</s:String>
+    <s:String x:Key="file_transmit_host_datetime_format">Date and time format</s:String>
     <s:String x:Key="Create a folder">Create a folder</s:String>
     <s:String x:Key="file_transmit_host_command_upload">Upload (Ctrl + V)</s:String>
     <s:String x:Key="file_transmit_host_command_select_files_upload">Select files to upload</s:String>

@@ -83,6 +83,7 @@ file_transmit_host_message_files_download_to;Wybierz folder do zapisu
 file_transmit_host_message_files_download_to_dir;Użyj tego folderu
 file_transmit_host_message_select_files_to_upload;Wybierz pliki do wysłania
 file_transmit_host_command_refresh;Odśwież (F5)
+file_transmit_host_datetime_format;Format daty i godziny
 Create a folder;Utwórz folder
 file_transmit_host_command_upload;Wyślij (CTRL + V)
 file_transmit_host_command_select_files_upload;Wybierz pliki do wysłania

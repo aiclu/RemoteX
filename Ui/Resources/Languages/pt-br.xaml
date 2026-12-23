@@ -84,6 +84,7 @@
     <s:String x:Key="file_transmit_host_message_files_download_to_dir">Usar esta pasta</s:String>
     <s:String x:Key="file_transmit_host_message_select_files_to_upload">Selecione os arquivos para fazer o upload</s:String>
     <s:String x:Key="file_transmit_host_command_refresh">Atualizar (F5)</s:String>
+    <s:String x:Key="file_transmit_host_datetime_format">Formato de data e hora</s:String>
     <s:String x:Key="Create a folder">Criar uma nova pasta</s:String>
     <s:String x:Key="file_transmit_host_command_upload">Enviar (Ctrl + V)</s:String>
     <s:String x:Key="file_transmit_host_command_select_files_upload">Selecione os arquivos para fazer o upload</s:String>

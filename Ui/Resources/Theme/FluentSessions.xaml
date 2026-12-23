@@ -62,4 +62,62 @@
         <Setter Property="MinHeight" Value="32"/>
         <Setter Property="Padding" Value="8,4"/>
     </Style>
+    <Style x:Key="SessionMenu" TargetType="ContextMenu">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{DynamicResource FluentSurface}" BorderBrush="{DynamicResource FluentStroke}"
+                            BorderThickness="1" CornerRadius="8" Padding="4">
+                        <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
+                            <ItemsPresenter/>
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Resources>
+            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
+                <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+            </Style>
+            <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Separator">
+                            <Border Height="1" Margin="8,4" Background="{DynamicResource FluentStroke}"/>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="MenuItem">
+                <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="MenuItem">
+                            <Border x:Name="Row" Background="Transparent" CornerRadius="5" Padding="8,5,12,5" MinHeight="32">
+                                <DockPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="Check" Width="Auto" Margin="0,0,6,0" Foreground="{DynamicResource FluentAccent}"/>
+                                    <Path x:Name="Arrow" DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center"
+                                          Stroke="{TemplateBinding Foreground}" Data="M0,0 L4,4 0,8" Visibility="Collapsed"/>
+                                    <Popup x:Name="PART_Popup" Placement="Right" AllowsTransparency="True"
+                                           IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                                        <Border Background="{DynamicResource FluentSurface}" BorderBrush="{DynamicResource FluentStroke}"
+                                                BorderThickness="1" CornerRadius="8" Padding="4">
+                                            <ItemsPresenter/>
+                                        </Border>
+                                    </Popup>
+                                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+                                </DockPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="HasItems" Value="True"><Setter TargetName="Arrow" Property="Visibility" Value="Visible"/></Trigger>
+                                <Trigger Property="IsChecked" Value="True"><Setter TargetName="Check" Property="Text" Value="✓"/></Trigger>
+                                <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource FluentHover}"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Row" Property="Opacity" Value="0.5"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </Style.Resources>
+    </Style>
 </ResourceDictionary>

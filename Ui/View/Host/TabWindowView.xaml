@@ -97,23 +97,7 @@
                                   controls:MouseMiddleClick.MouseMiddleDownParameter="{Binding Content.ConnectionId}"
                                   VerticalAlignment="Bottom" Background="{DynamicResource FluentCanvas}">
                                 <Grid.ContextMenu>
-                                    <ContextMenu view:FluentPage.Scope="True" ItemsSource="{Binding Content.MenuItems}">
-                                        <ContextMenu.Style>
-                                            <Style TargetType="{x:Type ContextMenu}">
-                                                <Setter Property="OverridesDefaultStyle" Value="True" />
-                                                <Setter Property="SnapsToDevicePixels" Value="True" />
-                                                <Setter Property="Template">
-                                                    <Setter.Value>
-                                                        <ControlTemplate TargetType="{x:Type ContextMenu}">
-                                                            <Border BorderThickness="1" BorderBrush="{DynamicResource DefaultBorderBrush}" x:Name="Border" Background="{DynamicResource PrimaryMidBrush}" CornerRadius="8" Padding="4">
-                                                                <StackPanel ClipToBounds="True" Orientation="Vertical" IsItemsHost="True" />
-                                                            </Border>
-                                                        </ControlTemplate>
-                                                    </Setter.Value>
-                                                </Setter>
-                                            </Style>
-                                        </ContextMenu.Style>
-                                    </ContextMenu>
+                                    <ContextMenu view:FluentPage.Scope="True" Style="{StaticResource SessionMenu}" ItemsSource="{Binding Content.MenuItems}"/>
                                 </Grid.ContextMenu>
                                 <Border Name="DragablzHeaderItemBorder" CornerRadius="6" Margin="2,1" BorderBrush="Transparent" BorderThickness="0"></Border>
                                 <Border x:Name="FluentSelectedMark" Width="24" Height="2" Margin="0,0,0,1"

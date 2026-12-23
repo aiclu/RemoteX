@@ -83,6 +83,7 @@ file_transmit_host_message_files_download_to;Por favor, escolle un cartafol onde
 file_transmit_host_message_files_download_to_dir;Usar este cartafol
 file_transmit_host_message_select_files_to_upload;Por favor, escolle os arquivos a enviar
 file_transmit_host_command_refresh;Actualizar (F5)
+file_transmit_host_datetime_format;Formato de data e hora
 Create a folder;Crear un cartafol
 file_transmit_host_command_upload;Enviar (Ctrl+V)
 file_transmit_host_command_select_files_upload;Escolle os arquivos para enviar

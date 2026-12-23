@@ -18,6 +18,7 @@ using _1RM;
 using _1RM.Service;
 using _1RM.View;
 using _1RM.Model.Protocol;
+using _1RM.Model.Protocol.FileTransmit.Transmitters;
 using _1RM.View.Editor.Forms.Argument;
 
 partial class Program
@@ -260,6 +261,119 @@ partial class Program
                 }, heightOverride: 280);
             }
             ((IDisposable)appearance).Dispose(); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--connection-info"))
+        {
+            IoC.GetByType = (t, key) => t == type ? appearance : t == typeof(ConfigurationService) ? config
+                : t == typeof(Shawn.Utils.Interface.ILanguageService) ? languages : null;
+            languages.SetLanguage("zh-cn");
+            static _1RM.View.Host.ConnectionInfoSection Section(string title, params (string Label, string Value)[] rows)
+                => new(title, rows.Select(row => new _1RM.View.Host.ConnectionInfoRow(row.Label, row.Value)));
+            foreach (var dark in new[] { false, true })
+            foreach (var width in new[] { 620, 440 })
+            {
+                cfg.Theme.ColorMode = dark ? "Dark" : "Light";
+                var window = new _1RM.View.Host.ConnectionInfoView();
+                var view = (FrameworkElement)window.Content;
+                window.Content = null;
+                view.Resources.MergedDictionaries.Add(window.Resources);
+                view.DataContext = new _1RM.View.Host.ConnectionInfoViewModel(new _1RM.View.Host.ConnectionInfoSnapshot(
+                    "连接信息 - demo.example.org", "连接状态: 已连接", DateTimeOffset.UnixEpoch, new[] {
+                        Section("会话详情", ("时间 (UTC)", "2026-09-18 08:30:00"), ("活动 ID", "不可用"),
+                            ("协议", "SSH"), ("连接状态", "已连接"), ("会话 ID", "RemoteX_Debug_SSH_01ABCDEFGHIJKLMN0123456789XYZ_1789718400"),
+                            ("地址", "demo.example.org"), ("端口", "22"), ("用户名", "demo")),
+                        Section("客户端详细信息", ("客户端版本", "RemoteX Debug"), ("本地操作系统", "Microsoft Windows NT 10.0.26200.0 (x64)")),
+                        Section("网络详细信息", ("传输协议", "不可用"), ("往返时间", "不可用"), ("可用带宽", "不可用"), ("帧率", "不可用")),
+                        Section("远程计算机详细信息", ("远程会话类型", "SSH"), ("网络名称", "不可用"), ("远程计算机", "demo.example.org"))
+                    }));
+                Render(view, "ConnectionInfo", width, dark, type, width == 620 ? 13 : 18, () =>
+                {
+                    var groups = RemoteX.UiTesting.LauncherFixture.Descendants<Expander>(view).ToArray();
+                    if (!groups.Select(group => group.IsExpanded).SequenceEqual(new[] { true, true, false, true }))
+                        throw new InvalidOperationException("Unexpected connection info expansion " + string.Join(",", groups.Select(g => g.IsExpanded)) + IoC.Translate("Unavailable"));
+                    groups[2].IsExpanded = true;
+                    view.UpdateLayout();
+                    groups[2].IsExpanded = false;
+                }, heightOverride: width == 620 ? 730 : 560);
+            }
+            return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--files"))
+        {
+            var localType = typeof(_1RM.Service.Locality.LocalityService);
+            var local = RuntimeHelpers.GetUninitializedObject(localType);
+            var settings = localType.GetField("_localitySettings", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            settings.SetValue(local, Activator.CreateInstance(settings.FieldType));
+            var settingsPage = RuntimeHelpers.GetUninitializedObject(typeof(_1RM.View.Settings.SettingsPageViewModel));
+            IoC.GetByType = (t, key) => t == settingsPage.GetType() ? settingsPage : t == localType ? local : t == type ? appearance :
+                t == typeof(ConfigurationService) ? config : t == typeof(Shawn.Utils.Interface.ILanguageService) ? languages : null;
+            languages.SetLanguage("zh-cn");
+            foreach (var dark in new[] { false, true })
+            foreach (var width in new[] { 800, 490 })
+            {
+                var page = _1RM.View.Host.ProtocolHosts.FileTransmitHost.Create(new SFTP());
+                if (width == 800)
+                {
+                    cfg.Theme.ColorMode = dark ? "Dark" : "Light";
+                    var dialog = new _1RM.View.Utils.MessageBoxPageView();
+                    dialog.InitializeComponent();
+                    var message = new _1RM.View.Utils.MessageBoxPageViewModel();
+                    message.Setup("确认要删除吗？", "删除", MessageBoxButton.YesNo, MessageBoxImage.Question,
+                        buttonLabels: new System.Collections.Generic.Dictionary<MessageBoxResult, string> {
+                            [MessageBoxResult.Yes] = "删除", [MessageBoxResult.No] = "取消" });
+                    dialog.DataContext = message;
+                    var session = new ContextMenu { Style = (Style)page.FindResource("SessionMenu"),
+                        ItemsSource = page.MenuItems, HorizontalAlignment = HorizontalAlignment.Left,
+                        VerticalAlignment = VerticalAlignment.Top, MinWidth = 190 };
+                    var sample = new Grid { Margin = new Thickness(12) };
+                    type.GetMethod("ApplyPalette", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { session.Resources, dark, false });
+                    type.GetMethod("ApplyAliases", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { session.Resources });
+                    session.Measure(new Size(220, 400));
+                    session.Arrange(new Rect(session.DesiredSize));
+                    session.UpdateLayout();
+                    sample.Children.Add(new Border { Width = session.ActualWidth, Height = session.ActualHeight,
+                        Background = new VisualBrush(session), HorizontalAlignment = HorizontalAlignment.Left,
+                        VerticalAlignment = VerticalAlignment.Top });
+                    dialog.HorizontalAlignment = HorizontalAlignment.Right;
+                    dialog.VerticalAlignment = VerticalAlignment.Center;
+                    sample.Children.Add(dialog);
+                    Render(sample, "SessionActions", 540, dark, type, beforeCapture: () =>
+                    {
+                        if (dialog.ActualHeight > 170 || session.ActualHeight < 100)
+                            throw new InvalidOperationException("Unexpected session action layout.");
+                    }, heightOverride: 430);
+                }
+                var vm = (_1RM.View.Host.ProtocolHosts.VmFileTransmitHost)page.DataContext;
+                vm.CurrentPathEdit = "/tmp";
+                foreach (var name in new[] { "archive", "NutClient-ESXi-2.8.5-2.zip", "deployment-notes.txt", "server-config.json" })
+                    vm.RemoteItems.Add(new RemoteItem {
+                        Name = name, FullName = "/tmp/" + name, IsDirectory = name == "archive",
+                        Icon = name == "archive" ? TransmitItemIconCache.GetDictIcon() : TransmitItemIconCache.GetFileIcon(Path.GetExtension(name)),
+                        IsSelected = name.EndsWith(".zip"),
+                        LastUpdate = new DateTime(2026, 9, 18, 14, 30, 10), ByteSize = name.EndsWith(".zip") ? 904192UL : 1250UL
+                    });
+                var tasks = (ListView)page.FindName("ListViewTransmitTasks");
+                tasks.Visibility = Visibility.Visible;
+                tasks.ItemsSource = new[] { new { TransmitItemNames = "NutClient-ESXi-2.8.5-2.zip",
+                    TransmitItemSrcDirectoryPath = @"D:\Downloads", TransmitItemDstDirectoryPath = "/tmp",
+                    TransmittedPercentage = 72, TransmitSpeed = "2.5 MB/s", TimeRemaining = "1s" } };
+                Render(page, "Files", width, dark, type, beforeCapture: () =>
+                {
+                    var list = (ListView)page.FindName("TvFileList");
+                    var columns = ((GridView)list.View).Columns;
+                    if (columns[0].Width < 156 || (width == 800 && columns[0].Width < 320))
+                        throw new InvalidOperationException("File name column did not fit the viewport.");
+                    var menu = new ContextMenu { Style = (Style)page.FindResource("SessionMenu") };
+                    var format = new MenuItem { Header = IoC.Translate("file_transmit_host_datetime_format") };
+                    format.Items.Add(new MenuItem { Header = "yyyy-MM-dd", IsChecked = true });
+                    menu.Items.Add(format);
+                    menu.Measure(new Size(400, 400));
+                    format.ApplyTemplate();
+                    if (!Equals(format.Header, "日期和时间格式") || format.Template.FindName("Arrow", format) is not FrameworkElement { Visibility: Visibility.Visible })
+                        throw new InvalidOperationException("Missing date submenu.");
+                }, heightOverride: 360);
+            }
+            return;
         }
         if (Environment.GetCommandLineArgs().Contains("--runners"))
         {
