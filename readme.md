@@ -27,7 +27,7 @@ RemoteX is a modern personal remote session manager and launcher. It is a single
 
 Choose **Light**, **Dark** or **Follow system** in **Settings → Theme** or the sidebar **Appearance** menu.
 
-See the [2.0.14 release notes](docs/releases/2.0.14.md) and the [development guide](DEVELOP.md).
+See the [2.0.15 release notes](docs/releases/2.0.15.md) and the [development guide](DEVELOP.md).
 
 ## Features
 
@@ -44,11 +44,11 @@ See the [2.0.14 release notes](docs/releases/2.0.14.md) and the [development gui
 
 ## 🚩Installation
 
-Latest version is 2.0.14.
+Latest version is 2.0.15.
 
 ### 🔻[Download](https://github.com/aiclu/RemoteX/releases)
 
-Download `RemoteX-2.0.14-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.14-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
+Download `RemoteX-2.0.15-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.15-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
 
 ### Requirements and upgrading
 

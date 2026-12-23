@@ -27,7 +27,7 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 
 在 **设置 → 主题** 或侧栏 **外观** 菜单中选择浅色、深色或跟随系统。
 
-详见 [2.0.14 发布说明](docs/releases/2.0.14.md) 与 [开发指南](DEVELOP.md)。
+详见 [2.0.15 发布说明](docs/releases/2.0.15.md) 与 [开发指南](DEVELOP.md)。
 
 ## 功能特性
 
@@ -44,11 +44,11 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 
 ## 🚩安装
 
-最新版本为 2.0.14。
+最新版本为 2.0.15。
 
 ### 🔻[下载](https://github.com/aiclu/RemoteX/releases)
 
-下载 `RemoteX-2.0.14-net10-x64.zip`（框架依赖版）或 `RemoteX-2.0.14-net10-x64-self-contained.zip`（包含运行时的自包含版）。[GitHub Releases](https://github.com/aiclu/RemoteX/releases)
+下载 `RemoteX-2.0.15-net10-x64.zip`（框架依赖版）或 `RemoteX-2.0.15-net10-x64-self-contained.zip`（包含运行时的自包含版）。[GitHub Releases](https://github.com/aiclu/RemoteX/releases)
 
 ### 运行要求与升级
 
