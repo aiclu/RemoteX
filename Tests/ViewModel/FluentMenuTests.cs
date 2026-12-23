@@ -171,13 +171,16 @@ namespace Tests.ViewModel
         public void AllRegisteredLanguagesHaveUniqueKeysAndLoad() => Sta(() =>
         {
             System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
+            var glossary = Path.Combine(RemoteX.UiTesting.SessionHeaderFixture.FindRoot(), "Ui/Resources/Languages/glossary");
+            var expected = Directory.GetFiles(glossary, "*.csv").Select(p => Path.GetFileNameWithoutExtension(p) + ".xaml")
+                .OrderBy(name => name, StringComparer.Ordinal).ToArray();
+            CollectionAssert.AreEqual(expected, LanguagesResources.Files);
+            var english = new ResourceDictionary { Source = new Uri("/RemoteX;component/Resources/Languages/en-us.xaml", UriKind.Relative) };
             foreach (var file in LanguagesResources.Files)
             {
-                var document = ReadView("../Resources/Languages/" + file);
-                var duplicates = document.Root!.Elements().Select(e => (string?)e.Attribute(Xaml + "Key"))
-                    .Where(k => k != null).GroupBy(k => k).Where(g => g.Count() > 1).Select(g => g.Key);
-                Assert.AreEqual("", string.Join(",", duplicates), file + " contains duplicate resource keys");
                 var dictionary = new ResourceDictionary { Source = new Uri("/RemoteX;component/Resources/Languages/" + file, UriKind.Relative) };
+                foreach (var key in english.Keys) Assert.IsTrue(dictionary.Contains(key), file + ": " + key);
+                Assert.AreEqual(Path.GetFileNameWithoutExtension(file), dictionary["key"].ToString()!.ToLowerInvariant());
                 foreach (var key in dictionary.Keys) Assert.IsNotNull(dictionary[key], file + ": " + key);
                 Assert.IsTrue(dictionary.Contains("language_name"), file);
                 Assert.IsTrue(dictionary.Contains("FluentSearchConnections"), file);

@@ -1,0 +1,37 @@
+<Project>
+  <ItemGroup>
+    <LanguageCsv Include="$(MSBuildThisFileDirectory)glossary\*.csv" />
+    <!-- Ignore generated files left behind by earlier versions of the translator. -->
+    <Page Remove="Resources\Languages\*.xaml" />
+    <Compile Remove="Resources\Languages\LanguagesList.cs" />
+    <Compile Remove="Resources\Languages\GenerateLanguages.cs" />
+    <UpToDateCheckInput Include="@(LanguageCsv);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)GenerateLanguages.cs" />
+  </ItemGroup>
+
+  <UsingTask TaskName="GenerateRemoteXLanguages" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <OutputDirectory ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)GenerateLanguages.cs" />
+    </Task>
+  </UsingTask>
+
+  <Target Name="GenerateLanguageResources" BeforeTargets="AssignTargetPaths;MarkupCompilePass1;CoreCompile"
+          Condition="'$(IsTemporaryTargetAssemblyProject)' != 'true'">
+    <PropertyGroup>
+      <_LanguageDir>$(IntermediateOutputPath)Languages\</_LanguageDir>
+    </PropertyGroup>
+    <GenerateRemoteXLanguages Sources="@(LanguageCsv)" OutputDirectory="$(_LanguageDir)" />
+    <ItemGroup>
+      <Page Include="@(LanguageCsv->'$(_LanguageDir)%(Filename).xaml')">
+        <Link>Resources\Languages\%(Filename).xaml</Link>
+        <Generator>MSBuild:Compile</Generator>
+      </Page>
+      <Compile Include="$(_LanguageDir)LanguagesList.g.cs" />
+      <FileWrites Include="$(_LanguageDir)LanguagesList.g.cs;@(LanguageCsv->'$(_LanguageDir)%(Filename).xaml')" />
+    </ItemGroup>
+  </Target>
+</Project>

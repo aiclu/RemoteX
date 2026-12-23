@@ -244,7 +244,7 @@ User profile;Профиль пользователя
 Selected runner;Выбранный триггер
 Login with password;Войти с паролем
 Login with ssh private key;Войти с закрытым ключом ssh
-Supports the Putty-key only;Встроенный SSH/SFTP поддерживает ключи OpenSSH/PEM без парольной фразы, внешние runners могут поддерживать другие форматы.
+Supports the Putty-key only;"Встроенный SSH/SFTP поддерживает ключи OpenSSH/PEM без парольной фразы; внешние runners могут поддерживать другие форматы."
 Supports the OpenSSH format key only with the internal SFTP client.;Поддерживается ключ формата OpenSSH, только с внутренним SFTP-клиентом.
 Supports the OpenSSH format key and Putty-key with WinSCP.;Поддерживает ключ формата OpenSSH и ключ Putty с WinSCP.
 Environment variables;Переменные среды
@@ -343,12 +343,12 @@ Credentials Vault;Условия хранилища
 Select credentials within the same database;Выберите учетные данные в той же базе данных
 Reset main window location;Сбросить расположение основного окна
 New server;Новый сервер
-Delete folder XXXX and move its contents to parent folder;
+Delete folder XXXX and move its contents to parent folder;Удалить папку `{0}` и переместить ее содержимое в родительскую папку?
 ListViewMode;View
 ListViewMode_List;List
 ListViewMode_Card;Card
 ListViewMode_Tree;Tree
-Do not check for new version;
+Do not check for new version;Не проверять наличие новой версии
 View connection information;View connection information
 Connection information;Connection information
 Time (UTC);Time (UTC)

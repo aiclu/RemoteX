@@ -4,34 +4,19 @@
 Enhanced Language Manager with Google Translate support
 """
 
-import code
+
 import csv
 import os
-import sys
+
 from googletrans import Translator
 from httpcore import SyncHTTPProxy
 
 Use_proxy_for_google_translator = False
 #Use_proxy_for_google_translator = True
 
-Special_Marks_in_XAML_Content = ["&", "<", ">", "\r", "\n"]
-Special_Characters_in_XAML_Content = ["&amp;", "&lt;", "&gt;", "\\r", "\\n"]
-Forbidden_Characters_in_XAML_Key = ['"', "'", *Special_Marks_in_XAML_Content]
-Forbidden_Characters_in_XAML_Key_Values = ['&quot;', '&apos;', *Special_Characters_in_XAML_Content]
-
-def Characters_to_Special_Marks_in_XAML(string: str) -> str:
-    for i in range(len(Special_Marks_in_XAML_Content)):
-        string = string.replace(Special_Marks_in_XAML_Content[i], Special_Characters_in_XAML_Content[i])
-    return string
-
-def Forbidden_Characters_in_XAML_Key_convert(string: str) -> str:
-    for i in range(len(Forbidden_Characters_in_XAML_Key)):
-        string = string.replace(Forbidden_Characters_in_XAML_Key[i], Forbidden_Characters_in_XAML_Key_Values[i])
-    return string
-
 def load_language_csv(csv_path):
     """Load a single language CSV file"""
-    with open(csv_path, mode='r', encoding='utf-8') as f:
+    with open(csv_path, mode='r', encoding='utf-8-sig') as f:
         reader = csv.reader(f, delimiter=";")
         lines = list(reader)
 
@@ -126,7 +111,8 @@ def translate_text(translator, text, target_lang_code):
         # For now, just return None
         return None
 
-def generate_xaml_files():
+def update_translations():
+    """Update glossary CSV files using the optional online translator."""
     if Use_proxy_for_google_translator:
         http_proxy = SyncHTTPProxy((b'http', b'127.0.0.1', 1080, b''))
         proxies = {'http': http_proxy, 'https': http_proxy}
@@ -134,8 +120,7 @@ def generate_xaml_files():
     else:
         translator = Translator()
 
-    """Generate XAML files from CSV files in glossary directory with auto-translation"""
-    print("Enhanced Language Manager - Generating XAML files...")
+    print("Enhanced Language Manager - Updating glossary CSV files...")
     print("=" * 50)
 
     glossary_dir = 'glossary'
@@ -155,8 +140,6 @@ def generate_xaml_files():
     if not csv_files:
         print(f"Error: No CSV files found in {glossary_dir}!")
         return
-
-    file_list = []
 
     for csv_file in csv_files:
         lang_code = csv_file[:-4]  # Remove .csv extension
@@ -179,29 +162,21 @@ def generate_xaml_files():
                     lang_updated = True
                     print(f"  Added missing key: {key}")
 
-            # Create a copy for XAML generation that includes cached/translated content
-            xaml_data = lang_data.copy()
-            xaml_data['translations'] = lang_data['translations'].copy()            # Process empty translations for XAML generation
-            if lang_code != 'en-us':  # Skip English itself
-                for key, translation in xaml_data['translations'].items():
-                    if not translation:  # Empty translation
-                        # First check cache
-                        if key in translation_cache:
-                            xaml_data['translations'][key] = translation_cache[key]
-                            print(f"  Used cached translation for {key}: {translation_cache[key]}")
-
-                        # If still empty and we have English text, try Google Translate
-                        elif key in english_data['translations'] and english_data['translations'][key]:
-                            english_text = english_data['translations'][key]
-                            xaml_data['translations'][key] = english_text
-                            translated = translate_text(translator, english_text, lang_data['language_code-google'])
-                            if translated:
-                                # Store in memory for XAML generation but don't save to CSV
-                                xaml_data['translations'][key] = translated
-                                translation_cache[key] = translated
-                                cache_updated = True
-                                print(f"  Translated {key}: {english_text} -> {translated}")
-                                print(f"    (Translation stored in cache only, not in CSV)")
+            # Only this explicitly invoked helper can send text for translation.
+            if lang_code != 'en-us':
+                for key, translation in lang_data['translations'].items():
+                    if translation or not english_data['translations'].get(key):
+                        continue
+                    translated = translation_cache.get(key)
+                    if not translated:
+                        translated = translate_text(translator, english_data['translations'][key],
+                                                    lang_data['language_code-google'])
+                        if translated:
+                            translation_cache[key] = translated
+                            cache_updated = True
+                    if translated:
+                        lang_data['translations'][key] = translated
+                        lang_updated = True
 
             # Save updated language file if changed
             if lang_updated:
@@ -217,50 +192,8 @@ def generate_xaml_files():
                     translation_cache
                 )
 
-            # Generate XAML file
-            xaml_file_name = (lang_code + '.xaml').lower()
-
-            with open(xaml_file_name, 'w', encoding='utf-8', newline='') as f:
-                f.write('<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">\r\n')
-                # Add language_name if not in translations
-                key = xaml_data['key']
-                code_iso = xaml_data['language_code-ISO']
-                code_google = xaml_data['language_code-google']
-                language_name = xaml_data['language_name']
-                # write language codes
-                f.write(f'    <s:String x:Key="key">{key}</s:String>\r\n')
-                f.write(f'    <s:String x:Key="language_code-ISO">{code_iso}</s:String>\r\n')
-                f.write(f'    <s:String x:Key="language_code-google">{code_google}</s:String>\r\n')
-                f.write(f'    <s:String x:Key="language_name">{language_name}</s:String>\r\n')
-                # Write all translations (including cached/translated ones)
-                for key, translation in xaml_data['translations'].items():
-                    safe_key = Forbidden_Characters_in_XAML_Key_convert(key)
-                    safe_translation = Characters_to_Special_Marks_in_XAML(translation)
-                    f.write(f'    <s:String x:Key="{safe_key}">{safe_translation}</s:String>\r\n')
-                f.write('</ResourceDictionary>')
-
-            file_list.append(xaml_file_name)
-            print(f"Generated: {xaml_file_name}")
-
         except Exception as e:
-            print(f"Error processing {csv_file}: {e}")
-
-    # Generate LanguagesList.cs
-    if file_list:
-        with open("LanguagesList.cs", 'w', encoding='utf-8', newline='\r\n') as f:
-            files_str = '",\n        "'.join(file_list)
-            f.write(f'''
-public static class LanguagesResources
-{{
-    public static readonly string[] Files = new string[]
-    {{
-        "{files_str}"
-    }};
-}}
-''')
-        print("Generated: LanguagesList.cs")
-
-    print(f"\nCompleted! Generated {len(file_list)} XAML files.")
+            raise RuntimeError(f"Error processing {csv_file}: {e}") from e
 
 if __name__ == '__main__':
-    generate_xaml_files()
+    update_translations()

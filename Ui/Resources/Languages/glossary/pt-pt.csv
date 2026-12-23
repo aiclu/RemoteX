@@ -248,7 +248,7 @@ User profile;Perfil do utilizador
 Selected runner;Executor selecionado
 Login with password;Iniciar sessão com palavra-passe
 Login with ssh private key;Iniciar sessão com chave privada SSH
-Supports the Putty-key only;O SSH/SFTP integrado suporta chaves OpenSSH/PEM sem frase-passe, runners externos podem suportar outros formatos.
+Supports the Putty-key only;"O SSH/SFTP integrado suporta chaves OpenSSH/PEM sem frase-passe; runners externos podem suportar outros formatos."
 Supports the OpenSSH format key only with the internal SFTP client.;Suporta apenas chave no formato OpenSSH com o cliente SFTP interno
 Supports the OpenSSH format key and Putty-key with WinSCP.;Suporta chave no formato OpenSSH e chave Putty com o WinSCP
 Environment variables;Variáveis de ambiente
@@ -347,12 +347,12 @@ Credentials Vault;Cofre de credenciais
 Select credentials within the same database;Selecionar credenciais dentro da mesma base de dados
 Reset main window location;Redefinir localização da janela principal
 New server;Novo servidor
-Delete folder XXXX and move its contents to parent folder;
+Delete folder XXXX and move its contents to parent folder;Excluir a pasta `{0}` e mover seu conteúdo para a pasta pai?
 ListViewMode;View
 ListViewMode_List;List
 ListViewMode_Card;Card
 ListViewMode_Tree;Tree
-Do not check for new version;
+Do not check for new version;Não verifique se há nova versão
 View connection information;View connection information
 Connection information;Connection information
 Time (UTC);Time (UTC)

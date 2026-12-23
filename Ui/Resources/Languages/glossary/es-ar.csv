@@ -65,7 +65,7 @@ Port;Puerto;
 User;Usuario;
 Password;Contraseña;
 Selected;Seleccionado;
-Custom;Personalizado;Personalizado
+Custom;Personalizado
 All;Todo;
 Protocol;Protocolo;
 Cameras;Cámaras;
@@ -240,7 +240,7 @@ User profile;Perfil de usuario;
 Selected runner;Ejecutor seleccionado;
 Login with password;Entrar con contraseña;
 Login with ssh private key;Entrar con clave privada SSH;
-Supports the Putty-key only;SSH/SFTP integrado admite claves OpenSSH/PEM sin frase de contraseña, los runners externos pueden admitir otros formatos.;
+Supports the Putty-key only;"SSH/SFTP integrado admite claves OpenSSH/PEM sin frase de contraseña; los runners externos pueden admitir otros formatos."
 Supports the OpenSSH format key only with the internal SFTP client.;Soporta clave OpenSSH solo con cliente SFTP interno.;
 Supports the OpenSSH format key and Putty-key with WinSCP.;Soporta claves OpenSSH y Putty con WinSCP.;
 Environment variables;Variables de entorno;
@@ -339,12 +339,12 @@ Credentials Vault;Bóveda de credenciales;
 Select credentials within the same database;Seleccionar credenciales dentro de la misma base de datos;
 Reset main window location;Restablecer ubicación de la ventana principal;
 New server;Nuevo servidor;
-Delete folder XXXX and move its contents to parent folder;¿Eliminar la carpeta `{0}` y mover su contenido a la carpeta superior?;
+Delete folder XXXX and move its contents to parent folder;¿Eliminar la carpeta `{0}` y mover su contenido a la carpeta superior?
 ListViewMode;Vista;
 ListViewMode_List;Lista;
 ListViewMode_Card;Tarjeta;
 ListViewMode_Tree;Árbol;
-Do not check for new version;No buscar nuevas versiones;
+Do not check for new version;No buscar nuevas versiones
 View connection information;View connection information
 Connection information;Connection information
 Time (UTC);Time (UTC)

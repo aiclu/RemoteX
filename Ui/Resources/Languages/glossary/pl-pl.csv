@@ -244,7 +244,7 @@ User profile;Ustawienia użytkownika
 Selected runner;Wybrany program uruchamiający
 Login with password;Zaloguj za pomocą hasła
 Login with ssh private key;Zaloguj za pomocą klucz prywantego SSH
-Supports the Putty-key only;Wbudowany SSH/SFTP obsługuje klucze OpenSSH/PEM bez hasła, zewnętrzne runnery mogą obsługiwać inne formaty.
+Supports the Putty-key only;"Wbudowany SSH/SFTP obsługuje klucze OpenSSH/PEM bez hasła; zewnętrzne runnery mogą obsługiwać inne formaty."
 Supports the OpenSSH format key only with the internal SFTP client.;Wspierane są tylko formaty klucza OpenSSH z wewnętrznym klientem SFTP.
 Supports the OpenSSH format key and Putty-key with WinSCP.;Wspierane formaty klucza OpenSSH i klucza Putty z WinSCP.
 Environment variables;Zmienne środowiskowe
@@ -343,12 +343,12 @@ Credentials Vault;Wpłacenie poświadczeń
 Select credentials within the same database;Wybierz poświadczenia w tej samej bazie danych
 Reset main window location;Resetuj lokalizację głównego okna
 New server;Nowy serwer
-Delete folder XXXX and move its contents to parent folder;
+Delete folder XXXX and move its contents to parent folder;Usunąć folder `{0}` i przenieść jego zawartość do folderu nadrzędnego?
 ListViewMode;Widok
 ListViewMode_List;Lista
 ListViewMode_Card;Karta
 ListViewMode_Tree;Drzewo
-Do not check for new version;
+Do not check for new version;Nie sprawdzaj dostępności nowej wersji
 View connection information;View connection information
 Connection information;Connection information
 Time (UTC);Time (UTC)

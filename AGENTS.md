@@ -26,7 +26,7 @@ RemoteX — a WPF desktop remote-session manager & launcher (RDP / SSH / VNC / T
 
 ## Rules for editing
 
-- **IoC / services**: register long-lived services as singletons in `Ui/Bootstrapper.cs` (`ConfigureIoC`), then resolve with `IoC.Get<T>()`. `IoC.Translate("key")` resolves UI strings — add the key to the language CSV files under `Ui/Resources/Languages/`.
+- **IoC / services**: register long-lived services as singletons in `Ui/Bootstrapper.cs` (`ConfigureIoC`), then resolve with `IoC.Get<T>()`. `IoC.Translate("key")` resolves UI strings. Edit only the UTF-8 CSV files under `Ui/Resources/Languages/glossary/`, starting with `en-us.csv`. The build generates language dictionaries and the language list under `obj`. See `Ui/Resources/Languages/readme.md`.
 - **Property notifications**: use `SetAndNotifyIfChanged(ref _field, value)` with private `_camelCase` backing fields. WPF views bind to the PascalCase properties.
 - **Protocol models** (`Ui/Model/Protocol/`): concrete protocols derive from `ProtocolBaseWithAddressPortUserPwd` (or a sibling base) and pass `(name, classVersion, displayName)` to the base constructor. When renaming an existing serialized field, keep old JSON names working with `[OtherName(Name = "OLD_NAME")]` and bump the `ClassVersion` string when the JSON shape changes. Editable fields must be surfaced in the matching editor form under `Ui/View/Editor/Forms/`.
 - **New resources**: icons, images, and XAML pages must be registered explicitly in `Ui/Ui.csproj` (`<Resource Include>` / `<Page Update>`). SDK-style auto-include does not cover these.

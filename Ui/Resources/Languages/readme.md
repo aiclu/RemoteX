@@ -1,75 +1,21 @@
-# Text Library
+# RemoteX language resources
 
-## How to Add or Edit a Language
+## 编辑翻译
 
-Text resources for multilingual support can be found in `Ui/Resources/Languages`.
+只需维护 `glossary/*.csv`。新增文案时先在 `en-us.csv` 中定义英文键和值，再填写其他语言。语言缺少某个键或译文为空时，构建会使用英文值，不会改写 CSV。
 
-Each language has its own CSV file in the `glossary/` directory. The `*.xaml` and `*.cs` files are generated from these CSV files and should not be edited directly.
+- 文件使用 UTF-8，分号分隔。包含分号、双引号或换行的字段用双引号包围，内部双引号写两次。保留 `{0}` 等格式占位符。
+- 新增语言时复制英文表，以小写语言代码命名，例如 `cs-cz.csv`。依次修改前四行的 `key`、`language_code-ISO`、`language_code-google` 和 `language_name`。第一项应与文件名一致，比较时忽略大小写。
+- 重复键、无效 CSV、元数据不完整或缺少英文回退值会导致构建失败。
 
-### To Add a New Language
+在仓库根目录运行 `dotnet build Ui/Ui.csproj -c Debug`。MSBuild 在 WPF 编译前自动生成字典与 `LanguagesList.g.cs`，中间文件位于 `Ui/obj/Debug/<目标框架>/Languages/`。指定运行时标识时，路径还包含对应子目录。无需提交生成文件。原有 `conver_glossary_to_xaml.bat` 仅调用生成目标。
 
-1. **Copy the English template**: Make a copy of `glossary/en-us.csv` and rename it to the appropriate language code (e.g., `es-es.csv` for Spanish, `ko-kr.csv` for Korean).
+生成步骤无需 Python 和网络。可选的 `glossary_maker.py` 会将缺失译文的英文文案发送给 Google 翻译，并更新 CSV 和本地缓存。如需使用，在当前目录手动安装 `requirements.txt` 中的依赖并运行脚本，提交前检查译文。
 
-2. **Edit the language metadata**: Open the new CSV file and update the first 4 rows:
-   - Row 1: Change `en-us` to your language code
-   - Row 2: Set the ISO language code (e.g., `es-ES`, `ko-KR`)
-   - Row 3: Set the Google Translate language code (e.g., `es`, `ko`)
-   - Row 4: Set the display name (e.g., `Español (es-ES)`, `한국어 (ko-KR)`)
+## Editing translations
 
-3. **Translate the content**: Edit the translations in the second column. You can use any text editor, but be careful not to change the encoding. Avoid using Office Excel. You can use https://edit-csv.net to edit it.
+Edit only `glossary/*.csv`. Add new keys to `en-us.csv` first. Missing or empty translations fall back to English during the build. Use UTF-8 and a semicolon delimiter. Quote fields containing semicolons, quotes or line breaks and double any embedded quotes. Preserve placeholders such as `{0}`.
 
-4. **Generate XAML files**: Run `conver_glossary_to_xaml.py` to generate the `*.xaml` and `LanguageList.cs` files.
+To add a language, copy the English file to a lowercase name such as `cs-cz.csv`. Update the first four rows in order (`key`, `language_code-ISO`, `language_code-google`, `language_name`). The key must match the file stem, ignoring case.
 
-### To Edit an Existing Language
-
-Simply edit the corresponding CSV file in the `glossary/` directory and run `conver_glossary_to_xaml.py`.
-
-> [!TIP]
-> When editing CSV files, note the following:
->
-> - The delimiter is a semicolon `;`
-> - The line ending character is LF
-> - To include semicolons or line breaks in text, enclose the entire text in double quotation marks
-> - To include double quotation marks in text, enclose the entire text in double quotation marks, where the double quotation marks are represented by `""`
->
-> Terms left blank in the CSV files will be automatically filled using Google Translate if available, and cached in `glossary_translated_by_google/` directory.
-
-> [!NOTE]
-> `conver_glossary_to_xaml.py` requires Python support.
-> The first run may fail, so try it again.
->
-> To access Google Translate, you may need to edit `conver_glossary_to_xaml.py`.
-> For example, to remove proxy:
->
-> ```python
->  # http_proxy = SyncHTTPProxy((b'http', b'127.0.0.1', 1080, b''))
->  # proxies = {'http': http_proxy, 'https': http_proxy}
->  # translator = Translator(proxies=proxies)
->  translator = Translator()
-> ```
-
-## 如何新增或编辑语言
-
-### 新增语言
-
-1. **复制英文模板**: 将 `glossary/en-us.csv` 文件复制一份，重命名为对应语言的代码（如西班牙语为 `es-es.csv`，韩语为 `ko-kr.csv`）。
-
-2. **编辑语言信息**: 打开新创建的CSV文件，修改前4行的语言信息：
-   - 第1行：将 `en-us` 改为你的语言代码
-   - 第2行：设置ISO语言代码（如 `es-ES`，`ko-KR`）
-   - 第3行：设置Google翻译语言代码（如 `es`，`ko`）
-   - 第4行：设置显示名称（如 `Español (es-ES)`，`한국어 (ko-KR)`）
-
-3. **翻译内容**: 编辑第二列中的翻译文本。请不要用Office Excel打开CSV，因为Excel会修改文件的编码格式。可以使用 <https://edit-csv.net> 进行编辑。
-
-4. **生成XAML文件**: 运行 `conver_glossary_to_xaml.py`，将翻译文本导入到APP源码中。
-
-### 编辑现有语言
-
-直接编辑 `glossary/` 目录下对应的CSV文件，然后运行 `conver_glossary_to_xaml.py`。
-
-> [!TIP]
-> CSV文件中留空的词条将通过Google翻译自动填充，并缓存在 `glossary_translated_by_google/` 目录中。
-
-> [!NOTE]
-> `conver_glossary_to_xaml.py` 需要Python环境支持。
+Run `dotnet build Ui/Ui.csproj -c Debug` from the repository root. MSBuild generates the dictionaries and language list under `Ui/obj` before WPF compilation. The generator runs offline and leaves the CSV files unchanged. The optional Python helper sends missing English strings to Google Translate and writes translations to CSV and a local cache. Review the results before committing.
