@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using _1RM.Service;
 using _1RM.Utils;
 using _1RM.Utils.Tracing;
 using Shawn.Utils;
 using Shawn.Utils.Wpf;
-using Shawn.Utils.Wpf.FileSystem;
 
 namespace _1RM.View.Settings.General
 {
@@ -236,6 +236,18 @@ namespace _1RM.View.Settings.General
             }
         }
 
+        internal static ProcessStartInfo LogExplorerStartInfo(string logPath)
+        {
+            var file = new FileInfo(logPath);
+            if (file.Exists)
+                return new ProcessStartInfo("explorer.exe", $"/select,\"{file.FullName}\"");
+
+            // The dated file only appears after the first entry at the configured level.
+            var directory = file.Directory ?? throw new DirectoryNotFoundException(logPath);
+            directory.Create();
+            return new ProcessStartInfo(directory.FullName) { UseShellExecute = true };
+        }
+
         private RelayCommand? _cmdExploreTo = null;
         public RelayCommand CmdExploreTo
         {
@@ -245,11 +257,13 @@ namespace _1RM.View.Settings.General
                 {
                     try
                     {
-                        SelectFileHelper.OpenInExplorerAndSelect(LogPath);
+                        RaisePropertyChanged(nameof(LogPath));
+                        using var explorer = Process.Start(LogExplorerStartInfo(LogPath));
                     }
                     catch (Exception e)
                     {
                         UnifyTracing.Error(e);
+                        MessageBoxHelper.ErrorAlert(IoC.Translate("log_folder_open_failed") + Environment.NewLine + e.Message);
                     }
                 });
             }

@@ -448,3 +448,5 @@ Updates managed by Scoop;Updates managed by Scoop. Click to copy the command.
 scoop_path_warning;This path is in the Scoop installation folder. Updating RemoteX or cleaning up old versions may make the file unavailable or delete it.
 scoop_path_suggestion;Choose a folder outside the installation or use the persistent folder below.
 scoop_use_path;Use anyway
+open_log_folder;Open log folder and select today's log if available
+log_folder_open_failed;Could not open the log folder.

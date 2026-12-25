@@ -448,3 +448,5 @@ Updates managed by Scoop;更新由 Scoop 管理，点击下方命令复制。
 scoop_path_warning;所选路径位于 Scoop 安装目录内。升级 RemoteX 或清理旧版本时，文件可能无法访问或被删除。
 scoop_path_suggestion;建议选择安装目录之外的位置，或使用以下持久化目录。
 scoop_use_path;仍然使用
+open_log_folder;打开日志目录，若当日日志已生成则选中该文件
+log_folder_open_failed;无法打开日志目录。
