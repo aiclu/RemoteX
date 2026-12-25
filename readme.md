@@ -27,7 +27,7 @@ RemoteX is a modern personal remote session manager and launcher. It is a single
 
 Choose **Light**, **Dark** or **Follow system** in **Settings → Theme** or the sidebar **Appearance** menu.
 
-See the [2.0.15 release notes](docs/releases/2.0.15.md) and the [development guide](DEVELOP.md).
+See the [2.0.16 release notes](docs/releases/2.0.16.md) and the [development guide](DEVELOP.md).
 
 ## Features
 
@@ -44,7 +44,7 @@ See the [2.0.15 release notes](docs/releases/2.0.15.md) and the [development gui
 
 ## 🚩Installation
 
-Latest version is 2.0.15.
+Latest version is 2.0.16.
 
 ### Scoop (Windows x64)
 
@@ -57,11 +57,11 @@ The self-contained package includes .NET 10. Start RemoteX from the Start menu o
 
 Scoop keeps settings, the default SQLite database, protocol settings, icons and logs in `<Scoop root>\persist\remotex\data`, separate from standalone AppData profiles. Updates and normal uninstalls retain this directory. **Uninstalling with `-p` deletes persisted data and backups.**
 
-Back up older profiles and [check migration details](https://github.com/aiclu/scoop-bucket#remotex) before cleaning up old versions. AppData is never imported automatically. The published 2.0.15 build still writes beside the executable. The new manifest snapshots those files before a Scoop upgrade or uninstall. Use Scoop for updates. Existing installations pick up the manifest on the next version upgrade.
+Back up older profiles and [check migration details](https://github.com/aiclu/scoop-bucket#remotex) before cleaning up old versions. AppData is never imported automatically. Starting with 2.0.16, Scoop manages updates. Copy the update command from About.
 
 ### 🔻[Download](https://github.com/aiclu/RemoteX/releases)
 
-Download `RemoteX-2.0.15-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.15-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
+Download `RemoteX-2.0.16-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.16-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
 
 ### Requirements and upgrading
 
