@@ -444,3 +444,7 @@ DefaultRunnerLabel;Default runner
 BuiltInRunnerHint;This built-in runner needs no additional configuration.
 ExpandSidebar;Expand sidebar
 CollapseSidebar;Collapse sidebar
+Updates managed by Scoop;Updates managed by Scoop. Click to copy the command.
+scoop_path_warning;This path is in the Scoop installation folder. Updating RemoteX or cleaning up old versions may make the file unavailable or delete it.
+scoop_path_suggestion;Choose a folder outside the installation or use the persistent folder below.
+scoop_use_path;Use anyway

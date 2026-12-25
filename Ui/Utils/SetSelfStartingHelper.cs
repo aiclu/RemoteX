@@ -159,8 +159,8 @@ namespace _1RM.Utils
                 {
                     using var shortcut = new WindowsShortcut
                     {
-                        Path = Process.GetCurrentProcess().MainModule!.FileName!,
-                        WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory,
+                        Path = ScoopInstallation.ShortcutTarget,
+                        WorkingDirectory = ScoopInstallation.WorkingDirectory,
                         Arguments = $" --{AppStartupHelper.APP_START_MINIMIZED}",
                     };
                     shortcut.Save(shortcutPath);
@@ -192,7 +192,7 @@ namespace _1RM.Utils
 
             if (isSetSelfStart)
             {
-                key?.SetValue(appName, $@"""{Process.GetCurrentProcess().MainModule!.FileName!}"" --{AppStartupHelper.APP_START_MINIMIZED}");
+                key?.SetValue(appName, $@"""{ScoopInstallation.ShortcutTarget}"" --{AppStartupHelper.APP_START_MINIMIZED}");
             }
         }
 

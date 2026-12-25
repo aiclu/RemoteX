@@ -46,6 +46,19 @@ See the [2.0.15 release notes](docs/releases/2.0.15.md) and the [development gui
 
 Latest version is 2.0.15.
 
+### Scoop (Windows x64)
+
+```powershell
+scoop bucket add aiclu https://github.com/aiclu/scoop-bucket.git
+scoop install aiclu/remotex
+```
+
+The self-contained package includes .NET 10. Start RemoteX from the Start menu or run `remotex`. Exit it from the tray before running `scoop update` followed by `scoop update remotex`. Use `scoop uninstall remotex` to remove the app.
+
+Scoop keeps settings, the default SQLite database, protocol settings, icons and logs in `<Scoop root>\persist\remotex\data`, separate from standalone AppData profiles. Updates and normal uninstalls retain this directory. **Uninstalling with `-p` deletes persisted data and backups.**
+
+Back up older profiles and [check migration details](https://github.com/aiclu/scoop-bucket#remotex) before cleaning up old versions. AppData is never imported automatically. The published 2.0.15 build still writes beside the executable. The new manifest snapshots those files before a Scoop upgrade or uninstall. Use Scoop for updates. Existing installations pick up the manifest on the next version upgrade.
+
 ### 🔻[Download](https://github.com/aiclu/RemoteX/releases)
 
 Download `RemoteX-2.0.15-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.15-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)

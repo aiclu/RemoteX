@@ -131,7 +131,9 @@ namespace _1RM
             LanguageServiceObj.SetLanguage(CultureInfo.CurrentCulture.Name.ToLower());
             #region Portable or not
             {
-                var portablePaths = new AppPathHelper(Environment.CurrentDirectory, Environment.CurrentDirectory);
+                var portablePaths = ScoopInstallation.IsManaged
+                    ? ScoopInstallation.ProfilePaths(AppContext.BaseDirectory)
+                    : new AppPathHelper(Environment.CurrentDirectory, Environment.CurrentDirectory);
                 var appDataPaths = new AppPathHelper(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Assert.APP_NAME), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Assert.APP_NAME));
 
                 ProfileStorage selectedMode = ProfileStorage.Portable;
@@ -141,7 +143,7 @@ namespace _1RM
                     bool appDataProfilePathExisted = File.Exists(appDataPaths.ProfileJsonPath);
                     bool forcePortable = File.Exists(AppPathHelper.FORCE_INTO_PORTABLE_MODE);
                     bool forceAppData = File.Exists(AppPathHelper.FORCE_INTO_APPDATA_MODE);
-                    bool permissionForPortable = CheckAllPathsPermission(portablePaths, portableProfilePathExisted || forcePortable, forcePortable);
+                    bool permissionForPortable = !ScoopInstallation.IsManaged && CheckAllPathsPermission(portablePaths, portableProfilePathExisted || forcePortable, forcePortable);
 #if FOR_MICROSOFT_STORE_ONLY
                     forceAppData = true;
                     forcePortable = false;
@@ -150,7 +152,12 @@ namespace _1RM
 
 
                     ProfileStorage? defaultStorage = null; // default mode, if is null, user can select `portable` or `app data` in guidance view.
-                    if (permissionForPortable)
+                    if (ScoopInstallation.IsManaged)
+                    {
+                        defaultStorage = selectedMode = ProfileStorage.Portable;
+                        _isNewUser = !portableProfilePathExisted;
+                    }
+                    else if (permissionForPortable)
                     {
                         // 当前文件夹可写
                         if (forcePortable == true)

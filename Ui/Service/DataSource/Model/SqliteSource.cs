@@ -18,7 +18,9 @@ namespace _1RM.Service.DataSource.Model
             get => _path;
             set
             {
-                var newValue = value.Replace(Environment.CurrentDirectory, ".");
+                var newValue = ScoopInstallation.IsManaged
+                    ? ScoopInstallation.DatabasePath(value, AppPathHelper.Instance.BaseDirPath)
+                    : value.Replace(Environment.CurrentDirectory, ".");
                 SetAndNotifyIfChanged(ref _path, newValue);
                 var fi = new FileInfo(Path);
                 IsWritable = fi.IsReadOnly == false;

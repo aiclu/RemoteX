@@ -21,11 +21,36 @@ namespace _1RM.View
 
         public AboutPageViewModel()
         {
+            CmdCopyScoopUpdate = new RelayCommand(_ =>
+            {
+                try
+                {
+                    System.Windows.Clipboard.SetText(ScoopCommand);
+                    CopyStatus = IoC.Translate("Copied");
+                }
+                catch (Exception e)
+                {
+                    SimpleLogHelper.Error(e);
+                    CopyStatus = IoC.Translate("Unable to copy");
+                }
+            });
             StartVersionCheckTimer();
         }
 
+        public bool IsScoopManaged => ScoopInstallation.IsManaged;
+        private string _copyStatus = "";
+        public string CopyStatus
+        {
+            get => _copyStatus;
+            private set => SetAndNotifyIfChanged(ref _copyStatus, value);
+        }
+
+        public const string ScoopCommand = "scoop update remotex";
+        public RelayCommand CmdCopyScoopUpdate { get; }
+
         public void StartVersionCheckTimer()
         {
+            if (IsScoopManaged) return;
             if (IoC.Get<ConfigurationService>().General.DoNotCheckNewVersion)
                 return;
 
@@ -293,7 +318,7 @@ namespace _1RM.View
             {
                 return _cmdUpdate ??= new RelayCommand(async (o) =>
                 {
-                    if (IsUpdating) return;
+                    if (IsScoopManaged || IsUpdating) return;
                     if (IsBreakingNewVersion)
                     {
                         MaskLayerController.ShowProcessingRing();

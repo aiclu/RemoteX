@@ -326,9 +326,9 @@ namespace _1RM.Service
                 {
                     using var shortcut = new WindowsShortcut
                     {
-                        Path = Process.GetCurrentProcess().MainModule!.FileName!,
-                        WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory,
-                        IconLocation = iconLocation ?? Process.GetCurrentProcess().MainModule!.FileName!,
+                        Path = ScoopInstallation.ShortcutTarget,
+                        WorkingDirectory = ScoopInstallation.WorkingDirectory,
+                        IconLocation = iconLocation ?? ScoopInstallation.ShortcutTarget,
                         Arguments = parameter,
                     };
                     shortcut.Save(shortcutPath);

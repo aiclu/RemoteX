@@ -98,7 +98,7 @@ namespace _1RM.Service
 
         public static bool UpdaterExists()
         {
-            return File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "updater.exe"));
+            return !ScoopInstallation.IsManaged && File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "updater.exe"));
         }
 
         public static string GetCurrentExecutablePath()
@@ -221,6 +221,7 @@ namespace _1RM.Service
 
         public static PendingUpdateState? CheckPendingUpdate()
         {
+            if (ScoopInstallation.IsManaged) return null;
             var state = TryReadPendingUpdateState();
             if (state == null)
                 return null;
@@ -798,6 +799,8 @@ namespace _1RM.Service
             IProgress<(string stage, double pct)>? progress = null,
             Action? onReadyToSwap = null)
         {
+            if (ScoopInstallation.IsManaged)
+                return new SelfUpdateExecutionResult(false, "failed", "scoop update remotex");
             var updaterExe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "updater.exe");
             if (!File.Exists(updaterExe))
             {

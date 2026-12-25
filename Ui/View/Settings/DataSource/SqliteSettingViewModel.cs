@@ -105,6 +105,8 @@ namespace _1RM.View.Settings.DataSource
                         filter: "SqliteSource Database|*.db",
                         checkFileExists: false);
                     if (newPath == null) return;
+                    newPath = ScoopPathWarning.Check(newPath, this);
+                    if (newPath == null) return;
                     var oldPath = Path;
                     if (string.Equals(newPath, oldPath, StringComparison.CurrentCultureIgnoreCase))
                         return;

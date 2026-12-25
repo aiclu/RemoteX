@@ -46,6 +46,19 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 
 最新版本为 2.0.15。
 
+### Scoop 安装（Windows x64）
+
+```powershell
+scoop bucket add aiclu https://github.com/aiclu/scoop-bucket.git
+scoop install aiclu/remotex
+```
+
+自包含包已包含 .NET 10，可从开始菜单或终端输入 `remotex` 启动。更新前先从托盘退出，再依次执行 `scoop update` 和 `scoop update remotex`。卸载使用 `scoop uninstall remotex`。
+
+Scoop 使用原生 `persist`，把配置、默认 SQLite 数据库、协议设置、图标和日志保存在 `<Scoop 根目录>\persist\remotex\data`，与普通版的 AppData 隔离。升级和普通卸载保留数据。**使用 `-p` 卸载会删除持久化数据及其中的备份。**
+
+旧版升级前请先备份，按[迁移说明](https://github.com/aiclu/scoop-bucket#remotex)核对数据后再清理旧版本。AppData 不会自动导入。已发布的 2.0.15 仍在程序目录读写，新清单会在 Scoop 升级或卸载前保存快照。请通过 Scoop 更新。已安装 2.0.15 的用户将在下次版本升级时应用新清单。
+
 ### 🔻[下载](https://github.com/aiclu/RemoteX/releases)
 
 下载 `RemoteX-2.0.15-net10-x64.zip`（框架依赖版）或 `RemoteX-2.0.15-net10-x64-self-contained.zip`（包含运行时的自包含版）。[GitHub Releases](https://github.com/aiclu/RemoteX/releases)

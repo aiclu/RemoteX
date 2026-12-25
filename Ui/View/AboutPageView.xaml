@@ -115,6 +115,15 @@
                                         </TextBlock>
                                     </Grid>
 
+                                    <StackPanel Margin="0 8" Visibility="{Binding IsScoopManaged, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <TextBlock Text="{DynamicResource 'Updates managed by Scoop'}" TextWrapping="Wrap"/>
+                                        <TextBlock Margin="0 4 0 0" TextWrapping="Wrap">
+                                            <Hyperlink Command="{Binding CmdCopyScoopUpdate}" ToolTip="{DynamicResource error_report_to_clipboard}">
+                                                <Run Text="{x:Static view:AboutPageViewModel.ScoopCommand}"/>
+                                            </Hyperlink>
+                                            <Run Text="{Binding CopyStatus, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
                                     <Grid>
                                         <Grid.Style>
                                             <Style TargetType="Grid" BasedOn="{StaticResource RowGrid}">

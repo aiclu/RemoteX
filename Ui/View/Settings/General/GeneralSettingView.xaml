@@ -225,7 +225,7 @@
                         <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
                     </Grid.ColumnDefinitions>
-                    <CheckBox Grid.Column="1" IsChecked="{Binding DoNotCheckNewVersion, Mode=TwoWay}" Content="{DynamicResource 'Do not check for new version'}" VerticalAlignment="Center"></CheckBox>
+                    <CheckBox Grid.Column="1" IsEnabled="{Binding CanConfigureUpdates}" IsChecked="{Binding DoNotCheckNewVersion, Mode=TwoWay}" Content="{DynamicResource 'Do not check for new version'}" VerticalAlignment="Center"/>
                 </Grid>
             </StackPanel>
 

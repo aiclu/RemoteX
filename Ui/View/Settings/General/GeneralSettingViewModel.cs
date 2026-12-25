@@ -38,11 +38,14 @@ namespace _1RM.View.Settings.General
             }
         }
 
+        public bool CanConfigureUpdates => !ScoopInstallation.IsManaged;
+
         public bool DoNotCheckNewVersion
         {
-            get => _configurationService.General.DoNotCheckNewVersion;
+            get => !CanConfigureUpdates || _configurationService.General.DoNotCheckNewVersion;
             set
             {
+                if (!CanConfigureUpdates) return;
                 if (SetAndNotifyIfChanged(ref _configurationService.General.DoNotCheckNewVersion, value))
                 {
                     _configurationService.Save();
@@ -140,7 +143,8 @@ namespace _1RM.View.Settings.General
                     if (fbd.ShowDialog() == System.Windows.Forms.DialogResult.OK && !string.IsNullOrWhiteSpace(fbd.SelectedPath))
                     {
                         var path = System.IO.Path.Combine(fbd.SelectedPath, $"{Assert.APP_NAME}.log.md");
-                        LogFilePath = path;
+                        var selected = ScoopPathWarning.Check(path);
+                        if (selected != null) LogFilePath = selected;
                     }
                 });
             }
