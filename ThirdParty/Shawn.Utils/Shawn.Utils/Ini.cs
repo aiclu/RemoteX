@@ -208,27 +208,5 @@ namespace Shawn.Utils
                 currentSection = _ini[section];
             currentSection[key] = value;
         }
-
-        /// <summary>
-        /// Get all the keys names in a section
-        /// </summary>
-        /// <param name="section">section</param>
-        /// <returns></returns>
-        public string[] GetKeys(string section)
-        {
-            if (!_ini.ContainsKey(section))
-                return new string[0];
-
-            return _ini[section].Keys.ToArray();
-        }
-
-        /// <summary>
-        /// Get all the section names of the INI file
-        /// </summary>
-        /// <returns></returns>
-        public string[] GetSections()
-        {
-            return _ini.Keys.Where(t => t != "").ToArray();
-        }
     }
 }

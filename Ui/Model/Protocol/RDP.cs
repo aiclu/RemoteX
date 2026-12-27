@@ -92,22 +92,6 @@ namespace _1RM.Model.Protocol
         public int FullScreenLastSessionScreenIndex { get; set; } = -1;
     }
 
-    public class RdpControlAdditionalSetting
-    {
-        public string Name { get; set; } = "";
-        public string? Value { get; set; } = "";
-        public string ValueType { get; set; } = nameof(Int32);
-        public string Description { get; set; } = "";
-        public string HelpHrl { get; set; } = "";
-
-        public T? GetValue<T>()
-        {
-            if (string.IsNullOrEmpty(Value))
-                return default;
-            return (T)Convert.ChangeType(Value, typeof(T));
-        }
-    }
-
     // ReSharper disable once InconsistentNaming
     public sealed class RDP : ProtocolBaseWithAddressPortUserPwd
     {
@@ -683,13 +667,6 @@ namespace _1RM.Model.Protocol
         }
 
         #endregion Gateway
-
-        //private RdpLocalSetting _autoSetting = new RdpLocalSetting();
-        //public RdpLocalSetting AutoSetting
-        //{
-        //    get => _autoSetting;
-        //    private set => SetAndNotifyIfChanged(ref _autoSetting, value);
-        //}
 
         public override bool IsOnlyOneInstance()
         {

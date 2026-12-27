@@ -25,6 +25,13 @@ embedded `colorpicker1.png`.
   corner radius. HTTP requests carry the RemoteX user agent.
 - [RemoteX](../../Ui/Utils/SetSelfStartingHelper.cs) owns startup registration.
   The WPF library retains its empty legacy type for compatibility.
+- The WPF library loads XAML language dictionaries generated from the
+  [translation CSVs](../../Ui/Resources/Languages/readme.md). RemoteX handles
+  its own JSON serialization. The editor uses the built-in WPF image helpers
+  and [icon picker](../../Ui/View/Editor/IconPopupDialogView.xaml).
+- File transfer icons for remote items use Windows Shell file attributes.
+  The lookup needs no temporary files. Keep taskbar flashing for RDP and
+  the horizontal slide and fade animations used by the launcher.
 
 ## Verification
 

@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Tests.ViewModel
 {
     [TestClass]
+    [TestCategory("FluentPreview")]
     public class FluentPreferencesTests
     {
         [DataTestMethod]

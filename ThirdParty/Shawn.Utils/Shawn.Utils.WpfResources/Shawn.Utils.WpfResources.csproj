@@ -17,9 +17,6 @@
 	  <Page Update="Theme\Basic\Const.xaml">
 	    <XamlRuntime>$(DefaultXamlRuntime)</XamlRuntime>
 	  </Page>
-	  <Page Update="Theme\Styles\TabControl.xaml">
-	    <XamlRuntime>$(DefaultXamlRuntime)</XamlRuntime>
-	  </Page>
 	  <Page Update="Theme\Styles\WindowChromeBaseStyles.xaml">
 	    <XamlRuntime>$(DefaultXamlRuntime)</XamlRuntime>
 	  </Page>

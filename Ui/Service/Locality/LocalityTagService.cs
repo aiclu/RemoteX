@@ -55,16 +55,6 @@ namespace _1RM.Service.Locality
             }
         }
 
-        public static Tag? GetTag(string tagName, bool load = true)
-        {
-            if (load)
-            {
-                Load();
-            }
-            _settings.TagDict.TryGetValue(tagName.ToLower(), out var ret);
-            return ret;
-        }
-
         public static Tag? GetAndRemoveTag(string tagName)
         {
             Load();

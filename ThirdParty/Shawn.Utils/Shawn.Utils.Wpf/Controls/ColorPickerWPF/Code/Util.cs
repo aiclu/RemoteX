@@ -1,60 +1,15 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Reflection;
-using System.Runtime.InteropServices;
-using System.Windows.Media.Imaging;
-using System.Xml;
-using System.Xml.Serialization;
 using Color = System.Windows.Media.Color;
 
 namespace ColorPickerWPF.Code
 {
     internal static class Util
     {
-        [DllImport("shlwapi.dll")]
-        public static extern int ColorHLSToRGB(int H, int L, int S);
-
-        public static Color ColorFromHSL(int H, int S, int L)
-        {
-            int colorInt = ColorHLSToRGB(H, L, S);
-            byte[] bytes = BitConverter.GetBytes(colorInt);
-            return Color.FromArgb(255, bytes[0], bytes[1], bytes[2]);
-        }
-
-        
         public static string ToHexString(this Color c)
         {
             return "#" + c.A.ToString("X2") + c.R.ToString("X2") + c.G.ToString("X2") + c.B.ToString("X2");
         }
 
-        public static Color ColorFromHexString(string hex)
-        {
-            return Color.FromRgb(
-               Convert.ToByte(hex.Substring(1, 2), 16),
-               Convert.ToByte(hex.Substring(3, 2), 16),
-               Convert.ToByte(hex.Substring(5, 2), 16));
-        }
-
-        public static BitmapImage GetBitmapImage(BitmapSource bitmapSource)
-        {
-            JpegBitmapEncoder encoder = new JpegBitmapEncoder();
-            MemoryStream memoryStream = new MemoryStream();
-            BitmapImage bImg = new BitmapImage();
-
-            encoder.Frames.Add(BitmapFrame.Create(bitmapSource));
-            encoder.Save(memoryStream);
-
-            memoryStream.Position = 0;
-            bImg.BeginInit();
-            bImg.StreamSource = memoryStream;
-            bImg.EndInit();
-
-            memoryStream.Close();
-
-            return bImg;
-        }
-        
         public static float GetHue(this System.Windows.Media.Color c)
         {
             var color = System.Drawing.Color.FromArgb(c.A, c.R, c.G, c.B);

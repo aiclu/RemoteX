@@ -47,27 +47,5 @@ namespace Shawn.Utils.Wpf
             }
             return null;
         }
-
-        public static Exception? TryCatchOnUIThread(this System.Action action)
-        {
-            InitExecutor();
-            Debug.Assert(_executor != null);
-            try
-            {
-                if (_executor != null)
-                    _executor(action);
-            }
-            catch (Exception e)
-            {
-                return e;
-            }
-            return null;
-        }
-
-        public static void WriteToLog(this Exception? e)
-        {
-            if (e != null)
-                SimpleLogHelper.Error(e);
-        }
     }
 }

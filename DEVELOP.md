@@ -22,15 +22,12 @@ The `Deps` task installs the desktop development tools. Install the Rust toolcha
 Clone the repository normally. RemoteX has no Git submodules. For a fresh Debug build, run these commands in PowerShell from the repository root.
 
 ```powershell
-Push-Location ssh-rust
-try {
-    .\build-msvc.cmd
-    if ($LASTEXITCODE) { throw "Rust build failed" }
-} finally {
-    Pop-Location
-}
+.\ssh-rust\build-msvc.cmd
+if ($LASTEXITCODE) { throw "Rust build failed" }
 dotnet build Ui/Ui.csproj -c Debug
 ```
+
+The Rust scripts use [cargo-msvc.cmd](scripts/cargo-msvc.cmd) to reuse an x64 developer prompt or locate the C++ tools with `vswhere`. The SSH and updater build scripts select their own `Cargo.toml`, so they also work from the repository root.
 
 The desktop build copies `ssh-rust/target/debug/ssh_rust.dll` when present. Repeat the native build after changing Rust code. You can also build the desktop app in Visual Studio 2026 using `RemoteX.sln` after building the native library.
 
@@ -44,7 +41,22 @@ The application and its project dependencies target .NET 10. The .NET SDK restor
 
 Stable releases use the `net10-x64` asset names. The release workflow also uploads the .NET 10 self-contained ZIP under the old `net9-x64-self-contained.zip` suffix so older clients can find it during automatic updates.
 
-Run the RemoteX tests with `dotnet test Tests/Tests.csproj -c Debug`. Tests use isolated temporary data. Run the two upstream suites separately.
+### Tests
+
+Run the native tests from the repository root. The updater tests use temporary files.
+
+```powershell
+.\ssh-rust\test-msvc.cmd
+.\scripts\cargo-msvc.cmd test --manifest-path updater\Cargo.toml
+```
+
+After building the native library, run `dotnet run --project ssh-rust/ffi-smoke-test -c Debug` to exercise the SSH bindings used by the desktop app. Leave `LIVE_HOST` unset for offline checks. Setting it enables a separate live SSH connection test.
+
+Run the full RemoteX suite with `dotnet test Tests/Tests.csproj -c Debug`. Tests use isolated temporary data. The former Fluent preview suite is a category in the main project. Run it separately with `dotnet test Tests/Tests.csproj -c Debug --filter TestCategory=FluentPreview`.
+
+Run `dotnet run --project tools/TreeLayoutProbe/TreeLayoutProbe.csproj -c Debug` on a Windows desktop to check scrolling, resizing, expansion and reattachment with 1,200 simulated connections. Append `-- --stock` to compare the default WPF item template.
+
+Run the two upstream suites separately.
 
 ```powershell
 dotnet test ThirdParty/Dragablz/Dragablz.Test/Dragablz.Test.csproj -c Debug

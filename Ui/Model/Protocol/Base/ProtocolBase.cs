@@ -170,7 +170,8 @@ namespace _1RM.Model.Protocol.Base
                 {
                     _iconCache = IconImgCache.GetOrAdd(_iconBase64, key =>
                     {
-                        var bmp = Convert.FromBase64String(key).BitmapFromBytes().ToBitmapSource();
+                        using var bitmap = Convert.FromBase64String(key).BitmapFromBytes();
+                        var bmp = bitmap.ToBitmapSource();
                         bmp?.Freeze();
                         return bmp;
                     });

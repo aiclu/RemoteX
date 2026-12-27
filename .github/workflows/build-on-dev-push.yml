@@ -19,6 +19,7 @@ jobs:
     env:
       configuration: Release
       Main_Project: Ui/Ui.csproj
+      NUGET_PACKAGES: ${{ github.workspace }}\.nuget\packages
       Action_Url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
     steps:
@@ -41,24 +42,13 @@ jobs:
           dotnet-version: |
             10.0.x
 
-      # cache nuget packages: https://github.com/actions/cache
-      - name: Cache nuget packages
-        id: cache-nuget-packages
-        uses: actions/cache@v3
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
         with:
-          path: ${{ github.workspace }}\.nuget\packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('Ui/Ui.csproj') }}
+          path: ${{ env.NUGET_PACKAGES }}
+          key: ${{ runner.os }}-remotex-nuget-${{ hashFiles('Ui/Ui.csproj', 'ThirdParty/**/*.csproj') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-
-
-      - name: Cache nuget packages home # https://github.com/actions/cache
-        id: cache-nuget-packages-home
-        uses: actions/cache@v3
-        with:
-          path: C:\Users\runneradmin\.nuget\packages
-          key: ${{ runner.os }}-nuget-home-${{ hashFiles('Ui/Ui.csproj') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-home
+            ${{ runner.os }}-remotex-nuget-
 
       # Restore nuget packages
       - name: Restore nuget packages 📦️
@@ -87,7 +77,7 @@ jobs:
 
       - name: Build Rust SSH core (release)
         shell: cmd
-        run: cd ssh-rust && call build-release.cmd
+        run: call ssh-rust\build-release.cmd
 
       # Build the Rust self-updater (updater.exe, standalone binary).
       # ring (pulled by rustls) needs NASM on Windows to build; the default
@@ -97,7 +87,7 @@ jobs:
         run: choco install nasm --no-progress -y
       - name: Build Rust self-updater (release)
         shell: cmd
-        run: cd updater && call build-release.cmd
+        run: call updater\build-release.cmd
 
       # echo ${{env.BuildVersion}} and ${{env.PreRelease}}
       # - name: Echo Version

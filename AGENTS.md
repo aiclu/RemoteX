@@ -8,6 +8,7 @@ RemoteX — a WPF desktop remote-session manager & launcher (RDP / SSH / VNC / T
 
 - Build the desktop app with `dotnet build Ui\Ui.csproj -c Debug`. Open `RemoteX.sln` in Visual Studio 2026 to build from the IDE. Invoke-Build tasks are defined in `prm.build.ps1`.
 - Run `dotnet test Tests\Tests.csproj` for the MSTest suite, which references `Ui` and targets `net10.0-windows10.0.19041.0`.
+- Use `dotnet test Tests\Tests.csproj -c Debug --filter TestCategory=FluentPreview` for the focused Fluent tests and `dotnet run --project tools\TreeLayoutProbe\TreeLayoutProbe.csproj -c Debug` for the synthetic WPF tree check.
 - Run `dotnet test ThirdParty\Dragablz\Dragablz.Test\Dragablz.Test.csproj -c Debug` for the separate Dragablz NUnit suite.
 - Run `dotnet test ThirdParty\VariableKeywordMatcher\tests\VariableKeywordMatcherTests.csproj -c Debug` for the upstream matcher MSTest suite.
 

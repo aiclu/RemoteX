@@ -59,44 +59,6 @@ namespace Shawn.Utils.Wpf.FileSystem
             return true;
         }
 
-        public static bool IsFileCanWriteNow(string fileName)
-        {
-            if (File.Exists(fileName) == false)
-            {
-                try
-                {
-                    File.WriteAllText(fileName, "");
-                    return true;
-                }
-                catch
-                {
-                    // ignored
-                }
-                finally
-                {
-                    if (File.Exists(fileName))
-                        File.Delete(fileName);
-                }
-                return false;
-            }
-
-            FileStream? fs = null;
-            try
-            {
-                fs = new FileStream(fileName, FileMode.Open, FileAccess.Write, FileShare.None);
-                return true;
-            }
-            catch
-            {
-                // ignored
-            }
-            finally
-            {
-                fs?.Close();
-            }
-            return false;
-        }
-
         public static bool HasWritePermissionOnFile(string filePath)
         {
             if (string.IsNullOrEmpty(filePath))

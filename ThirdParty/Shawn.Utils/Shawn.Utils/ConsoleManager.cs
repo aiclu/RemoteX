@@ -14,8 +14,6 @@ namespace Shawn.Utils
         private static extern bool FreeConsole();
         [DllImport(Kernel32_DllName)]
         private static extern IntPtr GetConsoleWindow();
-        [DllImport(Kernel32_DllName)]
-        private static extern int GetConsoleOutputCP();
         public static bool HasConsole
         {
             get { return GetConsoleWindow() != IntPtr.Zero; }

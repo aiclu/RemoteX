@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -51,7 +50,7 @@ namespace _1RM.Service.RustSsh
             int connectTimeoutMs = 10000)
         {
             return ConnectCore((errBuf, out handle) =>
-                SshRustNative.sr_connect_interactive(host, port, user, password, keyPath, out handle, errBuf, errBuf.Length,
+                SshRustNative.sr_connect_interactive(host, port, user, password, keyPath, out handle, errBuf, (nuint)errBuf.Length,
                     SshChallenge.Create("SSH", host, port, user)));
         }
 
@@ -62,7 +61,7 @@ namespace _1RM.Service.RustSsh
         public string? ConnectTelnet(string host, ushort port)
         {
             return ConnectCore((errBuf, out handle) =>
-                SshRustNative.sr_connect_telnet(host, port, out handle, errBuf, errBuf.Length));
+                SshRustNative.sr_connect_telnet(host, port, out handle, errBuf, (nuint)errBuf.Length));
         }
 
         /// <summary>
@@ -72,7 +71,7 @@ namespace _1RM.Service.RustSsh
         public string? ConnectSerial(string portName, uint baudRate, byte dataBits, byte parity, byte stopBits, byte flowControl)
         {
             return ConnectCore((errBuf, out handle) =>
-                SshRustNative.sr_connect_serial(portName, baudRate, dataBits, parity, stopBits, flowControl, out handle, errBuf, errBuf.Length));
+                SshRustNative.sr_connect_serial(portName, baudRate, dataBits, parity, stopBits, flowControl, out handle, errBuf, (nuint)errBuf.Length));
         }
 
         /// <summary>
@@ -111,7 +110,7 @@ namespace _1RM.Service.RustSsh
             lock (_gate)
             {
                 if (_handle == 0) return;
-                var rc = SshRustNative.sr_write(_handle, data, data.Length);
+                var rc = SshRustNative.sr_write(_handle, data, (nuint)data.Length);
                 if (rc != SshRustNative.SR_OK)
                 {
                     SimpleLogHelper.Debug($"sr_write failed: {ErrorText(rc, null)}");
@@ -135,13 +134,12 @@ namespace _1RM.Service.RustSsh
             {
                 try
                 {
-                    var rc = SshRustNative.sr_poll_read(_handle, buf, buf.Length, out var outLenRaw);
-                    var outLen = (int)outLenRaw;
+                    var rc = SshRustNative.sr_poll_read(_handle, buf, (nuint)buf.Length, out var outLen);
                     if (rc == SshRustNative.SR_OK && outLen > 0)
                     {
-                        var frame = new byte[outLen];
-                        Array.Copy(buf, frame, outLen);
-                        OnData?.Invoke(frame);
+                        if (outLen > (nuint)buf.Length)
+                            throw new InvalidOperationException("SSH read exceeded buffer capacity.");
+                        OnData?.Invoke(buf.AsSpan(0, (int)outLen).ToArray());
                     }
                     else if (rc == SshRustNative.SR_ERR_CLOSED || rc == SshRustNative.SR_ERR_INVALID_HANDLE)
                     {

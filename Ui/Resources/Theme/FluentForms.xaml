@@ -49,18 +49,6 @@
       </Trigger>
     </Style.Triggers>
   </Style>
-  <Style x:Key="FluentEditorRowGridTitle2" TargetType="TextBlock" BasedOn="{StaticResource EditorRowGridTitle2}">
-    <Setter Property="Height" Value="Auto" />
-    <Setter Property="TextAlignment" Value="Left" />
-    <Setter Property="HorizontalAlignment" Value="Left" />
-    <Setter Property="Margin" Value="0,4,16,4" />
-    <Style.Triggers>
-      <Trigger Property="view:FluentPage.Narrow" Value="True">
-        <Setter Property="Width" Value="Auto" />
-        <Setter Property="Margin" Value="0,4,0,8" />
-      </Trigger>
-    </Style.Triggers>
-  </Style>
   <Style x:Key="FluentEditorRowGridTitleFollowing" TargetType="TextBlock" BasedOn="{StaticResource EditorRowGridTitleFollowing}">
     <Setter Property="Height" Value="Auto" />
     <Setter Property="TextAlignment" Value="Left" />

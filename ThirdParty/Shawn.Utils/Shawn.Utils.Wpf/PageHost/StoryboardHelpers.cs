@@ -50,54 +50,6 @@ namespace Shawn.Utils.Wpf.PageHost
             storyboard.AddThicknessAnimation(seconds, from, to, "Margin", delaySeconds, decelerationRatio);
         }
 
-        public static void AddSlideFromTop(
-            this Storyboard storyboard,
-            double seconds,
-            double parentHeight,
-            double delaySeconds = 0,
-            float decelerationRatio = 0.9f)
-        {
-            var from = new Thickness(0, -parentHeight, 0, parentHeight);
-            var to = new Thickness(0);
-            storyboard.AddThicknessAnimation(seconds, from, to, "Margin", delaySeconds, decelerationRatio);
-        }
-
-        public static void AddSlideFromBottom(
-            this Storyboard storyboard,
-            double seconds,
-            double parentHeight,
-            double delaySeconds = 0,
-            float decelerationRatio = 0.9f)
-        {
-            var from = new Thickness(0, parentHeight, 0, -parentHeight);
-            var to = new Thickness(0);
-            storyboard.AddThicknessAnimation(seconds, from, to, "Margin", delaySeconds, decelerationRatio);
-        }
-
-        public static void AddSlideToTop(
-            this Storyboard storyboard, 
-            double seconds, 
-            double parentHeight,
-            double delaySeconds = 0,
-            float decelerationRatio = 0.9f)
-        {
-            var from = new Thickness(0);
-            var to = new Thickness(0, -parentHeight, 0, parentHeight);
-            storyboard.AddThicknessAnimation(seconds, from, to, "Margin", delaySeconds, decelerationRatio);
-        }
-
-        public static void AddSlideToBottom(
-            this Storyboard storyboard, 
-            double seconds, 
-            double parentHeight,
-            double delaySeconds = 0,
-            float decelerationRatio = 0.9f)
-        {
-            var from = new Thickness(0);
-            var to = new Thickness(0, parentHeight, 0, -parentHeight);
-            storyboard.AddThicknessAnimation(seconds, from, to, "Margin", delaySeconds, decelerationRatio);
-        }
-
         public static void AddFadeIn(this Storyboard storyboard, 
             double seconds, 
             double delaySeconds = 0,

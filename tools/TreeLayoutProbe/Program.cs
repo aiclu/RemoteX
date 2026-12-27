@@ -35,7 +35,6 @@ internal static class Program
             for (var i = 0; i < 300; i++) root.Children.Add(new Node { Name = "Synthetic connection " + i });
         var tree = new TreeView { ItemsSource = roots, ItemTemplate = template, ItemContainerStyle = style, UseLayoutRounding = true };
         tree.Style = (Style)resources["FluentTreeLayout"];
-        _1RM.View.FluentPage.SetActive(tree, true);
         // Explicit baseline switch to reproduce the old failure; the watchdog bounds it.
         if (args.Contains("--virtualized")) VirtualizingPanel.SetIsVirtualizing(tree, true);
         var window = new Window { Content = tree, Width = 800, Height = 600, ShowActivated = false,

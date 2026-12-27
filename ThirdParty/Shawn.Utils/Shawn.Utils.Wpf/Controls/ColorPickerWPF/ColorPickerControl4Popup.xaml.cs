@@ -15,13 +15,6 @@ using UserControl = System.Windows.Controls.UserControl;
 
 namespace ColorPickerWPF
 {
-    public class ColorSwatchItem
-    {
-        public Color Color { get; set; }
-        public string? HexString { get; set; }
-    }
-
-
     /// <summary>
     /// Interaction logic for ColorPickerControl.xaml
     /// </summary>
@@ -340,40 +333,24 @@ namespace ColorPickerWPF
         }
 
 
-        private static readonly object obj = new object();
-        private static Dictionary<int, ImageBrush> chessbordBrushes = new Dictionary<int, ImageBrush>();
         public static ImageBrush ChessboardBrush(int blockPixSize = 32)
         {
-            lock (obj)
+            using var bg = new System.Drawing.Bitmap(blockPixSize * 2, blockPixSize * 2);
+            using (var g = System.Drawing.Graphics.FromImage(bg))
             {
-                if (chessbordBrushes.ContainsKey(blockPixSize))
-                    return chessbordBrushes[blockPixSize];
-                // 绘制透明背景
-                var wpen = System.Drawing.Brushes.White;
-                var gpen = System.Drawing.Brushes.LightGray;
-                int span = blockPixSize;
-                var bg = new System.Drawing.Bitmap(span * 2, span * 2);
-                using (var g = System.Drawing.Graphics.FromImage(bg))
-                {
-                    g.FillRectangle(wpen, new System.Drawing.Rectangle(0, 0, bg.Width, bg.Height));
-                    for (var v = 0; v < span * 2; v += span)
-                    {
-                        for (int h = (v / (span)) % 2 == 0 ? 0 : span; h < span * 2; h += span * 2)
-                        {
-                            g.FillRectangle(gpen, new System.Drawing.Rectangle(h, v, span, span));
-                        }
-                    }
-                }
-                return new ImageBrush(bg.ToBitmapImage())
-                {
-                    Stretch = Stretch.None,
-                    TileMode = TileMode.Tile,
-                    AlignmentX = AlignmentX.Left,
-                    AlignmentY = AlignmentY.Top,
-                    Viewport = new Rect(new Point(0, 0), new Point(span * 2, span * 2)),
-                    ViewportUnits = BrushMappingMode.Absolute
-                };
+                g.Clear(System.Drawing.Color.White);
+                g.FillRectangle(System.Drawing.Brushes.LightGray, 0, 0, blockPixSize, blockPixSize);
+                g.FillRectangle(System.Drawing.Brushes.LightGray, blockPixSize, blockPixSize, blockPixSize, blockPixSize);
             }
+            return new ImageBrush(bg.ToBitmapImage())
+            {
+                Stretch = Stretch.None,
+                TileMode = TileMode.Tile,
+                AlignmentX = AlignmentX.Left,
+                AlignmentY = AlignmentY.Top,
+                Viewport = new Rect(0, 0, bg.Width, bg.Height),
+                ViewportUnits = BrushMappingMode.Absolute
+            };
         }
     }
 }

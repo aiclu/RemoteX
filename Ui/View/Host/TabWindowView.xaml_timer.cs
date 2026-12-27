@@ -118,13 +118,6 @@ namespace _1RM.View.Host
 
         private const uint GaRoot = 2;
 
-        private static Point GetMousePosition()
-        {
-            var w32Mouse = new Win32Point();
-            GetCursorPos(ref w32Mouse);
-            return new Point(w32Mouse.X, w32Mouse.Y);
-        }
-
         [DllImport("user32.dll")]
         private static extern IntPtr GetDesktopWindow();
 

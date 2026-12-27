@@ -27,76 +27,7 @@ namespace Shawn.Utils.Wpf.MVVM
         /// </summary>
         protected MethodInfo? TargetMethodInfo { get; private set; }
 
-
         protected DependencyObject? TargetSubject = null;
-
-        private void SetTargetMethodInfo()
-        {
-            if (this.Target is FrameworkElement element && element.DataContext != null)
-            {
-                BindingFlags bindingFlags;
-                if (element.DataContext is Type newTargetType)
-                {
-                    bindingFlags = BindingFlags.Public | BindingFlags.Static;
-                }
-                else
-                {
-                    newTargetType = element.DataContext.GetType();
-                    bindingFlags = BindingFlags.Public | BindingFlags.Instance;
-                }
-
-                try
-                {
-                    var targetMethodInfo = newTargetType.GetMethod(this.MethodName, bindingFlags);
-                    if (targetMethodInfo != null)
-                    {
-                        this.AssertTargetMethodInfo(targetMethodInfo, newTargetType);
-                        this.TargetMethodInfo = targetMethodInfo;
-                        return;
-                    }
-                }
-                catch (AmbiguousMatchException e)
-                {
-                    var ex = new AmbiguousMatchException($"Ambiguous match for {this.MethodName} method on {newTargetType.Name}", e);
-                    throw ex;
-                }
-            }
-
-
-            {
-                BindingFlags bindingFlags;
-                if (this.Target is Type newTargetType)
-                {
-                    bindingFlags = BindingFlags.Public | BindingFlags.Static;
-                }
-                else
-                {
-                    newTargetType = this.Target.GetType();
-                    bindingFlags = BindingFlags.Public | BindingFlags.Instance;
-                }
-
-                try
-                {
-                    var targetMethodInfo = newTargetType.GetMethod(this.MethodName, bindingFlags);
-                    if (targetMethodInfo != null)
-                    {
-                        this.AssertTargetMethodInfo(targetMethodInfo, newTargetType);
-                        this.TargetMethodInfo = targetMethodInfo;
-                        return;
-                    }
-                }
-                catch (AmbiguousMatchException e)
-                {
-                    var ex = new AmbiguousMatchException($"Ambiguous match for {this.MethodName} method on {newTargetType.Name}", e);
-                    throw ex;
-                }
-            }
-
-
-            throw new ActionNotFoundException($"Unable to find method {this.MethodName} on {TargetName()}");
-        }
-
-
 
         private object _target = new object();
         /// <summary>

@@ -137,11 +137,6 @@
 
 
 
-    <Style x:Key="CheckBoxPrimaryStyle" TargetType="CheckBox" BasedOn="{StaticResource CheckBoxBaseStyle}">
-        <Setter Property="attachProperty:VisionElement.ForegroundAccent" Value="{DynamicResource PrimaryTextBrush}"/>
-        <Setter Property="attachProperty:VisionElement.BackgroundAccent" Value="{DynamicResource PrimaryMidBrush}"/>
-    </Style>
-
     <Style x:Key="CheckBoxAccentStyle" TargetType="CheckBox" BasedOn="{StaticResource CheckBoxBaseStyle}">
         <Setter Property="attachProperty:VisionElement.ForegroundAccent" Value="{DynamicResource AccentTextBrush}"/>
         <Setter Property="attachProperty:VisionElement.BackgroundAccent" Value="{DynamicResource AccentMidBrush}"/>

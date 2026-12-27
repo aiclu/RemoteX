@@ -1,52 +1,17 @@
 using System;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using _1RM.Service.RustSsh;
 
-// Phase-0/1 FFI smoke test for the Rust SSH core (ssh_rust.dll, cdylib).
-//
-// Part 1 (always runs): validates the FFI contract without a live server —
-//   invalid-handle errors, null-arg rejection, empty-write.
-// Part 2 (only if LIVE env var set): connects to a real SSH server to validate
-//   the russh connect + password-auth + poll-read path.
-//
-// Expects ssh_rust.dll next to the exe (copied by the csproj build target).
-// Usage:
-//   dotnet run                          # contract tests only
-//   $env:LIVE_HOST='test.rebex.net'; $env:LIVE_USER='demo'; $env:LIVE_PASS='password'; dotnet run
-
-internal static partial class SshRustNative
+// Offline by default. Set LIVE_HOST to opt into the separate live connection check.
+internal static partial class Program
 {
-    internal const string DllName = "ssh_rust";
-
-    internal const int SR_OK = 0;
-    internal const int SR_ERR_INVALID_HANDLE = -1;
-    internal const int SR_ERR_PANIC = -2;
-    internal const int SR_ERR_INVALID_ARG = -3;
-    internal const int SR_ERR_CONNECT = -4;
-    internal const int SR_ERR_CLOSED = -5;
-    internal const int SR_ERR_NO_DATA = 1;
-
-    [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
-    internal static partial int sr_connect(
+    // The non-interactive entry point also lets us exercise a null output pointer.
+    [LibraryImport(SshRustNative.DllName, StringMarshalling = StringMarshalling.Utf8)]
+    private static unsafe partial int sr_connect(
         string host, ushort port, string user, string? password, string? keyPath,
-        out long handle, [Out] byte[] errBuf, int errCap);
+        long* handle, [Out] byte[] errBuf, nuint errCap);
 
-    [LibraryImport(DllName)]
-    internal static partial int sr_write(long handle, [In] byte[] data, int len);
-
-    [LibraryImport(DllName)]
-    internal static partial int sr_poll_read(long handle, [Out] byte[] buf, int cap, out int outLen);
-
-    [LibraryImport(DllName)]
-    internal static partial int sr_resize(long handle, uint cols, uint rows);
-
-    [LibraryImport(DllName)]
-    internal static partial int sr_disconnect(long handle);
-}
-
-internal static class Program
-{
     private static int _failures;
 
     private static int Main()
@@ -101,55 +66,64 @@ internal static class Program
 
     private static void InvalidHandle()
     {
-        var rc = SshRustNative.sr_poll_read(-999, new byte[8], 8, out _);
+        var buffer = new byte[8];
+        var rc = SshRustNative.sr_poll_read(-999, buffer, (nuint)buffer.Length, out nuint length);
         Assert(rc == SshRustNative.SR_ERR_INVALID_HANDLE,
             $"invalid handle rc={rc} (want {SshRustNative.SR_ERR_INVALID_HANDLE})");
+        Assert(length == 0, $"invalid handle returned {length} bytes");
     }
 
-    private static void NullHandleOut()
+    private static unsafe void NullHandleOut()
     {
-        // Cannot express null handle_out via LibraryImport easily; skip the call,
-        // the Rust unit test covers this path. Here we just assert the constant.
-        Assert(true, "covered by rust unit test");
+        var error = new byte[64];
+        var rc = sr_connect("127.0.0.1", 0, "test", null, null, null, error, (nuint)error.Length);
+        Assert(rc == SshRustNative.SR_ERR_INVALID_ARG, $"null handle_out rc={rc}");
+        Assert(Encoding.UTF8.GetString(error).TrimEnd('\0') == "null handle_out", "wrong argument rejected");
     }
 
     private static void EmptyWrite()
     {
-        var rc = SshRustNative.sr_connect("h", 22, "u", "p", null, out var handle, new byte[256], 256);
-        // h is not resolvable; expect a connect error (SR_ERR_CONNECT). We accept
-        // either a valid handle (if DNS happened to resolve) or connect error.
-        if (rc == SshRustNative.SR_OK)
-        {
-            var rc2 = SshRustNative.sr_write(handle, Array.Empty<byte>(), 0);
-            Assert(rc2 == SshRustNative.SR_OK, $"empty write rc={rc2}");
-            SshRustNative.sr_disconnect(handle);
-        }
-        else
-        {
-            Assert(rc == SshRustNative.SR_ERR_CONNECT, $"connect to unresolvable host rc={rc} (want {SshRustNative.SR_ERR_CONNECT})");
-        }
+        // Rust treats zero bytes as a no-op before it looks up the session.
+        var rc = SshRustNative.sr_write(-999, Array.Empty<byte>(), 0);
+        Assert(rc == SshRustNative.SR_OK, $"empty write rc={rc}");
+        rc = SshRustNative.sr_write(-999, new byte[1], 1);
+        Assert(rc == SshRustNative.SR_ERR_INVALID_HANDLE, $"nonempty write rc={rc}");
     }
 
-    private static void LiveConnect(string host)
+    private static unsafe void LiveConnect(string host)
     {
         var port = ushort.Parse(Environment.GetEnvironmentVariable("LIVE_PORT") ?? "22");
         var user = Environment.GetEnvironmentVariable("LIVE_USER") ?? "demo";
         var pass = Environment.GetEnvironmentVariable("LIVE_PASS") ?? "password";
 
-        var rc = SshRustNative.sr_connect(host, port, user, pass, null, out var handle, new byte[1024], 1024);
+        long handle = 0;
+        var error = new byte[1024];
+        var rc = sr_connect(host, port, user, pass, null, &handle, error, (nuint)error.Length);
         Assert(rc == SshRustNative.SR_OK, $"sr_connect rc={rc}");
+        try
+        {
+            ReadBanner(handle);
+        }
+        finally
+        {
+            SshRustNative.sr_disconnect(handle);
+        }
+    }
 
+    private static void ReadBanner(long handle)
+    {
         // Give the server a moment to send the shell banner / prompt, then poll.
         System.Threading.Thread.Sleep(800);
         var buf = new byte[64 * 1024];
         var gotAny = false;
         for (var i = 0; i < 50; i++)
         {
-            var prc = SshRustNative.sr_poll_read(handle, buf, buf.Length, out var outLen);
+            var prc = SshRustNative.sr_poll_read(handle, buf, (nuint)buf.Length, out var outLen);
             if (prc == SshRustNative.SR_OK && outLen > 0)
             {
+                Assert(outLen <= (nuint)buf.Length, $"read exceeded buffer capacity: {outLen}");
                 gotAny = true;
-                var text = Encoding.UTF8.GetString(buf, 0, outLen);
+                var text = Encoding.UTF8.GetString(buf, 0, (int)outLen);
                 Console.WriteLine($"  [live] received {outLen} bytes: {Truncate(text)}");
                 break;
             }
@@ -160,8 +134,6 @@ internal static class Program
             System.Threading.Thread.Sleep(100);
         }
         Assert(gotAny, "received no data after connect (server may not allow shell)");
-
-        SshRustNative.sr_disconnect(handle);
     }
 
     private static string Truncate(string s)

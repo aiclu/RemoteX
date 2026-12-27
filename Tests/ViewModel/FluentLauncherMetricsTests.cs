@@ -5,6 +5,7 @@ using _1RM.Service;
 namespace Tests.ViewModel
 {
     [TestClass]
+    [TestCategory("FluentPreview")]
     public class FluentLauncherMetricsTests
     {
         [DataTestMethod]

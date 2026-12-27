@@ -71,7 +71,7 @@ pub fn connect(host: &str, port: u16, username: &str, password: &str) -> Result<
 
 pub fn disconnect(handle: i64) {
     let mut sessions = ftp_sessions().lock().unwrap();
-    if let Some(mut s) = sessions.remove(&handle) {
+    if let Some(s) = sessions.remove(&handle) {
         if let Ok(mut c) = s.client.lock() {
             let _ = c.quit();
         }

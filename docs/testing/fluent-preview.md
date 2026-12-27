@@ -2,6 +2,8 @@
 
 This is a historical testing record for the dual-appearance releases. The current app uses Fluent throughout. On upgrade, classic profiles follow Windows and keep their active view. Existing Fluent profiles keep their color mode and view.
 
+The focused tests now run in the main test project. The commands below use the [current test entry point](../../DEVELOP.md#tests). Counts and results refer to the original runs.
+
 ## Run locally
 
 Build Debug to a separate directory:
@@ -73,12 +75,11 @@ content. Data tables retain horizontal scrolling rather than hiding columns.
 Reproducible checks, against that Debug output:
 
 ```powershell
-dotnet test tools/FluentPreviewTests/Tests.csproj
+dotnet test Tests/Tests.csproj -c Debug --filter TestCategory=FluentPreview
 dotnet run --project tools/FluentPreview/Render.csproj
 ```
 
-These small projects use existing MSTest packages from the local cache (their
-NuGet sources are intentionally empty). They do not replace the full test suite.
+The filter runs a subset of the full MSTest suite.
 The render fixture bypasses application bootstrap and uses empty/synthetic data;
 it does not exercise saving, connect commands, password reveal, or the updater.
 
@@ -109,11 +110,11 @@ push, tag or release was made.
 ## Phase 3 — launcher and common dialogs
 
 Local Debug output: `Ui/bin/FluentDialogsTest/RemoteX.exe` (version 1.0.16).
-The fixture and focused-test projects now reference this output:
+The render fixture uses this output. The focused tests use the main project's Debug build.
 
 ```powershell
 dotnet build Ui/Ui.csproj -c Debug --no-restore -p:OutDir=D:/Projects/RemoteX/Ui/bin/FluentDialogsTest/
-dotnet test tools/FluentPreviewTests/Tests.csproj --no-restore
+dotnet test Tests/Tests.csproj -c Debug --filter TestCategory=FluentPreview
 dotnet run --project tools/FluentPreview/Render.csproj --no-restore
 ```
 

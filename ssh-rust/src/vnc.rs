@@ -25,7 +25,6 @@ use std::time::Duration;
 
 const RFB_VERSION: &[u8; 12] = b"RFB 003.008\n";
 
-const SECURITY_TYPE_INVALID: u8 = 0;
 const SECURITY_TYPE_NONE: u8 = 1;
 const SECURITY_TYPE_VNC_AUTH: u8 = 2;
 
@@ -48,23 +47,12 @@ const CLIENT_SET_ENCODINGS: u8 = 2;
 const CLIENT_FRAMEBUFFER_UPDATE_REQUEST: u8 = 3;
 const CLIENT_KEY_EVENT: u8 = 4;
 const CLIENT_POINTER_EVENT: u8 = 5;
-const CLIENT_CLIENT_CUT_TEXT: u8 = 6;
-
-// pointer buttons
-pub const PTR_LEFT: u8 = 1;
-pub const PTR_MIDDLE: u8 = 2;
-pub const PTR_RIGHT: u8 = 4;
-pub const PTR_WHEEL_UP: u8 = 8;
-pub const PTR_WHEEL_DOWN: u8 = 16;
 
 // ---------------------------------------------------------------------------
 // Public session type
 // ---------------------------------------------------------------------------
 
 pub struct VncSession {
-    pub host: String,
-    pub port: u16,
-    pub password: Option<String>,
     /// True once the RFB handshake completed and the framebuffer is live.
     pub connected: Arc<AtomicBool>,
     /// Set when the connection terminates (EOF/error).
@@ -125,9 +113,6 @@ pub fn connect(
 ) -> Result<i64, String> {
     let (tx, rx) = std::sync::mpsc::channel::<VncCommand>();
     let session = VncSession {
-        host: host.to_string(),
-        port,
-        password: password.map(|s| s.to_string()),
         connected: Arc::new(AtomicBool::new(false)),
         closed: Arc::new(AtomicBool::new(false)),
         error: Arc::new(Mutex::new(None)),
@@ -138,12 +123,10 @@ pub fn connect(
         cmd_tx: tx,
         worker: None,
     };
-    let s = session;
-
     let handle = VNC_NEXT_HANDLE.fetch_add(1, Ordering::SeqCst);
     {
         let mut sessions = sessions().lock().unwrap();
-        sessions.insert(handle, s);
+        sessions.insert(handle, session);
     }
 
     // Detach so the caller never blocks on the handshake; spawn the worker.
@@ -712,11 +695,6 @@ fn decode_rectangle(
     }
 }
 
-fn pixel_at(buf: &[u8], stride: u32, x: u32, y: u32) -> [u8; 4] {
-    let i = (y as usize * stride as usize + x as usize) * 4;
-    [buf[i], buf[i + 1], buf[i + 2], buf[i + 3]]
-}
-
 fn put_pixel(buf: &mut [u8], stride: u32, x: u32, y: u32, px: [u8; 4]) {
     let i = (y as usize * stride as usize + x as usize) * 4;
     buf[i..i + 4].copy_from_slice(&px);
@@ -1205,6 +1183,7 @@ mod tests {
     fn vnc_handshake_and_first_frame_protocol_bytes() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
+        let (done, wait_for_client) = std::sync::mpsc::channel();
 
         let server = std::thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();
@@ -1297,9 +1276,8 @@ mod tests {
             stream.write_all(&frm).unwrap();
             dbg("sent FramebufferUpdate".to_string());
 
-            // Keep the connection open briefly so the client can process the
-            // frame, then close so the worker's read returns EOF and exits.
-            std::thread::sleep(Duration::from_millis(300));
+            // Keep the socket open until the client has checked the exported frame.
+            let _ = wait_for_client.recv_timeout(Duration::from_secs(10));
             drop(stream);
             dbg("mock server: closed connection".to_string());
             log
@@ -1314,40 +1292,45 @@ mod tests {
         )
         .expect("client connect should return a handle");
 
-        let server_log = server.join().unwrap();
-        for line in &server_log {
-            eprintln!("[mock-server] {line}");
-        }
-
-        eprintln!("[test] server joined, calling disconnect...");
-        // Read session state without holding the global lock while we print.
-        let mut w = 0u32;
-        let mut h = 0u32;
-        let mut flen = 0usize;
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
         let mut seq = 0u64;
-        let mut closed = false;
-        {
-            let registry = sessions();
-            let guard = registry.lock().unwrap();
-            let s = guard.get(&handle).unwrap();
-            w = *s.width.lock().unwrap();
-            h = *s.height.lock().unwrap();
-            flen = s.pixels.lock().unwrap().len();
-            seq = *s.frame_seq.lock().unwrap();
-            closed = s.closed.load(std::sync::atomic::Ordering::SeqCst);
+        while seq == 0 && !server.is_finished() && std::time::Instant::now() < deadline {
+            assert_eq!(crate::sr_vnc_frame_seq(handle, &mut seq), crate::SR_OK);
+            if seq == 0 {
+                std::thread::sleep(Duration::from_millis(10));
+            }
         }
-        eprintln!(
-            "[test] connected={} width={w} height={h} framebuf_len={flen} frame_seq={seq} closed={closed}",
-            true
-        );
-
-        assert_eq!(w, 1920);
-        assert_eq!(h, 1200);
-        assert_eq!(flen, 1920 * 1200 * 4, "framebuffer should be full");
         assert!(seq >= 1, "at least one frame decoded");
 
-        eprintln!("[test] about to disconnect (join worker)...");
+        let (mut w, mut h) = (0, 0);
+        let rc = unsafe { crate::sr_vnc_get_size(handle, &mut w, &mut h) };
+        assert_eq!(rc, crate::SR_OK);
+        assert_eq!(w, 1920);
+        assert_eq!(h, 1200);
+
+        let expected = 1920 * 1200 * 4;
+        let mut frame = vec![0xA5; expected + 1];
+        let mut written = 0usize;
+        let rc = unsafe {
+            crate::sr_vnc_get_frame(handle, frame.as_mut_ptr(), expected - 1, &mut written)
+        };
+        assert_eq!(rc, crate::SR_ERR_INVALID_ARG);
+        assert_eq!(written, expected, "short buffer must report required length");
+        assert!(frame.iter().all(|&byte| byte == 0xA5), "short buffer modified");
+
+        written = 0;
+        let rc = unsafe {
+            crate::sr_vnc_get_frame(handle, frame.as_mut_ptr(), expected, &mut written)
+        };
+        assert_eq!(rc, crate::SR_OK);
+        assert_eq!(written, expected, "framebuffer should be full");
+        assert_eq!(&frame[..8], &[0, 0, 0, 255, 1, 0, 0, 255]);
+        assert_eq!(frame[expected], 0xA5, "past the end of the frame");
+
+        done.send(()).unwrap();
+        for line in server.join().unwrap() {
+            eprintln!("[mock-server] {line}");
+        }
         disconnect(handle);
-        eprintln!("[test] disconnect returned");
     }
 }

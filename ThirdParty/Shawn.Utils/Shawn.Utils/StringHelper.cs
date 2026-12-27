@@ -5,18 +5,6 @@ namespace Shawn.Utils
 {
     public static class StringHelper
     {
-        public static string ReplaceFirst(this string value, string oldValue, string newValue)
-        {
-            if (string.IsNullOrEmpty(oldValue))
-                return value;
-
-            int idx = value.IndexOf(oldValue, StringComparison.Ordinal);
-            if (idx == -1)
-                return value;
-            value = value.Remove(idx, oldValue.Length);
-            return value.Insert(idx, newValue);
-        }
-
         public static string ReplaceLast(this string value, string oldValue, string newValue)
         {
             int index = value.LastIndexOf(oldValue, StringComparison.Ordinal);
@@ -34,21 +22,6 @@ namespace Shawn.Utils
 
                 return sb.ToString();
             }
-        }
-
-        public static string ReplaceStartWith(this string value, string oldValue, string newValue)
-        {
-            if (string.IsNullOrEmpty(oldValue))
-                return value;
-
-            if (!value.StartsWith(oldValue))
-                return value;
-
-            int idx = value.IndexOf(oldValue, StringComparison.Ordinal);
-            if (idx == -1)
-                return value;
-            value = value.Remove(idx, oldValue.Length);
-            return value.Insert(idx, newValue);
         }
 
         public static string RemoveFirst(this string value, string find)

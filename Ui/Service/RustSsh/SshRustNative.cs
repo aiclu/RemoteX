@@ -11,17 +11,6 @@ namespace _1RM.Service.RustSsh
     /// </summary>
     internal static partial class SshRustNative
     {
-        internal const string DllName = "ssh_rust";
-
-        // Error codes (must match SR_* constants in Rust).
-        internal const int SR_OK = 0;
-        internal const int SR_ERR_INVALID_HANDLE = -1;
-        internal const int SR_ERR_PANIC = -2;
-        internal const int SR_ERR_INVALID_ARG = -3;
-        internal const int SR_ERR_CONNECT = -4;
-        internal const int SR_ERR_CLOSED = -5;
-        internal const int SR_ERR_NO_DATA = 1; // poll_read: nothing available right now
-
         /// <summary>
         /// Allocate a new session handle.
         /// </summary>
@@ -34,7 +23,7 @@ namespace _1RM.Service.RustSsh
             string? keyPath,
             out long handle,
             [Out] byte[] errBuf,
-            int errCap,
+            nuint errCap,
             SshChallenge.Callback prompt);
 
         /// <summary>
@@ -46,7 +35,7 @@ namespace _1RM.Service.RustSsh
             ushort port,
             out long handle,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         /// <summary>
         /// Allocate a new serial port session handle. Parity/stop bits/flow control
@@ -62,38 +51,13 @@ namespace _1RM.Service.RustSsh
             byte flowControl,
             out long handle,
             [Out] byte[] errBuf,
-            int errCap);
-
-        /// <summary>
-        /// Send bytes to the remote (terminal input).
-        /// </summary>
-        [LibraryImport(DllName)]
-        internal static partial int sr_write(
-            long handle,
-            [In] byte[] data,
-            int len);
-
-        /// <summary>
-        /// Poll for one frame of remote output.
-        /// </summary>
-        [LibraryImport(DllName)]
-        internal static partial int sr_poll_read(
-            long handle,
-            [Out] byte[] buf,
-            int cap,
-            out nint outLen);
+            nuint errCap);
 
         /// <summary>
         /// Notify the remote PTY of a resize.
         /// </summary>
         [LibraryImport(DllName)]
         internal static partial int sr_resize(long handle, uint cols, uint rows);
-
-        /// <summary>
-        /// Disconnect and free a session handle. Idempotent.
-        /// </summary>
-        [LibraryImport(DllName)]
-        internal static partial int sr_disconnect(long handle);
 
         /// <summary>
         /// Register the Rust -> C# log callback. Must be called once at startup

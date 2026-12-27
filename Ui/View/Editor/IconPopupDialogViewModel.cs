@@ -82,7 +82,8 @@ namespace _1RM.View.Editor
                         }
                         else
                         {
-                            img = NetImageProcessHelper.ReadImgFile(path)?.ToBitmapSource();
+                            using var bitmap = NetImageProcessHelper.ReadImgFile(path);
+                            img = bitmap?.ToBitmapSource();
                         }
                         if (img != null)
                         {

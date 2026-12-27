@@ -1,56 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Drawing;
-using System.Windows;
-using System.Windows.Media;
-using Shawn.Utils.Wpf.Image;
-using Point = System.Windows.Point;
 
 namespace Shawn.Utils.Wpf
 {
     public static class ColorAndBrushHelper
     {
-
-        private static readonly object Obj = new object();
-        private static readonly Dictionary<int, ImageBrush> ChessboardBrushes = new Dictionary<int, ImageBrush>();
-        public static ImageBrush ChessboardBrush(int blockPixSize = 32)
-        {
-            lock (Obj)
-            {
-                if (ChessboardBrushes.ContainsKey(blockPixSize))
-                    return ChessboardBrushes[blockPixSize];
-                // 绘制透明背景
-                var wpen = System.Drawing.Brushes.White;
-                var gpen = System.Drawing.Brushes.LightGray;
-                int span = blockPixSize;
-                var bg = new System.Drawing.Bitmap(span * 2, span * 2);
-                using (var g = System.Drawing.Graphics.FromImage(bg))
-                {
-                    g.FillRectangle(wpen, new System.Drawing.Rectangle(0, 0, bg.Width, bg.Height));
-                    for (var v = 0; v < span * 2; v += span)
-                    {
-                        for (int h = (v / (span)) % 2 == 0 ? 0 : span; h < span * 2; h += span * 2)
-                        {
-                            g.FillRectangle(gpen, new System.Drawing.Rectangle(h, v, span, span));
-                        }
-                    }
-                }
-
-                var b = new ImageBrush(NetImageProcessHelper.ToBitmapImage(bg))
-                {
-                    Stretch = Stretch.None,
-                    TileMode = TileMode.Tile,
-                    AlignmentX = AlignmentX.Left,
-                    AlignmentY = AlignmentY.Top,
-                    Viewport = new Rect(new Point(0, 0), new Point(span * 2, span * 2)),
-                    ViewportUnits = BrushMappingMode.Absolute
-                };
-                ChessboardBrushes.Add(blockPixSize, b);
-                return b;
-            }
-        }
-
         /// <summary>
         /// color in hex string to (a,r,g,b);
         /// #FFFEFDFC   ->  Tuple(255,254,253,252),
@@ -120,12 +73,6 @@ namespace Shawn.Utils.Wpf
             return System.Windows.Media.Color.FromArgb(t.Item1, t.Item2, t.Item3, t.Item4);
         }
 
-        public static System.Drawing.Color HexColorToDrawingColor(string hexColor)
-        {
-            var t = HexColorToArgb(hexColor);
-            return System.Drawing.Color.FromArgb(t.Item1, t.Item2, t.Item3, t.Item4);
-        }
-
         public static string ColorToHexColor(this System.Windows.Media.Color color, bool showAlpha = false)
         {
             if (showAlpha)
@@ -138,49 +85,6 @@ namespace Shawn.Utils.Wpf
             }
         }
 
-        public static string ColorToHexColor(this System.Drawing.Color color, bool showAlpha = false)
-        {
-            if (showAlpha)
-            {
-                return ArgbToHexColor(color.A, color.R, color.G, color.B);
-            }
-            else
-            {
-                return ArgbToHexColor(color.R, color.G, color.B);
-            }
-        }
-
-        public static System.Drawing.Brush ColorToDrawingBrush(this System.Drawing.Color color)
-        {
-            var b = new System.Drawing.SolidBrush(color);
-            return b;
-        }
-
-        public static System.Drawing.Brush ColorToDrawingBrush(this System.Windows.Media.Color color)
-        {
-            var b = new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B));
-            return b;
-        }
-
-        public static System.Drawing.Brush ColorToDrawingBrush(string hexColor)
-        {
-            var color = HexColorToDrawingColor(hexColor);
-            var b = new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B));
-            return b;
-        }
-
-        public static System.Windows.Media.Brush ColorToMediaBrush(this System.Drawing.Color color)
-        {
-            var b = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(color.A, color.R, color.G, color.B));
-            return b;
-        }
-
-        public static System.Windows.Media.Brush ColorToMediaBrush(this System.Windows.Media.Color color)
-        {
-            var b = new System.Windows.Media.SolidColorBrush(color);
-            return b;
-        }
-
         public static System.Windows.Media.Brush ColorToMediaBrush(string hexColor)
         {
             var color = HexColorToMediaColor(hexColor);
@@ -188,13 +92,7 @@ namespace Shawn.Utils.Wpf
             return b;
         }
 
-
-
         public static bool ColorIsTransparent(this System.Windows.Media.Color color)
-        {
-            return color.A < 20;
-        }
-        public static bool ColorIsTransparent(this System.Drawing.Color color)
         {
             return color.A < 20;
         }
@@ -202,8 +100,7 @@ namespace Shawn.Utils.Wpf
         {
             try
             {
-                var color = ColorAndBrushHelper.HexColorToMediaColor(hexColor);
-                return color.A < 20;
+                return HexColorToMediaColor(hexColor).ColorIsTransparent();
             }
             catch
             {

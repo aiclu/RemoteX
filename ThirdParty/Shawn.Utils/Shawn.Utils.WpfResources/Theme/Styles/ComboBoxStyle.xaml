@@ -69,21 +69,10 @@
         </Setter>
     </Style>
 
-    <Style x:Key="ComboBoxItemPrimaryStyle" TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemBaseStyle}">
-        <Setter Property="attachProperty:VisionElement.ForegroundAccent" Value="{DynamicResource PrimaryTextBrush}"/>
-        <Setter Property="attachProperty:VisionElement.BackgroundAccent" Value="{DynamicResource PrimaryMidBrush}"/>
-    </Style>
-
     <Style x:Key="ComboBoxItemAccentStyle" TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemBaseStyle}">
         <Setter Property="attachProperty:VisionElement.ForegroundAccent" Value="{DynamicResource AccentTextBrush}"/>
         <Setter Property="attachProperty:VisionElement.BackgroundAccent" Value="{DynamicResource AccentMidBrush}"/>
     </Style>
-
-    <!--<Style TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemAccentStyle}">
-        <Setter Property="attachProperty:VisionElement.ForegroundAccent" Value="{DynamicResource AccentTextBrush}"/>
-        <Setter Property="attachProperty:VisionElement.BackgroundAccent" Value="{DynamicResource AccentMidBrush}"/>
-    </Style>-->
-
 
     <Style x:Key="ComboBoxToggleButton" TargetType="ToggleButton" BasedOn="{StaticResource ControlBase}">
         <Setter Property="OverridesDefaultStyle" Value="true" />
@@ -346,16 +335,11 @@
         </Setter>
     </Style>
 
-    <Style x:Key="ComboBoxPrimaryStyle" TargetType="ComboBox" BasedOn="{StaticResource ComboBoxBaseStyle}">
-        <Setter Property="ItemContainerStyle" Value="{StaticResource ComboBoxItemPrimaryStyle}" />
-    </Style>
-
     <Style x:Key="ComboBoxAccentStyle" TargetType="ComboBox" BasedOn="{StaticResource ComboBoxBaseStyle}">
         <Setter Property="attachProperty:VisionElement.ForegroundAccent" Value="{DynamicResource AccentTextBrush}"/>
         <Setter Property="attachProperty:VisionElement.BackgroundAccent" Value="{DynamicResource AccentMidBrush}"/>
         <Setter Property="ItemContainerStyle" Value="{StaticResource ComboBoxItemAccentStyle}" />
     </Style>
-
 
     <Style TargetType="ComboBox" BasedOn="{StaticResource ComboBoxAccentStyle}"></Style>
 

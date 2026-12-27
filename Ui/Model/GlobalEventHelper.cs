@@ -61,7 +61,5 @@ namespace _1RM.Model
         /// OnScreenResolutionChanged
         /// </summary>
         public static Action? OnScreenResolutionChanged { get; set; } = null;
-
-        public delegate void OnFilterChangedDelegate(string filterString = "");
     }
 }

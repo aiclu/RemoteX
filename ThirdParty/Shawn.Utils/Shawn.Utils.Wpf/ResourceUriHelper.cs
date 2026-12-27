@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Shawn.Utils.Wpf
 {
@@ -13,7 +9,6 @@ namespace Shawn.Utils.Wpf
             return $"pack://application:,,,/{resourcePath.TrimStart('/')}";
         }
 
-
         public static string GetUriPathFromAssembly(string nameSpace, string resourcePath)
         {
             return $"pack://application:,,,/{nameSpace};component/{resourcePath.TrimStart('/')}";
@@ -22,12 +17,6 @@ namespace Shawn.Utils.Wpf
         public static Uri GetUriFromCurrentAssembly(string resourcePath)
         {
             return new Uri(GetUriPathFromCurrentAssembly(resourcePath));
-        }
-
-
-        public static Uri GetUriFromAssembly(string nameSpace, string resourcePath)
-        {
-            return new Uri(GetUriPathFromAssembly(nameSpace, resourcePath));
         }
     }
 }

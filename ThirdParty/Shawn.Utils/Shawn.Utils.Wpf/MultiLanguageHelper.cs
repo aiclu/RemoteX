@@ -6,7 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Markup;
-using Newtonsoft.Json;
 
 namespace Shawn.Utils.Wpf
 {
@@ -32,46 +31,6 @@ namespace Shawn.Utils.Wpf
             else
                 rd[key] = value;
         }
-
-        public static ResourceDictionary? LangDictFromJsonFile(string path)
-        {
-            Debug.Assert(path.ToLower().EndsWith(".json"));
-            var fi = new FileInfo(path);
-            if (fi?.Exists != true) return null;
-            if (LangDictFromJsonString(File.ReadAllText(fi.FullName)) is ResourceDictionary rd)
-            {
-                SetKey(rd, LangFilePathKey, fi.FullName);
-                SetKey(rd, ResourceTypeKey, ResourceTypeValue);
-                return rd;
-            }
-            return null;
-        }
-
-        public static ResourceDictionary? LangDictFromJsonString(string jsonString)
-        {
-            try
-            {
-                var rd = new ResourceDictionary();
-                var kvs = JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonString);
-                if (kvs != null)
-                {
-                    foreach (var kv in kvs)
-                    {
-                        SetKey(rd, kv.Key, kv.Value);
-                    }
-
-                    SetKey(rd, LangFilePathKey, "from_memory");
-                    SetKey(rd, ResourceTypeKey, ResourceTypeValue);
-                    return rd;
-                }
-            }
-            catch (Exception e)
-            {
-                SimpleLogHelper.Error(e);
-            }
-            return null;
-        }
-
 
         public static ResourceDictionary? LangDictFromXamlFile(string path)
         {
@@ -103,32 +62,6 @@ namespace Shawn.Utils.Wpf
             catch (Exception)
             {
                 return null;
-            }
-        }
-
-        public static string ResourceDictionaryToJson(ResourceDictionary lang)
-        {
-            var kvs = new Dictionary<string, string>();
-            foreach (var key in lang.Keys)
-            {
-                if (key == null) continue;
-                kvs.Add(key.ToString()!, lang[key].ToString()!);
-            }
-            return JsonConvert.SerializeObject(kvs);
-        }
-
-        public static void SaveToLangResourceDictionary(ResourceDictionary lang, string path)
-        {
-            try
-            {
-                StreamWriter writer = new StreamWriter(path);
-                XamlWriter.Save(lang, writer);
-                writer.Close();
-            }
-            catch (Exception e)
-            {
-                SimpleLogHelper.Error(e);
-                throw;
             }
         }
 

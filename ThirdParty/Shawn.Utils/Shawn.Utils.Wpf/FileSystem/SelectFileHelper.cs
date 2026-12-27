@@ -138,19 +138,6 @@ namespace Shawn.Utils.Wpf.FileSystem
             return dlg.FileNames;
         }
 
-        public static void OpenInExplorer(string dirPath)
-        {
-            if (Directory.Exists(dirPath))
-            {
-                //System.Diagnostics.Process.Start(dirPath);
-                System.Diagnostics.Process.Start("explorer.exe", dirPath);
-            }
-            else
-            {
-                OpenInExplorerAndSelect(dirPath);
-            }
-        }
-
         public static void OpenInExplorerAndSelect(string path)
         {
             if (Directory.Exists(path)

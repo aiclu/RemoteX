@@ -109,7 +109,7 @@ namespace _1RM.View.Host.ProtocolHosts
             Task.Run(() =>
             {
                 var errBuf = new byte[1024];
-                var rc = VncRustNative.sr_vnc_connect(host, port, string.IsNullOrEmpty(password) ? null : password, 15, out var handle, errBuf, errBuf.Length);
+                var rc = VncRustNative.sr_vnc_connect(host, port, string.IsNullOrEmpty(password) ? null : password, 15, out var handle, errBuf, (nuint)errBuf.Length);
                 if (rc != VncRustNative.SR_OK)
                 {
                     var msg = Encoding.UTF8.GetString(errBuf).TrimEnd('\0');
@@ -203,7 +203,7 @@ namespace _1RM.View.Host.ProtocolHosts
             var errBuf = new byte[1024];
             while (!token.IsCancellationRequested)
             {
-                var rc = VncRustNative.sr_vnc_poll(_handle, errBuf, errBuf.Length);
+                var rc = VncRustNative.sr_vnc_poll(_handle, errBuf, (nuint)errBuf.Length);
                 if (rc == VncRustNative.SR_ERR_INVALID_HANDLE || rc == VncRustNative.SR_ERR_CLOSED)
                 {
                     var msg = Encoding.UTF8.GetString(errBuf).TrimEnd('\0');
@@ -215,10 +215,16 @@ namespace _1RM.View.Host.ProtocolHosts
             }
             if (token.IsCancellationRequested) return;
 
-            VncRustNative.sr_vnc_get_size(_handle, out var w, out var h);
+            if (VncRustNative.sr_vnc_get_size(_handle, out var w, out var h) != VncRustNative.SR_OK
+                || w == 0 || h == 0 || (ulong)w * h > (ulong)Array.MaxLength / 4)
+            {
+                if (!token.IsCancellationRequested)
+                    Execute.OnUIThread(() => OnDisconnected(""));
+                return;
+            }
             var width = (int)w;
             var height = (int)h;
-            var buffer = new byte[width * height * 4];
+            var frameLength = checked(width * height * 4);
 
             Execute.OnUIThread(() =>
             {
@@ -234,14 +240,15 @@ namespace _1RM.View.Host.ProtocolHosts
             // thread is never flooded with queued blits (which would make the
             // window appear "not responding"), and guarantees the UI thread
             // never reads a buffer that is concurrently being written.
-            var backBuffer = new byte[width * height * 4];
-            var frontBuffer = new byte[width * height * 4];
+            var backBuffer = new byte[frameLength];
+            var frontBuffer = new byte[frameLength];
             // Cross-thread guard: read on the worker, written on the UI thread.
             var pending = 0;
             bool IsPending() => Volatile.Read(ref pending) != 0;
             void SetPending(bool v) => Volatile.Write(ref pending, v ? 1 : 0);
 
-            VncRustNative.sr_vnc_frame_seq(_handle, out var lastSeq);
+            // A fast server may have already published its only frame while we set up WPF.
+            ulong lastSeq = 0;
             while (!token.IsCancellationRequested)
             {
                 // Poll the connection state EVERY iteration. If the Rust
@@ -249,7 +256,7 @@ namespace _1RM.View.Host.ProtocolHosts
                 // frame sequence stops advancing and the previous loop would
                 // hang on a frozen picture forever. Detecting "closed" here
                 // surfaces the disconnect immediately.
-                var poll = VncRustNative.sr_vnc_poll(_handle, errBuf, errBuf.Length);
+                var poll = VncRustNative.sr_vnc_poll(_handle, errBuf, (nuint)errBuf.Length);
                 if (poll == VncRustNative.SR_ERR_CLOSED || poll == VncRustNative.SR_ERR_INVALID_HANDLE)
                 {
                     var msg = Encoding.UTF8.GetString(errBuf).TrimEnd('\0');
@@ -257,21 +264,18 @@ namespace _1RM.View.Host.ProtocolHosts
                     return;
                 }
 
-                VncRustNative.sr_vnc_frame_seq(_handle, out var seq);
-                if (seq != lastSeq)
+                if (!IsPending() && VncRustNative.sr_vnc_frame_seq(_handle, out var seq) == VncRustNative.SR_OK
+                    && seq != lastSeq)
                 {
-                    var rc = VncRustNative.sr_vnc_get_frame(_handle, backBuffer, backBuffer.Length, out var len);
+                    var rc = VncRustNative.sr_vnc_get_frame(_handle, backBuffer, (nuint)frameLength, out var len);
                     if (rc == VncRustNative.SR_ERR_CLOSED || rc == VncRustNative.SR_ERR_INVALID_HANDLE)
                     {
                         Execute.OnUIThread(() => OnDisconnected(""));
                         return;
                     }
                     lastSeq = seq;
-                    if (rc != VncRustNative.SR_OK || len != backBuffer.Length)
+                    if (rc != VncRustNative.SR_OK || len != (nuint)frameLength)
                         continue;
-
-                    if (IsPending())
-                        continue; // UI still busy; coalesce this frame.
 
                     // Swap buffers so the UI thread reads a stable frame while
                     // the worker keeps filling the other buffer.

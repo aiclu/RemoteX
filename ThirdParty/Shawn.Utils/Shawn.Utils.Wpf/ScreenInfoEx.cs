@@ -46,22 +46,8 @@ namespace Shawn.Utils.Wpf
             return new ScreenInfoEx(screen);
         }
 
-        public static ScreenInfoEx GetCurrentScreenByMousePosition()
-        {
-            return GetCurrentScreenBySystemPosition(GetMouseSystemPosition());
-        }
-
-
         public static ScreenInfoEx GetCurrentScreenBySystemPosition(System.Drawing.Point systemPosition)
         {
-            var screen = System.Windows.Forms.Screen.FromPoint(systemPosition);
-            return new ScreenInfoEx(screen);
-        }
-
-        public static ScreenInfoEx GetCurrentScreenByVirtualPosition(System.Drawing.Point virtualPosition)
-        {
-            var k = new ScreenInfoEx(Screen.PrimaryScreen).ScaleFactor;
-            var systemPosition = new System.Drawing.Point((int)(virtualPosition.X * k), (int)(virtualPosition.Y * k));
             var screen = System.Windows.Forms.Screen.FromPoint(systemPosition);
             return new ScreenInfoEx(screen);
         }

@@ -1,26 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 # nullable disable
 namespace Shawn.Utils
 {
     public static class AssemblyHelper
     {
-        public static List<Type> GetSubClasses(Type parentType)
-        {
-            var subTypeList = new List<Type>();
-            var assembly = parentType.Assembly;
-            var assemblyAllTypes = assembly.GetTypes();
-            foreach (var itemType in assemblyAllTypes)
-            {
-                if (itemType.IsSubclassOf(parentType))
-                    subTypeList.Add(itemType);
-            }
-            return subTypeList.ToList();
-        }
-
         public static List<Type> GetAllParenTypes(Type type)
         {
             var parents = new List<Type>();

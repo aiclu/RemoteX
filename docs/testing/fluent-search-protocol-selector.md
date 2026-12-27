@@ -12,7 +12,7 @@
 ## 自动验证
 
 - `dotnet build Ui/Ui.csproj -c Debug --no-restore -p:OutDir=D:/Projects/RemoteX/Ui/bin/FluentDialogsTest/ -v:q`：通过，有项目现有编译及包源警告。
-- `dotnet test tools/FluentPreviewTests/Tests.csproj --no-restore -v:q`：44 项通过。新增测试覆盖 13/20 DIP 字体下占位居中、空值/输入、紧凑提示折叠，协议动态颜色替换、选中下划线和经典模板恢复。
+- 当时的 Fluent 专项测试通过 44 项。新增测试覆盖 13/20 DIP 字体下占位居中、空值/输入、紧凑提示折叠，协议动态颜色替换、选中下划线和经典模板恢复。当前可用 `dotnet test Tests/Tests.csproj -c Debug --filter TestCategory=FluentPreview` 运行该组测试。
 - `dotnet run --project tools/FluentPreview/Render.csproj --no-restore`：通过。编辑器使用九种协议的模拟列表，断言正文未被头部遮挡；搜索覆盖空值、输入和禁用。
 - 明暗主题、1000/600 DIP 编辑器、640/280 DIP 搜索、18/20 DIP 大字体，输出 100%/150%/200% 位图。截图位于 `Ui/bin/FluentDialogsTest/screenshots`。这些是隔离渲染，不等同于真实显示器 DPI 测试。
 - 测试目录包含 `ssh_rust.dll`（5,443,072 字节）。

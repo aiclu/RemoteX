@@ -3,6 +3,8 @@
   <PreviewAppDir Condition="'$(PreviewAppDir)' == ''">../../Ui/bin/FluentDialogsTest</PreviewAppDir>
  </PropertyGroup>
  <ItemGroup>
+  <!-- Keep off-screen screenshots usable when Windows has no active display. -->
+  <RuntimeHostConfigurationOption Include="Switch.System.Windows.Media.ShouldRenderEvenWhenNoDisplayDevicesAreAvailable" Value="true" />
   <None Include="$(PreviewAppDir)/ssh_rust.dll" Link="ssh_rust.dll" CopyToOutputDirectory="PreserveNewest" />
   <Reference Include="RemoteX"><HintPath>$(PreviewAppDir)/RemoteX.dll</HintPath></Reference>
   <Reference Include="Dragablz"><HintPath>$(PreviewAppDir)/Dragablz.dll</HintPath></Reference>

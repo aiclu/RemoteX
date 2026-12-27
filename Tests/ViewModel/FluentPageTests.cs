@@ -15,6 +15,7 @@ using Assert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 namespace Tests.ViewModel
 {
     [TestClass]
+    [TestCategory("FluentPreview")]
     public class FluentPageTests
     {
         private static readonly Type AppearanceType = typeof(FluentPage).Assembly.GetType("_1RM.Service.FluentAppearanceService")!;

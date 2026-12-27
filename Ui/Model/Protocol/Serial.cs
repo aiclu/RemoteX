@@ -110,16 +110,6 @@ namespace _1RM.Model.Protocol
             set => SetAndNotifyIfChanged(ref _parity, value);
         }
 
-        public string GetParityFlag()
-        {
-            if (string.IsNullOrWhiteSpace(_parity))
-                return "N";
-            // ‘n’ for none, ‘o’ for odd, ‘e’ for even, ‘m’ for mark and ‘s’ for space.
-            //string[] ParityFlagCollection = new[] { "n", "o", "e", "m", "s" };
-            return _parity[0].ToString().ToUpper();
-        }
-
-
         public string[] FlowControlCollection =>
         [
             "NONE",
@@ -132,14 +122,6 @@ namespace _1RM.Model.Protocol
         {
             get => _flowControl;
             set => SetAndNotifyIfChanged(ref _flowControl, value);
-        }
-
-        public string GetFlowControlFlag()
-        {
-            // ‘N’ for none, ‘X’ for XON/XOFF, ‘R’ for RTS/CTS and ‘D’ for DSR/DTR.
-            if (string.IsNullOrWhiteSpace(_flowControl))
-                return "N";
-            return _flowControl[0].ToString().ToUpper();
         }
 
         private string _startupAutoCommand = "";

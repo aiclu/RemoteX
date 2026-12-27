@@ -15,6 +15,7 @@ using Assert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 namespace Tests.ViewModel
 {
     [TestClass]
+    [TestCategory("FluentPreview")]
     public class FluentMenuTests
     {
         private static readonly XNamespace Presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";

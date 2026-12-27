@@ -19,7 +19,6 @@
         <ResourceDictionary Source="Styles/ScrollViewer.xaml"></ResourceDictionary>
         <ResourceDictionary Source="Styles/ToggleButtonStyle.xaml"></ResourceDictionary>
         <ResourceDictionary Source="Styles/SliderStyle.xaml"></ResourceDictionary>
-        <ResourceDictionary Source="Styles/TabControl.xaml"></ResourceDictionary>
         <ResourceDictionary Source="Styles/CheckBoxStyle.xaml"></ResourceDictionary>
         <ResourceDictionary Source="Styles/WindowChromeBaseStyles.xaml"></ResourceDictionary>
         <ResourceDictionary Source="Styles/Others.xaml"></ResourceDictionary>

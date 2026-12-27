@@ -10,14 +10,17 @@
     <AssemblyName>ffi-smoke-test</AssemblyName>
   </PropertyGroup>
 
-  <!-- Copy the compiled Rust cdylib next to the test exe so LibraryImport can find it.
-       Prefer the release build (what the UI ships), fall back to debug. -->
-  <Target Name="CopyRustDll" BeforeTargets="Build">
-    <ItemGroup>
-      <RustDll Include="..\target\release\ssh_rust.dll" Condition="Exists('..\target\release\ssh_rust.dll')" />
-      <RustDll Include="..\target\debug\ssh_rust.dll" Condition="!Exists('..\target\release\ssh_rust.dll') and Exists('..\target\debug\ssh_rust.dll')" />
-    </ItemGroup>
-    <Copy SourceFiles="@(RustDll)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+  <ItemGroup>
+    <Compile Include="..\..\Ui\Service\RustSsh\SshRustNative.IO.cs" Link="SshRustNative.IO.cs" />
+  </ItemGroup>
+
+  <Target Name="CopyRustDll" AfterTargets="Build">
+    <PropertyGroup>
+      <RustDll>..\target\release\ssh_rust.dll</RustDll>
+      <RustDll Condition="('$(Configuration)' == 'Debug' or !Exists('$(RustDll)')) and Exists('..\target\debug\ssh_rust.dll')">..\target\debug\ssh_rust.dll</RustDll>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(RustDll)')" Text="Build ssh_rust.dll first with ssh-rust\build-msvc.cmd." />
+    <Copy SourceFiles="$(RustDll)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
   </Target>
 
 </Project>

@@ -1,4 +1,3 @@
-using System;
 using System.Runtime.InteropServices;
 
 namespace _1RM.Service.RustVnc;
@@ -17,16 +16,16 @@ internal static partial class VncRustNative
     public const int SR_ERR_CLOSED = -5;
 
     [LibraryImport("ssh_rust", StringMarshalling = StringMarshalling.Utf8)]
-    internal static partial int sr_vnc_connect(string host, ushort port, string? password, ulong timeout_secs, out long handle, byte[] err_buf, int err_cap);
+    internal static partial int sr_vnc_connect(string host, ushort port, string? password, ulong timeout_secs, out long handle, [Out] byte[] err_buf, nuint err_cap);
 
     [LibraryImport("ssh_rust", StringMarshalling = StringMarshalling.Utf8)]
-    internal static partial int sr_vnc_poll(long handle, byte[] err_buf, int err_cap);
+    internal static partial int sr_vnc_poll(long handle, [Out] byte[] err_buf, nuint err_cap);
 
     [LibraryImport("ssh_rust")]
     internal static partial int sr_vnc_get_size(long handle, out uint w, out uint h);
 
     [LibraryImport("ssh_rust")]
-    internal static partial int sr_vnc_get_frame(long handle, byte[] buf, int cap, out int out_len);
+    internal static partial int sr_vnc_get_frame(long handle, [Out] byte[] buf, nuint cap, out nuint out_len);
 
     [LibraryImport("ssh_rust")]
     internal static partial int sr_vnc_frame_seq(long handle, out ulong seq);

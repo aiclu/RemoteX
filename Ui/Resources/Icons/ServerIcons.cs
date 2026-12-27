@@ -1,17 +1,12 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Resources;
 using System.Threading.Tasks;
-using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
-using Newtonsoft.Json.Linq;
-using Shawn.Utils;
 using Shawn.Utils.Wpf.Image;
 using Shawn.Utils.Wpf.Native;
 
@@ -51,8 +46,8 @@ namespace _1RM.Resources.Icons
                 foreach (DictionaryEntry each in set)
                 {
                     var key = each.Key.ToString()!;
-                    if (key.ToLower().IndexOf("resources/icons/".ToLower(), StringComparison.Ordinal) >= 0
-                        && ".png" == Path.GetExtension(key).ToLower())
+                    if (key.Contains("resources/icons/", StringComparison.OrdinalIgnoreCase)
+                        && key.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
                     {
                         keys.Add(key);
                     }
@@ -61,9 +56,9 @@ namespace _1RM.Resources.Icons
                 Array.Sort(keyArray, NaturalCmpLogicalW.Get());
                 foreach (var key in keyArray)
                 {
-                    var s = (UnmanagedMemoryStream)set.GetObject(key, true)!;
+                    using var s = (UnmanagedMemoryStream)set.GetObject(key, true)!;
                     var img = BitmapFrame.Create(s, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-                    var bm = img.ToBitmap();
+                    using var bm = img.ToBitmap();
                     IconsBase64.Add(bm.ToBitmapSource().ToBase64());
                 }
             });
@@ -76,7 +71,11 @@ namespace _1RM.Resources.Icons
         {
             get
             {
-                _icons ??= new List<BitmapSource>(IconsBase64.Select(x => Convert.FromBase64String(x).BitmapFromBytes().ToBitmapSource()));
+                _icons ??= IconsBase64.Select(x =>
+                {
+                    using var bitmap = Convert.FromBase64String(x).BitmapFromBytes();
+                    return bitmap.ToBitmapSource();
+                }).ToList();
                 return _icons;
             }
         }

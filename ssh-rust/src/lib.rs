@@ -262,8 +262,13 @@ pub unsafe extern "C" fn sr_poll_read(
             return SR_ERR_INVALID_HANDLE;
         };
 
-        // SAFETY: buf writable for `cap` bytes.
-        let dst = unsafe { std::slice::from_raw_parts_mut(buf, cap) };
+        let dst = if cap == 0 {
+            // The FFI permits null here, but even an empty Rust slice requires a non-null pointer.
+            &mut []
+        } else {
+            // SAFETY: buf is non-null and the caller guarantees cap writable bytes.
+            unsafe { std::slice::from_raw_parts_mut(buf, cap) }
+        };
         match session.poll_read(dst) {
             Ok(0) => {
                 if session.is_closed() {
@@ -1175,9 +1180,11 @@ pub unsafe extern "C" fn sr_vnc_get_frame(
             unsafe { *out_len = pixels.len() };
             return SR_ERR_INVALID_ARG;
         }
-        unsafe {
-            std::ptr::copy_nonoverlapping(pixels.as_ptr(), buf, pixels.len());
-            *out_len = pixels.len();
+        if !pixels.is_empty() {
+            unsafe {
+                std::ptr::copy_nonoverlapping(pixels.as_ptr(), buf, pixels.len());
+                *out_len = pixels.len();
+            }
         }
         SR_OK
     })
@@ -1258,10 +1265,12 @@ mod tests {
 
     #[test]
     fn invalid_handle_returns_error() {
-        let mut out = [0u8; 8];
-        let mut out_len: usize = 0;
+        let mut out = [0xA5; 8];
+        let mut out_len = usize::MAX;
         let rc = unsafe { sr_poll_read(-999, out.as_mut_ptr(), out.len(), &mut out_len) };
         assert_eq!(rc, SR_ERR_INVALID_HANDLE);
+        assert_eq!(out_len, 0);
+        assert_eq!(out, [0xA5; 8]);
     }
 
     #[test]
@@ -1289,7 +1298,7 @@ mod tests {
     #[test]
     fn telnet_session_receives_banner_and_negotiation_is_filtered() {
         use std::io::{Read, Write};
-        use std::net::{TcpListener, TcpStream};
+        use std::net::TcpListener;
         use std::thread;
         use std::time::Duration;
 
@@ -1333,12 +1342,17 @@ mod tests {
         assert_eq!(rc, SR_OK, "connect failed: {}", String::from_utf8_lossy(&errbuf));
         assert!(handle > 0);
 
+        let mut empty_len = usize::MAX;
+        let rc = unsafe { sr_poll_read(handle, std::ptr::null_mut(), 0, &mut empty_len) };
+        assert_eq!(rc, SR_ERR_NO_DATA);
+        assert_eq!(empty_len, 0);
+
         // Poll until the banner arrives (or the session closes prematurely).
         let mut out = [0u8; 256];
         let deadline = std::time::Instant::now() + Duration::from_secs(5);
         let mut received = Vec::new();
         let mut closed_early = false;
-        while std::time::Instant::now() < deadline && received.is_empty() {
+        while std::time::Instant::now() < deadline && !received.ends_with(b"> ") {
             let mut out_len: usize = 0;
             let rc = unsafe { sr_poll_read(handle, out.as_mut_ptr(), out.len(), &mut out_len) };
             match rc {
@@ -1356,16 +1370,14 @@ mod tests {
         let text = String::from_utf8_lossy(&received).to_string();
         // The banner must have been delivered AND no IAC bytes (0xFF) should leak through.
         assert!(text.contains("FakeTelnet"), "banner not received: {:?}", text);
-        assert!(!text.contains(0xFF as char), "IAC bytes leaked through: {:?}", text);
+        assert!(!received.contains(&0xFF), "IAC bytes leaked through: {:?}", received);
         assert!(!closed_early, "session closed prematurely before banner arrived");
 
-        unsafe { sr_disconnect(handle) };
-        let _ = server.join();
+        sr_disconnect(handle);
+        server.join().unwrap();
     }
 
-    /// On Windows, `usize` is 64-bit. This guards the FFI contract that the C# side
-    /// passes an 8-byte `out_len` (nint). A 4-byte `int` would silently corrupt the
-    /// poll output buffer — the bug that made Telnet sessions close immediately.
+    /// RemoteX targets x64. NativeBufferTests also checks the matching C# nuint declarations.
     #[test]
     fn out_len_is_64bit() {
         assert_eq!(std::mem::size_of::<usize>(), 8);

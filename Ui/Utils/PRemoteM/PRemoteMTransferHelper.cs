@@ -40,10 +40,8 @@ namespace _1RM.Utils.PRemoteM
                         "PRemoteM",
 #if DEBUG
                         "PRemoteM_Debug",
-#else
 #endif
                     };
-
 
                     foreach (var appName in appNames)
                     {
@@ -90,29 +88,6 @@ namespace _1RM.Utils.PRemoteM
                     }
                 }
                 ReadFromDbSync(dbPaths);
-            });
-        }
-
-        public static void TransFromDatabase(string databasePath)
-        {
-            if (string.IsNullOrEmpty(databasePath))
-            {
-                return;
-            }
-
-            if (File.Exists(databasePath) == false)
-            {
-                return;
-            }
-
-            Task.Factory.StartNew(() =>
-            {
-                MaskLayerController.ShowProcessingRing();
-                ReadFromDbSync(new List<string>
-                {
-                    databasePath,
-                });
-                TransAsync();
             });
         }
 

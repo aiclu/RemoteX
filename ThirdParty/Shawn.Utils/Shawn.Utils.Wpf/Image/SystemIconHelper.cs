@@ -1,19 +1,13 @@
 ﻿using System;
-using System.CodeDom;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
 
 namespace Shawn.Utils.Wpf.Image
 {
     public class SystemIconHelper
     {
-        #region SHFILEINFO
-
-        #region SHGetFileInfo
-
         [Flags]
         public enum ShellGetFileInfoFlags : uint
         {
@@ -44,25 +38,6 @@ namespace Shawn.Utils.Wpf.Image
             UseFileAttributes = 0x10
         }
 
-        public const uint FILE_ATTRIBUTE_DIRECTORY = 0x00000010;
-
-        //Struct used by SHGetFileInfo function
-        [StructLayout(LayoutKind.Sequential)]
-        protected struct SHFILEINFO
-        {
-            public IntPtr hIcon;
-            public int iIcon;
-            public uint dwAttributes;
-
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
-            public string szDisplayName;
-
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)]
-            public string szTypeName;
-        };
-
-
-        //Struct used by SHGetFileInfo function
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         protected struct SHFILEINFOW
         {
@@ -77,25 +52,8 @@ namespace Shawn.Utils.Wpf.Image
             public string szTypeName;
         };
 
-        //Import SHGetFileInfo function
-        [DllImport("shell32.dll")]
-        protected static extern IntPtr SHGetFileInfo(string pszPath, uint dwFileAttributes, ref SHFILEINFO psfi, uint cbSizeFileInfo, ShellGetFileInfoFlags uFlags);
         [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
         protected static extern IntPtr SHGetFileInfoW(string pszPath, uint dwFileAttributes, ref SHFILEINFOW psfi, uint cbSizeFileInfo, ShellGetFileInfoFlags uFlags);
-        [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-        protected static extern IntPtr SHGetFileInfoW(IntPtr pidl, uint dwFileAttributes, ref SHFILEINFOW psfi, uint cbSizeFileInfo, ShellGetFileInfoFlags uFlags);
-        #endregion
-
-        private static bool IsDirPath(string path)
-        {
-            if (path.EndsWith("/") || path.EndsWith("\\"))
-                return true;
-            if (Directory.Exists(path))
-                return true;
-            //if (File.Exists(path))
-            //    return false;
-            return false;
-        }
 
         /// <summary>
         /// 获得文件或文件夹图标
@@ -116,50 +74,22 @@ namespace Shawn.Utils.Wpf.Image
                 return GetFileIcon(path);
             }
 
-            var tmpPath = Path.Combine(Path.GetTempPath(), DateTime.Now.Millisecond.ToString());
-            try
-            {
-                if (isDir == true)
-                {
-                    if (Directory.Exists(tmpPath) == false)
-                        Directory.CreateDirectory(tmpPath);
-                }
-                else if (isDir == null || isFile == true)
-                {
-                    if (path == ".*")
-                        path = "";
-                    if (path.StartsWith("."))
-                        tmpPath = tmpPath + path;
-                    if (Directory.Exists(tmpPath))
-                    {
-                        Directory.Delete(tmpPath, true);
-                    }
-                    if (File.Exists(tmpPath) == false)
-                    {
-                        File.WriteAllText(tmpPath, "");
-                    }
-                }
-                return GetThumbnailFromShell(tmpPath);
-            }
-            finally
-            {
-                if (Directory.Exists(tmpPath))
-                {
-                    Directory.Delete(tmpPath, true);
-                }
-                else if (File.Exists(tmpPath))
-                {
-                    File.Delete(tmpPath);
-                }
-            }
+            // A remote item only needs an association lookup. Never create a local
+            // file or folder for a remote name or extension.
+            var folder = isDir == true;
+            var extension = path == ".*" ? "" : Path.GetExtension(path);
+            return ReadShellIcon(folder ? "folder" : "file" + extension,
+                ShellGetFileInfoFlags.SmallIcon | ShellGetFileInfoFlags.UseFileAttributes,
+                folder ? FileAttributes.Directory : FileAttributes.Normal);
         }
+
         public static BitmapSource? GetFileIcon(string path)
         {
             if (File.Exists(path))
             {
-                var icon = System.Drawing.Icon.ExtractAssociatedIcon(path);
-                var bmp = icon?.ToBitmap()?.ToBitmapImage();
-                return bmp;
+                using var icon = Icon.ExtractAssociatedIcon(path);
+                using var bitmap = icon?.ToBitmap();
+                return bitmap?.ToBitmapImage();
             }
             return null;
         }
@@ -168,49 +98,31 @@ namespace Shawn.Utils.Wpf.Image
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool DestroyIcon(IntPtr hIcon);
 
-
         public static BitmapImage? GetThumbnailFromShell(string path, ShellGetFileInfoFlags icon = ShellGetFileInfoFlags.SmallIcon)
+            => ReadShellIcon(path, icon, 0);
+
+        private static BitmapImage? ReadShellIcon(string path, ShellGetFileInfoFlags flags, FileAttributes attributes)
         {
+            var shinfo = new SHFILEINFOW();
             try
             {
-                var shinfo = new SHFILEINFOW();
-                // get the file info from the windows api
-                SHGetFileInfoW(path, 0, ref shinfo, (uint)Marshal.SizeOf(shinfo), ShellGetFileInfoFlags.Icon | icon);
-                // save it into a bitmap
-                var thumbnail = ((Icon)Icon.FromHandle(shinfo.hIcon).Clone()).ToBitmap();
-                // destroy the icon, as it isn't needed anymore
-                DestroyIcon(shinfo.hIcon);
+                if (SHGetFileInfoW(path, (uint)attributes, ref shinfo, (uint)Marshal.SizeOf(shinfo),
+                        ShellGetFileInfoFlags.Icon | flags) == IntPtr.Zero || shinfo.hIcon == IntPtr.Zero)
+                    return null;
+                using var icon = Icon.FromHandle(shinfo.hIcon);
+                using var thumbnail = icon.ToBitmap();
                 return thumbnail.ToBitmapImage();
             }
             catch (Exception e)
             {
                 SimpleLogHelper.Fatal(path, e);
+                return null;
             }
-            return null;
-        }
-
-        public static async Task<BitmapSource> GetIconAsync(string path)
-        {
-            if (Directory.Exists(path))
+            finally
             {
-                return await GetFolderIconAsync(path);
+                if (shinfo.hIcon != IntPtr.Zero)
+                    DestroyIcon(shinfo.hIcon);
             }
-            else if (File.Exists(path))
-            {
-                return await GetFileIconAsync(path);
-            }
-            throw new FileNotFoundException(path + " not found!");
         }
-        public static async Task<BitmapSource> GetFileIconAsync(string path)
-        {
-            var t = await Task.Run(() => GetFileIcon(path));
-            return t!;
-        }
-        public static async Task<BitmapSource> GetFolderIconAsync(string path)
-        {
-            var t = await Task.Run(() => GetThumbnailFromShell(path, ShellGetFileInfoFlags.LargeIcon));
-            return t!;
-        }
-        #endregion
     }
 }

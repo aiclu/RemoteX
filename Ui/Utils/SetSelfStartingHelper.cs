@@ -27,24 +27,6 @@ namespace _1RM.Utils
     public static class SetSelfStartingHelper
     {
 #if SHORTCUT_METHOD
-        public enum StartupMode
-        {
-            /// <summary>
-            /// 正常启动
-            /// </summary>
-            Normal,
-
-            /// <summary>
-            /// 高权限启动，并设置软件自启动
-            /// </summary>
-            SetSelfStart,
-
-            /// <summary>
-            /// 高权限启动，并取消软件自启动
-            /// </summary>
-            UnsetSelfStart,
-        }
-
         private static string GetStartupShortcutPath(string appName)
         {
             var startUpPath = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
