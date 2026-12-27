@@ -26,11 +26,16 @@ The build task `Deps` automates entire installation locally (except OS). More de
 
 Use the Debug configuration for local development; other configurations require release secrets.
 
-The application and its project dependencies target .NET 10. The [Dragablz fork](ThirdParty/Dragablz/README.md) builds from source as part of the desktop application.
+The application and its project dependencies target .NET 10. The .NET SDK restores packages during `dotnet build`. Both [Dragablz](ThirdParty/Dragablz/README.md) and [VariableKeywordMatcher](ThirdParty/VariableKeywordMatcher/README.md) build from source with the desktop application.
 
 Stable releases use the `net10-x64` asset names. The release workflow also uploads the .NET 10 self-contained ZIP under the old `net9-x64-self-contained.zip` suffix so older clients can find it during automatic updates.
 
-Run the RemoteX tests with `dotnet test Tests/Tests.csproj -c Debug`. Tests use isolated temporary data. The separate tab-control suite runs with `dotnet test ThirdParty/Dragablz/Dragablz.Test/Dragablz.Test.csproj -c Debug`.
+Run the RemoteX tests with `dotnet test Tests/Tests.csproj -c Debug`. Tests use isolated temporary data. Run the two upstream suites separately.
+
+```powershell
+dotnet test ThirdParty/Dragablz/Dragablz.Test/Dragablz.Test.csproj -c Debug
+dotnet test ThirdParty/VariableKeywordMatcher/tests/VariableKeywordMatcherTests.csproj -c Debug
+```
 
 ### Command line
 
