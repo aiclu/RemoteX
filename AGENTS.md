@@ -8,6 +8,7 @@ RemoteX — a WPF desktop remote-session manager & launcher (RDP / SSH / VNC / T
 
 - Build the desktop app with `dotnet build Ui\Ui.csproj -c Debug`. Open `RemoteX.sln` in Visual Studio 2026 to build from the IDE. Invoke-Build tasks are defined in `prm.build.ps1`.
 - Run `dotnet test Tests\Tests.csproj` for the MSTest suite, which references `Ui` and targets `net10.0-windows10.0.19041.0`.
+- Run `dotnet test ThirdParty\Dragablz\Dragablz.Test\Dragablz.Test.csproj -c Debug` for the separate Dragablz NUnit suite.
 
 ## Where things live
 
@@ -19,7 +20,7 @@ RemoteX — a WPF desktop remote-session manager & launcher (RDP / SSH / VNC / T
 | `Ui/Service/DataSource/` | Data-source layer: SQLite (default), MySQL, PostgreSQL via a DAO abstraction (`DAO/Dapper` and `DAO/freesql` implementations) |
 | `Shawn.Utils/` | Shared libraries (`Shawn.Utils`, `.Wpf`, `.WpfResources`) used by `Ui` |
 | `VncSharpCore/` | VNC protocol (also published as the `1Remote.VncSharpCore` NuGet package) |
-| `Dragablz/` | Forked tab-control library |
+| `ThirdParty/Dragablz/` | WPF tab-control fork and NUnit tests. Preserve the DPI-aware cross-window drag fixes described in its README. |
 | `lib/` | Checked-in RDP COM interop assemblies `AxMSTSCLib.dll` / `MSTSCLib.dll` |
 | `Installer/` | MSIX packaging for Microsoft Store |
 | `Tests/` | MSTest suite; `TestInit.cs` mocks the IoC container by replacing `IoC.GetByType` |

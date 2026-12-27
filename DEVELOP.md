@@ -26,11 +26,11 @@ The build task `Deps` automates entire installation locally (except OS). More de
 
 Use the Debug configuration for local development; other configurations require release secrets.
 
-The application and its project dependencies target .NET 10. `DragablzModernUIDemo` is an archived upstream example.
+The application and its project dependencies target .NET 10. The [Dragablz fork](ThirdParty/Dragablz/README.md) builds from source as part of the desktop application.
 
 Stable releases use the `net10-x64` asset names. The release workflow also uploads the .NET 10 self-contained ZIP under the old `net9-x64-self-contained.zip` suffix so older clients can find it during automatic updates.
 
-Run the full suite with `dotnet test Tests/Tests.csproj -c Debug`. Tests use isolated temporary data, not user profiles.
+Run the RemoteX tests with `dotnet test Tests/Tests.csproj -c Debug`. Tests use isolated temporary data. The separate tab-control suite runs with `dotnet test ThirdParty/Dragablz/Dragablz.Test/Dragablz.Test.csproj -c Debug`.
 
 ### Command line
 

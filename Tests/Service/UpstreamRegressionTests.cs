@@ -365,6 +365,7 @@ public class UpstreamRegressionTests
     {
         var source = new TabWindowView { DataContext = null };
         var destination = new TabWindowView { DataContext = null };
+        Assert.AreEqual(40d, destination.TabablzControl.InterTabController!.ReentryGrace);
         var host = new StubHost();
         host.SetParentWindow(source);
         using var item = new TabItemViewModel(host, "Dummy");

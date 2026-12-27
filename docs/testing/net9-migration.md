@@ -2,6 +2,8 @@
 
 2026-09-24，RemoteX 版本仍为 1.0.16。本轮仅本地修改，不提交、推送或发布。
 
+> 以下是当时的迁移记录。当前项目使用 .NET 10，Dragablz 已移至 [ThirdParty/Dragablz](../../ThirdParty/Dragablz/README.md)，两个示例已移除。现行构建与测试命令见[开发指南](../../DEVELOP.md)。
+
 ## 支持范围
 
 - 主程序、完整测试和 SDK 风格 Dragablz 示例/测试：`net9.0-windows10.0.19041.0`。
