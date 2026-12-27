@@ -18,10 +18,10 @@ RemoteX — a WPF desktop remote-session manager & launcher (RDP / SSH / VNC / T
 | `Ui/` | Main WPF app. `Model/` protocol models, `View/` view+viewmodel pairs, `Service/` application services, `Utils/` helpers (incl. `mRemoteNG/` and `PRemoteM/` import, `RdpFile/`), `Controls/` custom controls, `Resources/` themes / icons / language CSVs |
 | `Ui/View/Host/` | Session hosts: `ProtocolHosts/` (RDP `AxMsRdpClient10Host`, `VncHost`, `FileTransmitHost`, `IntegrateHost`), `TabWindowView`, `FullScreenWindowView` |
 | `Ui/Service/` | `ConfigurationService`, `DataSourceService`, `SessionControlService*` (session lifecycle), `LauncherService`, `ThemeService`, `LanguageService`, `TaskTrayService`, `KeywordMatchService` |
-| `Ui/Service/DataSource/` | SQLite (default), MySQL and PostgreSQL use `DAO/Dapper/`. The `.csexp` files in `DAO/freesql/` are excluded from compilation. |
-| `Shawn.Utils/` | Shared libraries (`Shawn.Utils`, `.Wpf`, `.WpfResources`) used by `Ui` |
+| `Ui/Service/DataSource/` | SQLite (default), MySQL and PostgreSQL use `DAO/Dapper/`. SQLite uses `DapperDatabaseFree`. |
 | `ssh-rust/` | Native `ssh_rust.dll` with SSH, SFTP, FTP and VNC support. The VNC host calls `src/vnc.rs` through `Ui/Service/RustVnc/` and the exports in `src/lib.rs`. |
 | `ThirdParty/Dragablz/` | WPF tab-control fork and NUnit tests. Preserve the DPI-aware cross-window drag fixes described in its README. |
+| `ThirdParty/Shawn.Utils/` | Shared .NET helpers, WPF controls and resources. Preserve assembly names, resource paths and the local fixes documented in its README. |
 | `ThirdParty/VariableKeywordMatcher/` | Keyword matching library in `src/` and upstream tests in `tests/`. Keep the Japanese Romaji plugin and its dictionary in the test project only. |
 | `lib/` | Checked-in RDP COM interop assemblies `AxMSTSCLib.dll` / `MSTSCLib.dll` |
 | `Installer/` | MSIX packaging for Microsoft Store |

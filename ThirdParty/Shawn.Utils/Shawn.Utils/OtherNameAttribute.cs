@@ -15,13 +15,6 @@ namespace Shawn.Utils
 
     public static class OtherNameAttributeExtensions
     {
-        //public string GetName<T>(PropertyInfo p)
-        //{
-        //    var t = typeof(T);
-        //    p.GetCustomAttributes(typeof(OtherNameAttribute), false)
-        //    return null;
-        //}
-
         public static string Replace<T>(T obj, string template) where T : class
         {
             var t = obj.GetType();

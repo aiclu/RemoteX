@@ -36,7 +36,7 @@ The desktop build copies `ssh-rust/target/debug/ssh_rust.dll` when present. Repe
 
 Use the Debug configuration for local development. Other configurations require release secrets.
 
-The application and its project dependencies target .NET 10. The .NET SDK restores packages during `dotnet build`. Both [Dragablz](ThirdParty/Dragablz/README.md) and [VariableKeywordMatcher](ThirdParty/VariableKeywordMatcher/README.md) build from source with the desktop application.
+The application and its project dependencies target .NET 10. The .NET SDK restores packages during `dotnet build`. [Dragablz](ThirdParty/Dragablz/README.md), [Shawn.Utils](ThirdParty/Shawn.Utils/README.md) and [VariableKeywordMatcher](ThirdParty/VariableKeywordMatcher/README.md) build from source with the desktop application.
 
 Stable releases use the `net10-x64` asset names. The release workflow also uploads the .NET 10 self-contained ZIP under the old `net9-x64-self-contained.zip` suffix so older clients can find it during automatic updates.
 

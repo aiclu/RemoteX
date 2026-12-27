@@ -132,13 +132,6 @@ namespace Shawn.Utils.Wpf.FileSystem
                         Marshal.FreeCoTaskMem(topFolderNamePtr);
                     }
 
-                    // out of range
-                    //if (HRESULT.S_OK == pShellItem.GetDisplayName(SIGDN.SIGDN_FILESYSPATH, out var topFolderPathPtr))
-                    //{
-                    //    topFolderPath = Marshal.PtrToStringUni(topFolderPathPtr) ?? string.Empty;
-                    //    Marshal.FreeCoTaskMem(topFolderPathPtr);
-                    //}
-
                     if (string.IsNullOrEmpty(topFolderName) == false)
                     {
                         var ret = new FolderInfo(topFolderName);
@@ -174,54 +167,5 @@ namespace Shawn.Utils.Wpf.FileSystem
 
             return null;
         }
-
-
-        //public static void Test()
-        //{
-        //    HRESULT hr = HRESULT.E_FAIL;
-        //    IntPtr pidlFull = IntPtr.Zero;
-        //    uint rgflnOut = 0;
-        //    //string sPath = "shell:::{679f85cb-0220-4080-b29b-5540cc05aab6}"; // quick access
-        //    string sPath = "shell:::{3936E9E4-D92C-4EEE-A85A-BC16D5EA0819}"; // frequent folder win10
-        //    hr = SHILCreateFromPath(sPath, out pidlFull, ref rgflnOut);
-        //    if (hr == HRESULT.S_OK)
-        //    {
-        //        IntPtr pszName = IntPtr.Zero;
-        //        IShellItem pShellItem;
-        //        hr = SHCreateItemFromIDList(pidlFull, typeof(IShellItem).GUID, out pShellItem);
-        //        if (hr == HRESULT.S_OK)
-        //        {
-        //            hr = pShellItem.GetDisplayName(SIGDN.SIGDN_NORMALDISPLAY, out pszName);
-        //            if (hr == HRESULT.S_OK)
-        //            {
-        //                string sDisplayName = Marshal.PtrToStringUni(pszName);
-        //                Console.WriteLine(string.Format("Folder Name : {0}", sDisplayName));
-        //                Marshal.FreeCoTaskMem(pszName);
-        //            }
-        //            IEnumShellItems pEnumShellItems = null;
-        //            IntPtr pEnum;
-        //            Guid BHID_EnumItems = new Guid("94f60519-2850-4924-aa5a-d15e84868039");
-        //            hr = pShellItem.BindToHandler(IntPtr.Zero, BHID_EnumItems, typeof(IEnumShellItems).GUID, out pEnum);
-        //            if (hr == HRESULT.S_OK)
-        //            {
-        //                pEnumShellItems = Marshal.GetObjectForIUnknown(pEnum) as IEnumShellItems;
-        //                IShellItem psi = null;
-        //                uint nFetched = 0;
-        //                while (HRESULT.S_OK == pEnumShellItems.Next(1, out psi, out nFetched) && nFetched == 1)
-        //                {
-        //                    pszName = IntPtr.Zero;
-        //                    hr = psi.GetDisplayName(SIGDN.SIGDN_NORMALDISPLAY, out pszName);
-        //                    hr = psi.GetDisplayName(SIGDN.SIGDN_FILESYSPATH, out pszName);
-        //                    if (hr == HRESULT.S_OK)
-        //                    {
-        //                        string sDisplayName = Marshal.PtrToStringUni(pszName);
-        //                        Console.WriteLine(string.Format("\tItem Name : {0}", sDisplayName));
-        //                        Marshal.FreeCoTaskMem(pszName);
-        //                    }
-        //                }
-        //            }
-        //        }
-        //    }
-        //}
     }
 }

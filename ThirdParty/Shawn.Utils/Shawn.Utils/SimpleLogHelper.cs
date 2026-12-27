@@ -41,32 +41,6 @@ namespace Shawn.Utils
             }
         }
 
-        //public static string DebugFileName
-        //{
-        //    get => _simpleLogHelper.DebugFileName;
-        //    set => _simpleLogHelper.DebugFileName = value;
-        //}
-        //public static string InfoFileName
-        //{
-        //    get => _simpleLogHelper.InfoFileName;
-        //    set => _simpleLogHelper.InfoFileName = value;
-        //}
-        //public static string WarningFileName
-        //{
-        //    get => _simpleLogHelper.WarningFileName;
-        //    set => _simpleLogHelper.WarningFileName = value;
-        //}
-        //public static string ErrorFileName
-        //{
-        //    get => _simpleLogHelper.ErrorFileName;
-        //    set => _simpleLogHelper.ErrorFileName = value;
-        //}
-        //public static string FatalFileName
-        //{
-        //    get => _simpleLogHelper.FatalFileName;
-        //    set => _simpleLogHelper.FatalFileName = value;
-        //}
-
         public static EnumLogLevel PrintLogLevel
         {
             get => _simpleLogHelper.PrintLogLevel;
@@ -362,18 +336,6 @@ namespace Shawn.Utils
             string levelString = enumLogLevel.ToString();
             if (type == SimpleLogHelper.EnumLogFileType.MarkDown)
                 levelString = $"`{levelString}`";
-            //if (type == SimpleLogHelper.EnumLogFileType.MarkDown)
-            //{
-            //    levelString = enumLogLevel switch
-            //    {
-            //        SimpleLogHelper.EnumLogLevel.Debug => $"<font color=Green>{enumLogLevel}</font>",
-            //        SimpleLogHelper.EnumLogLevel.Info => $"<font color=Blue>{enumLogLevel}</font>",
-            //        SimpleLogHelper.EnumLogLevel.Warning => $"<font color=Yellow>{enumLogLevel}</font>",
-            //        SimpleLogHelper.EnumLogLevel.Error => $"*<font color=Red>{enumLogLevel}</font>*",
-            //        SimpleLogHelper.EnumLogLevel.Fatal => $"<u>**<font color=Red>{enumLogLevel}</font>**</u>",
-            //        _ => throw new ArgumentOutOfRangeException(nameof(enumLogLevel), enumLogLevel, null)
-            //    };
-            //}
             return levelString;
         }
 

@@ -189,24 +189,6 @@ namespace Shawn.Utils.Wpf.Image
             return null;
         }
 
-
-        //public static BitmapSource? GetFolderIcon(IntPtr ptr)
-        //{
-        //    try
-        //    {
-        //        var shinfo = new SHFILEINFOW();
-        //        SHGetFileInfoW(ptr, 0, ref shinfo, (uint)Marshal.SizeOf(shinfo), ShellGetFileInfoFlags.Icon | ShellGetFileInfoFlags.LargeIcon);
-        //        using var i = System.Drawing.Icon.FromHandle(shinfo.hIcon);
-        //        return i.ToBitmap().ToBitmapSource();
-        //    }
-        //    catch
-        //    {
-        //    }
-        //    return null;
-        //}
-
-
-
         public static async Task<BitmapSource> GetIconAsync(string path)
         {
             if (Directory.Exists(path))
@@ -230,62 +212,5 @@ namespace Shawn.Utils.Wpf.Image
             return t!;
         }
         #endregion
-
-        #region Microsoft.WindowsAPICodePack.Shell
-
-        //public static BitmapSource GetIcon(string path)
-        //{
-        //    if (Directory.Exists(path))
-        //    {
-        //        return GetFolderIcon(path);
-        //    }
-        //    else if (File.Exists(path))
-        //    {
-        //        return GetFileIcon(path);
-        //    }
-        //    return null;
-        //}
-        //public static BitmapSource GetFileIcon(string path)
-        //{
-        //    var shellFile = ShellFile.FromFilePath(path);
-        //    return shellFile.Thumbnail.LargeBitmapSource;
-        //}
-        //public static BitmapSource GetFolderIcon(string path)
-        //{
-        //    //var shellFile = ShellFile.FromParsingName(path);
-        //    //return shellFile.Thumbnail.LargeBitmapSource;
-
-        //    var shellFile = ShellFile.FromParsingName(path);
-        //    var icon = shellFile.Thumbnail.LargeBitmap;
-        //    icon.MakeTransparent(System.Drawing.Color.Black);
-        //    return icon.ToBitmapSource();
-        //}
-
-
-
-        //public static async Task<BitmapSource> GetIconAsync(string path)
-        //{
-        //    if (Directory.Exists(path))
-        //    {
-        //        return await GetFolderIconAsync(path);
-        //    }
-        //    else if (File.Exists(path))
-        //    {
-        //        return await GetFileIconAsync(path);
-        //    }
-        //    return null;
-        //}
-        //public static async Task<BitmapSource> GetFileIconAsync(string path)
-        //{
-        //    var t = await Task.Run(() => GetFileIcon(path));
-        //    return t;
-        //}
-        //public static async Task<BitmapSource> GetFolderIconAsync(string path)
-        //{
-        //    var t = await Task.Run(() => GetFolderIcon(path));
-        //    return t;
-        //} 
-        #endregion
-
     }
 }

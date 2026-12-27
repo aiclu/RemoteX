@@ -27,25 +27,6 @@ namespace Shawn.Utils.Wpf.FileSystem
         }
     }
 
-    //public interface IFileWatcherFactory
-    //{
-    //    FileWatcher Create(FileWatcherMode mode, string directory, TimeSpan existenceCheckingInterval, string filter = "*.*");
-    //}
-
-    //public class FileWatcherFactory : IFileWatcherFactory
-    //{
-
-    //    public FileWatcherFactory(IFilesystemProvider filesystem)
-    //    {
-    //        this.filesystem = filesystem;
-    //    }
-
-    //    public FileWatcher Create(FileWatcherMode mode, string directory, TimeSpan existenceCheckingInterval, string filter = "*.*")
-    //    {
-    //        return new(filesystem, mode, directory, existenceCheckingInterval, filter);
-    //    }
-    //}
-
     public class FileWatcher : IDisposable
     {
         private static readonly SimpleLogHelperObject Logger = SimpleLogHelper.StaticInstance;
@@ -223,14 +204,6 @@ namespace Shawn.Utils.Wpf.FileSystem
 
         private void RecordPathChange(string path, bool pathExists)
         {
-            //// First, we need to convert to a long path, just in case anyone's using the short path
-            //// We can't do this if we don't expect the file to exist any more...
-            //// There's also a chance that the file no longer exists. Catch that exception.
-            //// If a short path is renamed or deleted, then we do our best with it in a bit, by removing the short bits
-            //// If short path segments are used in the base directory path in this case, tough.
-            //if (pathExists && path.Contains("~"))
-            //    path = GetLongPathName(path);
-
             // https://msdn.microsoft.com/en-us/library/dd465121.aspx
             if (!path.StartsWith(Directory, StringComparison.OrdinalIgnoreCase))
             {
@@ -240,8 +213,7 @@ namespace Shawn.Utils.Wpf.FileSystem
 
             var subPath = path.Substring(Directory.Length);
 
-            // If it contains a tilde, then it's a short path that squeezed through GetLongPath above
-            // (e.g. because it was a deletion), then strip it back to the first component without an ~
+            // Report the parent directory when a short path cannot be resolved.
             subPath = StripShortPathSegments(subPath);
 
             OnPathChanged(subPath, pathExists);
@@ -251,19 +223,6 @@ namespace Shawn.Utils.Wpf.FileSystem
         {
             PathChanged?.Invoke(this, new PathChangedEventArgs(Directory, path, pathExists));
         }
-
-        //private string GetLongPathName(string path)
-        //{
-        //    try
-        //    {
-        //        path = PathEx.GetLongPathName(path);
-        //    }
-        //    catch (FileNotFoundException)
-        //    {
-        //        logger.Warning($"Path {path} changed, but it doesn't exist any more");
-        //    }
-        //    return path;
-        //}
 
         private string StripShortPathSegments(string path)
         {

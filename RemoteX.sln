@@ -14,9 +14,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shawn.Utils", "Shawn.Utils", "{55E9247C-A0FD-44DC-A7C4-E1AFF04A3F49}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Shawn.Utils", "Shawn.Utils\Shawn.Utils\Shawn.Utils.csproj", "{D50C87E7-EC1E-4968-899C-26A5543AE4CB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Shawn.Utils", "ThirdParty\Shawn.Utils\Shawn.Utils\Shawn.Utils.csproj", "{D50C87E7-EC1E-4968-899C-26A5543AE4CB}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Shawn.Utils.Wpf", "Shawn.Utils\Shawn.Utils.Wpf\Shawn.Utils.Wpf.csproj", "{0CF000C2-D65D-4CB2-84FC-3687FC3A990B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Shawn.Utils.Wpf", "ThirdParty\Shawn.Utils\Shawn.Utils.Wpf\Shawn.Utils.Wpf.csproj", "{0CF000C2-D65D-4CB2-84FC-3687FC3A990B}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "lib", "lib", "{578B7968-F6DF-4A2E-8D1B-C74726C54413}"
 	ProjectSection(SolutionItems) = preProject
@@ -24,7 +24,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "lib", "lib", "{578B7968-F6D
 		lib\MSTSCLib.dll = lib\MSTSCLib.dll
 	EndProjectSection
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Shawn.Utils.WpfResources", "Shawn.Utils\Shawn.Utils.WpfResources\Shawn.Utils.WpfResources.csproj", "{EFCF9D57-12F3-4860-B902-7361BE62272C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Shawn.Utils.WpfResources", "ThirdParty\Shawn.Utils\Shawn.Utils.WpfResources\Shawn.Utils.WpfResources.csproj", "{EFCF9D57-12F3-4860-B902-7361BE62272C}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Ui", "Ui\Ui.csproj", "{800C1D39-9E9D-4273-B6E4-E9BD8F2B7D04}"
 EndProject
@@ -233,6 +233,7 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{55E9247C-A0FD-44DC-A7C4-E1AFF04A3F49} = {369A3DE5-1EC6-4788-9707-772BA8471D9D}
 		{1BA79605-1EAB-4C1B-84FA-978031F9C646} = {369A3DE5-1EC6-4788-9707-772BA8471D9D}
 		{B753E2C1-F736-4518-8CB0-C68C6557A376} = {369A3DE5-1EC6-4788-9707-772BA8471D9D}
 		{D50C87E7-EC1E-4968-899C-26A5543AE4CB} = {55E9247C-A0FD-44DC-A7C4-E1AFF04A3F49}

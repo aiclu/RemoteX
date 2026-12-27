@@ -6,6 +6,8 @@
   <PackageReference Include="MSTest.TestFramework" Version="3.6.4"/>
   <ProjectReference Include="../../Ui/Ui.csproj"/>
   <Compile Include="../../Tests/WpfTestHost.cs" Link="WpfTestHost.cs"/>
+  <Compile Include="../FluentPreview/SessionHeaderFixture.cs" Link="Fixtures/SessionHeaderFixture.cs"/>
+  <Compile Include="../../Tests/ViewModel/ShawnUtilsIntegrationTests.cs" Link="ShawnUtilsIntegrationTests.cs"/>
   <Compile Include="../../Tests/ViewModel/FluentPageTests.cs" Link="FluentPageTests.cs"/>
   <Compile Include="../../Tests/ViewModel/FluentMenuTests.cs" Link="FluentMenuTests.cs"/>
   <Compile Include="../../Tests/ViewModel/FluentLauncherMetricsTests.cs" Link="FluentLauncherMetricsTests.cs"/>
