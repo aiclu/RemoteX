@@ -341,8 +341,7 @@ ASALocalRun/
 # CodeBuddy IDE workspace data
 .codebuddy/
 
-# VncSharpCore is consumed via the 1Remote.VncSharpCore NuGet package;
-# the submodule source tree is intentionally not tracked anymore.
+# Ignore local checkouts left over from the former VNC submodule.
 VncSharpCore/
 
 # BeatPulse healthcheck temp database

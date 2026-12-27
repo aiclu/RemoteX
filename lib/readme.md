@@ -1,5 +1,11 @@
-## How to create MSTSCLib.dll and AxMSTSCLib.dll
+## Remote Desktop interop assemblies
 
-You will need to .NET SDK to create the AxMSTSCLib.dll DLL. To create it you'll need to run aximp from the SDK on mstscax.dll. %<SDK dir>%\aximp.exe %windir%\system32\mstscax.dll. Those DLLs will need to be referenced by the project to get the Interop DLLs created. You will also need to compress the DLLs with Deflate and name them AxInterop.MSTSCLib.dll.bin and Interop.MSTSCLib.dll.bin
+[Ui.csproj](../Ui/Ui.csproj) references the checked-in `MSTSCLib.dll` and
+`AxMSTSCLib.dll` directly. A normal build uses these files as they are.
 
-> just run BuildAxMSTSCLib.ps1
+For a deliberate interop update, [BuildAxMSTSCLib.ps1](BuildAxMSTSCLib.ps1)
+uses `aximp.exe`, `ildasm.exe` and `ilasm.exe` to generate candidate assemblies
+from the installed Windows Remote Desktop control and patch the `SendKeys`
+array parameters. Run it from a clean working directory. It recreates the
+`AxMSTSCLibOutput/x86` and `AxMSTSCLibOutput/x64` subdirectories there.
+Review the generated pair and test RDP input before replacing either DLL.

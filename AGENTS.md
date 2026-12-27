@@ -15,12 +15,12 @@ RemoteX — a WPF desktop remote-session manager & launcher (RDP / SSH / VNC / T
 
 | Path | Role |
 |---|---|
-| `Ui/` | Main WPF app. `Model/` protocol models, `View/` view+viewmodel pairs, `Service/` application services, `Utils/` helpers (incl. `mRemoteNG/` import, `PuTTY/`, `RdpFile/`), `Controls/` custom controls, `Resources/` themes / icons / language CSVs |
+| `Ui/` | Main WPF app. `Model/` protocol models, `View/` view+viewmodel pairs, `Service/` application services, `Utils/` helpers (incl. `mRemoteNG/` and `PRemoteM/` import, `RdpFile/`), `Controls/` custom controls, `Resources/` themes / icons / language CSVs |
 | `Ui/View/Host/` | Session hosts: `ProtocolHosts/` (RDP `AxMsRdpClient10Host`, `VncHost`, `FileTransmitHost`, `IntegrateHost`), `TabWindowView`, `FullScreenWindowView` |
 | `Ui/Service/` | `ConfigurationService`, `DataSourceService`, `SessionControlService*` (session lifecycle), `LauncherService`, `ThemeService`, `LanguageService`, `TaskTrayService`, `KeywordMatchService` |
-| `Ui/Service/DataSource/` | Data-source layer: SQLite (default), MySQL, PostgreSQL via a DAO abstraction (`DAO/Dapper` and `DAO/freesql` implementations) |
+| `Ui/Service/DataSource/` | SQLite (default), MySQL and PostgreSQL use `DAO/Dapper/`. The `.csexp` files in `DAO/freesql/` are excluded from compilation. |
 | `Shawn.Utils/` | Shared libraries (`Shawn.Utils`, `.Wpf`, `.WpfResources`) used by `Ui` |
-| `VncSharpCore/` | VNC protocol (also published as the `1Remote.VncSharpCore` NuGet package) |
+| `ssh-rust/` | Native `ssh_rust.dll` with SSH, SFTP, FTP and VNC support. The VNC host calls `src/vnc.rs` through `Ui/Service/RustVnc/` and the exports in `src/lib.rs`. |
 | `ThirdParty/Dragablz/` | WPF tab-control fork and NUnit tests. Preserve the DPI-aware cross-window drag fixes described in its README. |
 | `ThirdParty/VariableKeywordMatcher/` | Keyword matching library in `src/` and upstream tests in `tests/`. Keep the Japanese Romaji plugin and its dictionary in the test project only. |
 | `lib/` | Checked-in RDP COM interop assemblies `AxMSTSCLib.dll` / `MSTSCLib.dll` |

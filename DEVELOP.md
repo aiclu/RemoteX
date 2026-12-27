@@ -11,20 +11,30 @@ It assumes no local tools and empty Windows 10 OS.
     - .NET desktop development
     - .NET 10 SDK
     - Windows 10 SDK 10.0.19041.0
+3. Rust with Cargo for the Windows MSVC target and the Visual Studio C++ x64 build tools for `ssh_rust.dll`.
 
-The build task `Deps` automates entire installation locally (except OS). More details on running tasks are given bellow.
-
+The `Deps` task installs the desktop development tools. Install the Rust toolchain and C++ workload separately.
 
 ## Build
 
 ### Manual
 
-1. Clone repository
-2. Open the solution in Visual Studio 2026
-3. [Restore all NuGet packages](https://docs.microsoft.com/en-us/nuget/consume-packages/package-restore#restore-packages-manually-using-visual-studio)
-4. Build
+Clone the repository normally. RemoteX has no Git submodules. For a fresh Debug build, run these commands in PowerShell from the repository root.
 
-Use the Debug configuration for local development; other configurations require release secrets.
+```powershell
+Push-Location ssh-rust
+try {
+    .\build-msvc.cmd
+    if ($LASTEXITCODE) { throw "Rust build failed" }
+} finally {
+    Pop-Location
+}
+dotnet build Ui/Ui.csproj -c Debug
+```
+
+The desktop build copies `ssh-rust/target/debug/ssh_rust.dll` when present. Repeat the native build after changing Rust code. You can also build the desktop app in Visual Studio 2026 using `RemoteX.sln` after building the native library.
+
+Use the Debug configuration for local development. Other configurations require release secrets.
 
 The application and its project dependencies target .NET 10. The .NET SDK restores packages during `dotnet build`. Both [Dragablz](ThirdParty/Dragablz/README.md) and [VariableKeywordMatcher](ThirdParty/VariableKeywordMatcher/README.md) build from source with the desktop application.
 
