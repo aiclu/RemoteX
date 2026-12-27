@@ -39,8 +39,6 @@
 
     <PropertyGroup>
         <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
-        <!-- RUST_SSH gates the Rust-backed SSH terminal. -->
-        <DefineConstants>$(DefineConstants);RUST_SSH</DefineConstants>
     </PropertyGroup>
 
 
@@ -65,15 +63,6 @@
         <Description>RemoteX is a modern personal remote session manager and launcher.</Description>
         <Copyright>1remote.github.io</Copyright>
     </PropertyGroup>
-
-    <!--<ItemGroup>
-		<None Update="x64\SQLite.Interop.dll">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-		<None Update="x86\SQLite.Interop.dll">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-	</ItemGroup>-->
 
     <PropertyGroup>
         <DefineConstants>$(DefineConstants);TRACE;</DefineConstants>
@@ -100,11 +89,6 @@
         <None Remove="LOGO_D.ico" />
         <None Remove="Resources\dummy.wav" />
         <None Remove="Resources\Image\Logo\logo32.png" />
-        <None Remove="Resources\Theme\Default.xaml.exclude" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <Resource Include="Resources\Icons\000_OS\001_Debian.png" />
     </ItemGroup>
 
     <ItemGroup>
@@ -185,6 +169,7 @@
         <Resource Include="Resources\Icons\000_OS\000_Win8_1.png" />
         <Resource Include="Resources\Icons\000_OS\001_Arch.png" />
         <Resource Include="Resources\Icons\000_OS\001_Centos.png" />
+        <Resource Include="Resources\Icons\000_OS\001_Debian.png" CompactIcon="true" />
         <Resource Include="Resources\Icons\000_OS\001_Linux.png" />
         <Resource Include="Resources\Icons\000_OS\001_RaspberryPi.png" />
         <Resource Include="Resources\Icons\000_OS\001_RedHat.png" />
@@ -202,7 +187,7 @@
         <Resource Include="Resources\Icons\001_APP\011_GitHub2.png" />
         <Resource Include="Resources\Icons\001_APP\011_Gogs.png" />
         <Resource Include="Resources\Icons\001_APP\011_Nginx.png" />
-        <Resource Include="Resources\Icons\001_APP\011_NoMachine.png" />
+        <Resource Include="Resources\Icons\001_APP\011_NoMachine.png" CompactIcon="true" />
         <Resource Include="Resources\Icons\001_APP\011_Wordpress.png" />
         <Resource Include="Resources\Icons\20210106\20210106_001.png" />
         <Resource Include="Resources\Icons\20210106\20210106_002.png" />
@@ -315,6 +300,25 @@
         <Resource Include="View\Guidance\Resources\demo.png" />
         <Resource Include="View\Guidance\Resources\launcher_main1.png" />
     </ItemGroup>
+
+    <!-- Keep the original PNGs and pack URIs. Only substitute the smaller copies when WPF embeds them. -->
+    <ItemGroup>
+        <_CompactIcon Include="@(Resource->WithMetadataValue('CompactIcon', 'true'))">
+            <Link>%(Identity)</Link>
+        </_CompactIcon>
+        <UpToDateCheckInput Include="Resources\Icons\CompactIcons.ps1" />
+    </ItemGroup>
+    <Target Name="CompactServerIcons" BeforeTargets="FileClassification"
+            Condition="'$(OS)' == 'Windows_NT' And '$(IsTemporaryTargetAssemblyProject)' != 'true'"
+            Inputs="@(_CompactIcon);Resources\Icons\CompactIcons.ps1;$(MSBuildProjectFullPath)"
+            Outputs="@(_CompactIcon->'$(IntermediateOutputPath)%(Identity)')">
+        <Exec Command="powershell.exe -NoProfile -NonInteractive -File Resources\Icons\CompactIcons.ps1 -OutputRoot &quot;$(IntermediateOutputPath).&quot; @(_CompactIcon->'&quot;%(Identity)&quot;', ' ')" />
+        <ItemGroup>
+            <Resource Remove="@(_CompactIcon)" />
+            <Resource Include="@(_CompactIcon->'$(IntermediateOutputPath)%(Identity)')" />
+            <FileWrites Include="@(_CompactIcon->'$(IntermediateOutputPath)%(Identity)')" />
+        </ItemGroup>
+    </Target>
 
     <ItemGroup>
         <Compile Update="View\MainWindowView.xaml.cs">

@@ -149,11 +149,7 @@ namespace _1RM.Service.DataSource.DAO
 
         public abstract Result TableExists(string tableName);
 
-        //public abstract ResultSelect GetServer(int id);
-
         public abstract ResultSelects<ProtocolBase> GetServers();
-
-        //public abstract ResultLong GetServerCount();
 
         /// <summary>
         /// insert and return id
@@ -191,7 +187,6 @@ namespace _1RM.Service.DataSource.DAO
         /// <param name="relatedProtocols">the protocols used this credential, will update the credential in these protocols</param>
         /// <returns></returns>
         public abstract Result UpdateCredential(Credential credential, List<ProtocolBaseWithAddressPortUserPwd>? relatedProtocols = null);
-        //public abstract Result UpdateCredential(IEnumerable<Credential> credentials);
 
         public abstract Result DeleteCredential(IEnumerable<string> names, List<ProtocolBaseWithAddressPortUserPwd>? relatedProtocols = null);
 
@@ -236,7 +231,6 @@ namespace _1RM.Service.DataSource.DAO
     {
         public static string GetSqliteConnectionString(string dbPath)
         {
-            //return $"Data Source={dbPath}; Pooling=true;Min Pool Size=1";
             // SQLite requires UNC paths to be specified as file URIs with four slashes
             // See: https://www.sqlite.org/uri.html
             var dataSource = dbPath;
@@ -278,34 +272,6 @@ namespace _1RM.Service.DataSource.DAO
             return csb.ConnectionString;
         }
 
-        //private static string? TryGetConfig(this IDatabase iDatabase, string key)
-        //{
-        //    try
-        //    {
-        //        var val = iDatabase.GetConfig(key) ?? "";
-        //        return val;
-        //    }
-        //    catch (Exception e)
-        //    {
-        //        SimpleLogHelper.Error(e);
-        //        return null;
-        //    }
-        //}
-
-        //private static bool TrySetConfig(this IDatabase iDatabase, string key, string value)
-        //{
-        //    try
-        //    {
-        //        iDatabase.SetConfig(key, value ?? "");
-        //        return true;
-        //    }
-        //    catch (Exception e)
-        //    {
-        //        SimpleLogHelper.Error(e);
-        //        return false;
-        //    }
-        //}
-
         public static bool CheckWritable(this IDatabase iDatabase)
         {
             try
@@ -320,10 +286,5 @@ namespace _1RM.Service.DataSource.DAO
                 return false;
             }
         }
-
-        //public static bool CheckReadable(this IDatabase iDatabase)
-        //{
-        //    return iDatabase.GetConfig("EncryptionTest").IsSuccess;
-        //}
     }
 }

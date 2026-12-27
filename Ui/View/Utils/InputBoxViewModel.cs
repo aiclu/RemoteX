@@ -75,25 +75,6 @@ namespace _1RM.View.Utils
             return true;
         }
 
-
-        //private RelayCommand? _cmdShowTabByIndex;
-        //public RelayCommand CmdShowTabByIndex
-        //{
-        //    get
-        //    {
-        //        return _cmdShowTabByIndex ??= new RelayCommand((o) =>
-        //        {
-        //            if (int.TryParse(o?.ToString() ?? "0", out int i))
-        //            {
-        //                if (i > 0 && i <= Items.Count)
-        //                {
-        //                    SelectedItem = Items[i - 1];
-        //                }
-        //            }
-        //        }, o => this.SelectedItem != null);
-        //    }
-        //}
-
         public void KeyDown(Key key = Key.None)
         {
             if (key == Key.Enter)

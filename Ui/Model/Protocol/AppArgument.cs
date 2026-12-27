@@ -114,13 +114,6 @@ public class AppArgument : NotifyPropertyChangedBase, ICloneable, IDataErrorInfo
         }
     }
 
-    //private string _defaultValue = "";
-    //public string DefaultValue
-    //{
-    //    get => _defaultValue;
-    //    set => SetAndNotifyIfChanged(ref _defaultValue, value);
-    //}
-
     private bool _addBlankAfterValue = true;
     /// <summary>
     /// argument like "sftp://%1RM_USERNAME%:%1RM_PASSWORD%@%1RM_HOSTNAME%:%1RM_PORT%" need it to be false
@@ -225,11 +218,6 @@ public class AppArgument : NotifyPropertyChangedBase, ICloneable, IDataErrorInfo
         {
             value = forDemo ? "******" : UnSafeStringEncipher.DecryptOrReturnOriginalString(Value);
         }
-
-        //if (value.IndexOf(" ", StringComparison.Ordinal) > 0)
-        //{
-        //    value = $"\"{value}\"";
-        //}
 
         value = $"{value}{(AddBlankAfterValue ? " " : "")}";
 
@@ -379,15 +367,6 @@ public class AppArgument : NotifyPropertyChangedBase, ICloneable, IDataErrorInfo
                         }
                         break;
                     }
-                    //case nameof(DefaultValue):
-                    //    {
-                    //        var t = CheckValue(DefaultValue, true, Type);
-                    //        if (t.Item1 == false)
-                    //        {
-                    //            return string.IsNullOrEmpty(t.Item2) ? "error" : t.Item2;
-                    //        }
-                    //        break;
-                    //    }
             }
             return "";
         }

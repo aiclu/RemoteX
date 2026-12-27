@@ -2,6 +2,10 @@ using System;
 using System.IO;
 using System.Reflection;
 using System.Windows.Markup;
+using _1RM.Model.Protocol;
+using _1RM.Model.ProtocolRunner;
+using _1RM.Model.ProtocolRunner.Default;
+using _1RM.Service;
 using _1RM.View.Host.ProtocolHosts;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -10,6 +14,28 @@ namespace Tests.Service;
 [TestClass]
 public class TerminalInitializationTests
 {
+    [TestMethod]
+    public void FreshProfileUsesRustTerminalsAndStillAllowsExplicitExternalSsh()
+    {
+        var previousPaths = AppPathHelper.Instance;
+        var root = TestInit.CreateDirectory();
+        try
+        {
+            AppPathHelper.Instance = new AppPathHelper(root, root);
+            var service = new ProtocolConfigurationService();
+            var ssh = new SSH();
+            Assert.IsInstanceOfType<RustSshRunner>(RunnerHelper.GetRunner(service, ssh, SSH.ProtocolName));
+            Assert.IsInstanceOfType<RustTelnetRunner>(RunnerHelper.GetRunner(service, new Telnet(), Telnet.ProtocolName));
+            Assert.IsInstanceOfType<RustSerialRunner>(RunnerHelper.GetRunner(service, new Serial(), Serial.ProtocolName));
+            Assert.IsInstanceOfType<ExternalRunner>(RunnerHelper.GetRunner(service, ssh, SSH.ProtocolName, "Windows Terminal"));
+        }
+        finally
+        {
+            AppPathHelper.Instance = previousPaths;
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     [TestMethod]
     public void MissingDllIsRecognizedThroughXamlReflectionAndTypeInitializers()
     {

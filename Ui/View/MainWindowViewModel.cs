@@ -46,8 +46,6 @@ namespace _1RM.View
     {
         public DataSourceService SourceService { get; }
         public ConfigurationService ConfigurationService { get; }
-        //public ServerListPageViewModel? ServerListViewModel { get; } = IoC.Get<ServerListPageViewModel>();
-        //public ServerTreeViewModel ServerTreeViewModel { get; } = IoC.Get<ServerTreeViewModel>();
         public SettingsPageViewModel SettingViewModel { get; } = IoC.Get<SettingsPageViewModel>();
         public AboutPageViewModel AboutViewModel { get; } = IoC.Get<AboutPageViewModel>();
         private readonly GlobalData _appData;
@@ -293,22 +291,6 @@ namespace _1RM.View
             SetSelfStartingHelper.SetSelfStartByStartupTask(Assert.APP_NAME, null);
 #endif
             OnMainWindowViewLoaded?.Invoke();
-
-            //var vm = new _1RM.View.Utils.MessageBoxPageViewModel();
-            //vm.Setup(messageBoxText: "content",
-            //    caption: "title",s
-            //    icon: MessageBoxImage.Warning,
-            //    buttons: MessageBoxButton.OK,
-            //    buttonLabels: new Dictionary<MessageBoxResult, string>()
-            //    {
-            //        {MessageBoxResult.None, IoC.Translate("OK")},
-            //        {MessageBoxResult.Yes, IoC.Translate("OK")},
-            //        {MessageBoxResult.OK, IoC.Translate("OK")},
-            //    }, onButtonClicked: () =>
-            //    {
-            //        TopLevelViewModel = null;
-            //    });
-            //TopLevelViewModel = vm;
         }
 
         protected override void OnClose()

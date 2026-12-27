@@ -437,29 +437,6 @@ namespace _1RM.Service.DataSource.Model
             return Result.Success();
         }
 
-        //public Result Database_UpdateCredential(IEnumerable<Credential> credentials)
-        //{
-        //    if (_isWritable)
-        //    {
-        //        var cloneList = new List<Credential>();
-        //        foreach (var credential in credentials)
-        //        {
-        //            var tmp = (Credential)credential.Clone();
-        //            tmp.SetNotifyPropertyChangedEnabled(false);
-        //            tmp.EncryptToDatabaseLevel();
-        //            cloneList.Add(tmp);
-        //        }
-        //        var ret = GetDataBase().UpdateCredential(cloneList);
-        //        if (!ret.IsSuccess) return ret;
-        //        ret.NeedReload = true;
-        //        SetReadTimestampTo0();
-        //        SetStatus(true);
-        //        return ret;
-        //    }
-        //    return Result.Success();
-        //}
-
-
         public Result Database_DeleteCredential(IEnumerable<string> names)
         {
             if (_isWritable)

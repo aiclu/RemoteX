@@ -275,16 +275,6 @@ namespace _1RM.Utils.mRemoteNG
 
                 ProtocolBase? server = null;
                 List<string> tags = new List<string>();
-                //if (id2MRemoteNgItem.ContainsKey(item.Parent))
-                //{
-                //    string tag = id2MRemoteNgItem[item.Parent].Name;
-                //    var pid = id2MRemoteNgItem[item.Parent].Parent;
-                //    while (id2MRemoteNgItem.ContainsKey(pid))
-                //    {
-                //        tag = $"{id2MRemoteNgItem[pid].Name} - {tag}";
-                //        pid = id2MRemoteNgItem[pid].Parent;
-                //    }
-                //}
                 if (id2MRemoteNgItem.ContainsKey(item.Parent))
                     tags = new List<string>() { id2MRemoteNgItem[item.Parent].Name };
 

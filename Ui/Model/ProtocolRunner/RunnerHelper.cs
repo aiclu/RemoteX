@@ -26,13 +26,11 @@ namespace _1RM.Model.ProtocolRunner
         {
             if (protocolConfigurationService.ProtocolConfigs.TryGetValue(protocolName, out var p) == false)
             {
-                //SimpleLogHelper.Debug($"we can not customize runner for protocol: {protocolName}");
                 return new InternalDefaultRunner(protocolName);
             }
 
             if (p.Runners.Count == 0)
             {
-                //SimpleLogHelper.Debug($"we don't have any runner for protocol: {protocolName}");
                 return new InternalDefaultRunner(protocolName);
             }
 
@@ -189,14 +187,12 @@ namespace _1RM.Model.ProtocolRunner
             // build-in runner
             switch (protocol)
             {
-#if RUST_SSH
                 case SSH ssh when runner is RustSshRunner:
                 case Telnet telnet when runner is RustTelnetRunner:
                 case Serial serial when runner is RustSerialRunner:
                     {
                         return RustTerminalHost.Create(protocol);
                     }
-#endif
                 case RDP rdp:
                     {
                         var size = tab?.GetTabContentSize(ColorAndBrushHelper.ColorIsTransparent(protocol.ColorHex) == true);

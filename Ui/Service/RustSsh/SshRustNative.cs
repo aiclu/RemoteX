@@ -1,4 +1,3 @@
-#if RUST_SSH
 using System;
 using System.Runtime.InteropServices;
 
@@ -6,8 +5,6 @@ namespace _1RM.Service.RustSsh
 {
     /// <summary>
     /// P/Invoke declarations for the Rust SSH core (<c>ssh_rust.dll</c>, a cdylib).
-    ///
-    /// Compiled when <c>RUST_SSH</c> is defined.
     ///
     /// FFI contract mirrored from <c>ssh-rust/src/lib.rs</c>. Keep the two sides
     /// in sync when either changes.
@@ -109,4 +106,3 @@ namespace _1RM.Service.RustSsh
         internal delegate void LogCallback(int level, IntPtr msgPtr);
     }
 }
-#endif

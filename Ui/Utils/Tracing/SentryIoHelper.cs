@@ -111,18 +111,6 @@ namespace _1RM.Utils.Tracing
             }, SentryLevel.Info);
         }
 
-        //public static void TraceSessionOpen(string protocol, string via)
-        //{
-        //    if (string.IsNullOrEmpty(via)) { return; }
-        //    var properties = new Dictionary<string, string>
-        //    {
-        //        { "Action", "Start" },
-        //        { "Protocol", protocol },
-        //        { "Via", via },
-        //    };
-        //    Trace(EventName.SessionConnect, properties);
-        //}
-
         public static void TraceSpecial(Dictionary<string, string> kys)
         {
             if (_hasInit == false) { return; }

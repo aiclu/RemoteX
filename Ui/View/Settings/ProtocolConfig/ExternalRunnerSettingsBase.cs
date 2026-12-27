@@ -43,15 +43,6 @@ public abstract class ExternalRunnerSettingsBase : UserControl
                 {
                     s = "%";
                 }
-                //else if (_completionWindow != null && avalonEditor.CaretOffset > 0)
-                //{
-                //    s = avalonEditor.Text.Substring(0, avalonEditor.CaretOffset);
-                //    var i = s.LastIndexOf("%", StringComparison.Ordinal);
-                //    if (i >= 0)
-                //    {
-                //        s = s.Substring(i);
-                //    }
-                //}
 
                 if (string.IsNullOrEmpty(s) == false)
                 {

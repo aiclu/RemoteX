@@ -45,100 +45,12 @@ namespace _1RM.Utils
             UnsetSelfStart,
         }
 
-        //public static bool IsElvated()
-        //{
-        //    var wi = WindowsIdentity.GetCurrent();
-        //    var wp = new WindowsPrincipal(wi);
-        //    var runAsAdmin = wp.IsInRole(WindowsBuiltInRole.Administrator);
-        //    return runAsAdmin;
-        //}
-
-        ///// <summary>
-        ///// 以高权限执行某些任务
-        ///// </summary>
-        ///// <param name="startupMode"></param>
-        //public static void RunElvatedTask(StartupMode startupMode)
-        //{
-        //    // It is not possible to launch a ClickOnce app as administrator directly,
-        //    // so instead we launch the app as administrator in a new process.
-        //    var processInfo = new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName);
-        //    // The following properties run the new process as administrator
-        //    processInfo.UseShellExecute = true;
-        //    processInfo.Verb = "runas";
-        //    processInfo.Arguments = startupMode.ToString();
-        //    // Start the new process
-        //    try
-        //    {
-        //        Process.Start(processInfo);
-        //    }
-        //    catch
-        //    {
-        //    }
-        //}
-
         private static string GetStartupShortcutPath(string appName)
         {
             var startUpPath = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
             var shortcutPath = System.IO.Path.Combine(startUpPath, $"{appName}.lnk");
             return shortcutPath;
         }
-
-        //private static void CleanUpShortcut(string exceptionShortcutPath, string appName)
-        //{
-        //    if (IsElvated())
-        //    {
-        //        var di = new FileInfo(exceptionShortcutPath).Directory;
-        //        var fis = di.GetFiles(appName + "_*");
-        //        if (fis?.Length > 0)
-        //        {
-        //            foreach (var fi in fis)
-        //            {
-        //                if (fi.FullName != exceptionShortcutPath)
-        //                    File.Delete(fi.FullName);
-        //            }
-        //        }
-        //    }
-        //}
-
-        //private static async void UnsetSelfStartByStartupByShortcut(string shortcutPath, string appName)
-        //{
-        //    var hasStartup = await IsSelfStartByShortcut(appName);
-        //    if (!hasStartup) return;
-        //    if (IsElvated())
-        //        File.Delete(shortcutPath);
-        //    else
-        //        RunElvatedTask(StartupMode.UnsetSelfStart);
-        //}
-
-        //private static async void SetSelfStartByStartupByShortcut(string shortcutPath, string appName)
-        //{
-        //    var hasStartup = await IsSelfStartByShortcut(appName);
-        //    if (hasStartup) return;
-
-        //    if (IsElvated())
-        //    {
-        //        var exePath = Process.GetCurrentProcess().MainModule.FileName;
-        //        if (File.Exists(shortcutPath))
-        //            File.Delete(shortcutPath);
-        //        var shell = new IWshRuntimeLibrary.WshShell();
-        //        var shortcut = (IWshRuntimeLibrary.IWshShortcut)shell.CreateShortcut(shortcutPath);
-        //        shortcut.TargetPath = exePath;
-        //        shortcut.Arguments = "";
-        //        shortcut.IconLocation = exePath;
-        //        shortcut.WorkingDirectory = System.IO.Path.GetDirectoryName(exePath);
-        //        shortcut.Description = "";
-        //        shortcut.Save();
-        //    }
-        //    else
-        //    {
-        //        RunElvatedTask(StartupMode.SetSelfStart);
-        //    }
-        //}
-
-        //public static async Task<bool> IsSelfStartByShortcut(string appName)
-        //{
-        //    return File.Exists(GetStartupShortcutPath(appName));
-        //}
 
         private static bool IsSelfStartByShortcut(string appName)
         {

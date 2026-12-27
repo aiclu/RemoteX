@@ -5,7 +5,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:_1RM.View.Settings.Launcher"
              xmlns:service="clr-namespace:_1RM.Service"
-             xmlns:fluent="clr-namespace:_1RM.View"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance local:LauncherSettingViewModel}"
              d:DesignHeight="450" d:DesignWidth="800">
@@ -45,14 +44,6 @@
                                   SelectedValuePath="Key"
                                   DisplayMemberPath="Value" 
                                   SelectedIndex="{Binding LauncherHotKeyModifiers, Converter={StaticResource ConverterHotkeyModifierKeys}}">
-                            <!--<ComboBoxItem Tag="{x:Static service:HotkeyModifierKeys.Control}">Ctrl</ComboBoxItem>
-                        <ComboBoxItem Tag="{x:Static service:HotkeyModifierKeys.Alt}">Alt</ComboBoxItem>
-                        <ComboBoxItem Tag="{x:Static service:HotkeyModifierKeys.Windows}">Win</ComboBoxItem>
-                        <ComboBoxItem Tag="{x:Static service:HotkeyModifierKeys.Shift}">Shift</ComboBoxItem>
-                        <ComboBoxItem Tag="{x:Static service:HotkeyModifierKeys.ShiftAlt}">Shift + Alt</ComboBoxItem>
-                        <ComboBoxItem Tag="{x:Static service:HotkeyModifierKeys.ShiftWindows}">Shift + Win</ComboBoxItem>
-                        <ComboBoxItem Tag="{x:Static service:HotkeyModifierKeys.ShiftControl}">Shift + Ctrl</ComboBoxItem>
-                        <ComboBoxItem Tag="{x:Static service:HotkeyModifierKeys.ControlAlt}">Ctrl + Alt</ComboBoxItem>-->
                         </ComboBox>
                         <TextBlock Text="+" VerticalAlignment="Center" Margin="15 0"></TextBlock>
                         <TextBox Width="100"

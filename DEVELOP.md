@@ -34,6 +34,10 @@ dotnet build Ui/Ui.csproj -c Debug
 
 The desktop build copies `ssh-rust/target/debug/ssh_rust.dll` when present. Repeat the native build after changing Rust code. You can also build the desktop app in Visual Studio 2026 using `RemoteX.sln` after building the native library.
 
+SSH, Telnet and serial sessions use the Rust terminal in every configuration. External runner preferences still apply.
+
+On Windows, MSBuild runs [CompactIcons.ps1](Ui/Resources/Icons/CompactIcons.ps1) through Windows PowerShell for icons marked `CompactIcon="true"` in `Ui/Ui.csproj`. It caches smaller PNGs under `obj` and embeds them at the original WPF resource paths. Edit the source PNGs under `Ui/Resources/Icons`. The 288-pixel limit covers the 144 DIP preview at 200% scaling.
+
 Use the Debug configuration for local development. Other configurations require release secrets.
 
 The application and its project dependencies target .NET 10. The .NET SDK restores packages during `dotnet build`. [Dragablz](ThirdParty/Dragablz/README.md), [Shawn.Utils](ThirdParty/Shawn.Utils/README.md) and [VariableKeywordMatcher](ThirdParty/VariableKeywordMatcher/README.md) build from source with the desktop application.

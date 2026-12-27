@@ -17,7 +17,7 @@ path = "src/main.rs"
 # system-proxy: read the OS proxy settings (WinHTTP/IE on Windows) so downloads
 # go through the user's configured proxy — without it reqwest connects directly
 # and GitHub downloads are slow/fail behind a firewall.
-reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "system-proxy"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls", "system-proxy"] }
 # SHA-256 verification
 sha2 = "0.10"
 # zip extraction

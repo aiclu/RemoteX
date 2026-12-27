@@ -5,7 +5,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:system="clr-namespace:System;assembly=mscorlib"
              xmlns:forms="clr-namespace:_1RM.View.Editor.Forms"
-             xmlns:controls="clr-namespace:_1RM.Controls"
              xmlns:s="https://github.com/canton7/Stylet"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance forms:SshFormViewModel}"
@@ -15,111 +14,6 @@
         <StackPanel>
             <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'Connection Info'}"></TextBlock>
             <ContentControl s:View.Model="{Binding HostViewModel}"></ContentControl>
-
-            <!--<Grid Style="{StaticResource FluentEditorRowGrid}">
-                <StackPanel Style="{StaticResource FluentFieldStack}">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Hostname}"></TextBlock>
-                    <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                        <TextBox Text="{Binding New.Address, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                                 Tag="e.g. 192.168.0.101"></TextBox>
-                    </Grid>
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitleFollowing}" Width="60" Text="{DynamicResource Port}"></TextBlock>
-                    <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                        <TextBox Text="{Binding New.Port, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                                 MinWidth="50" HorizontalAlignment="Left"
-                                 InputMethod.IsInputMethodEnabled="False"
-                                 InputScope="Number"
-                                 ></TextBox>
-                    </Grid>
-                </StackPanel>
-            </Grid>-->
-
-            <!--<Grid Style="{StaticResource FluentEditorRowGrid}" Name="GridUserName">
-                <StackPanel Style="{StaticResource FluentFieldStack}">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource User}"></TextBlock>
-                    <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                        <TextBox Text="{Binding New.UserName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"></TextBox>
-                    </Grid>
-                </StackPanel>
-            </Grid>
-
-            <Grid Name="GridPwd">
-                <Grid.Style>
-                    <Style TargetType="Grid" BasedOn="{StaticResource FluentEditorRowGrid}">
-                        <Setter Property="Margin" Value="0"></Setter>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ElementName=CbUsePrivateKey,Path= IsChecked}" Value="True">
-                                <Setter Property="Visibility" Value="Collapsed"></Setter>
-                                <Setter Property="IsEnabled" Value="False"></Setter>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Password}"></TextBlock>
-                    <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                        <controls:PasswordInput Height="28" Password="{Binding New.Password, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
-                    </Grid>
-                    <CheckBox Name="CbUsePrivateKey"
-                              Margin="5 0 0 0"
-                              IsChecked="{Binding New.UsePrivateKeyForConnect}"
-                              Content="{DynamicResource 'Use private key'}" 
-                              Checked="CbUsePrivateKey_OnChecked"
-                              Unchecked="CbUsePrivateKey_OnChecked"></CheckBox>
-                </StackPanel>
-            </Grid>
-
-            <Grid Name="GridPrivateKey">
-                <Grid.Style>
-                    <Style TargetType="Grid" BasedOn="{StaticResource FluentEditorRowGrid}">
-                        <Setter Property="Margin" Value="0"></Setter>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ElementName=CbUsePrivateKey,Path= IsChecked}" Value="False">
-                                <Setter Property="Visibility" Value="Collapsed"></Setter>
-                                <Setter Property="IsEnabled" Value="False"></Setter>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource 'Private key'}"></TextBlock>
-                        <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"></ColumnDefinition>
-                                <ColumnDefinition Width="Auto"></ColumnDefinition>
-                            </Grid.ColumnDefinitions>
-                            <TextBox Name="TbPrivateKey" Text="{Binding New.PrivateKey}"></TextBox>
-                            <Button Grid.Column="1"
-                                    Content="{DynamicResource Select}" 
-                                    Click="ButtonOpenPrivateKey_OnClick" 
-                                    Style="{StaticResource FluentPageButton}"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Stretch">
-                            </Button>
-                        </Grid>
-                        <CheckBox Margin="5 0 0 0"
-                                  Content="{DynamicResource 'Use private key'}" 
-                                  IsChecked="{Binding ElementName=CbUsePrivateKey, Path=IsChecked}"
-                                  Checked="CbUsePrivateKey_OnChecked"
-                                  Unchecked="CbUsePrivateKey_OnChecked"></CheckBox>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text=""></TextBlock>
-                        <TextBlock Style="{StaticResource TextBlockBase}" Text="{DynamicResource 'Supports the Putty-key only'}" Opacity="0.7"></TextBlock>
-                    </StackPanel>
-                </StackPanel>
-            </Grid>
-
-            <Grid Style="{StaticResource FluentEditorRowGrid}">
-                <StackPanel Style="{StaticResource FluentFieldStack}">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text=""></TextBlock>
-                    <CheckBox Content="{DynamicResource 'Ask for password when open connect'}" IsChecked="{Binding New.AskPasswordWhenConnect}"></CheckBox>
-                </StackPanel>
-            </Grid>-->
-
-
-
             <ContentControl s:View.Model="{Binding CredentialViewModel}"></ContentControl>
             <ContentControl s:View.Model="{Binding AlternativeCredentialListViewModel}"></ContentControl>
 

@@ -157,40 +157,6 @@ WHERE `{nameof(TableCredential.Id)}`= @{nameof(TableCredential.Id)};");
             }
         }
 
-        //public override Result UpdateCredential(IEnumerable<Credential> credentials)
-        //{
-        //    string info = IoC.Translate("We can not update on database:");
-        //    lock (this)
-        //    {
-        //        var result = OpenConnection(info);
-        //        if (!result.IsSuccess) return result;
-        //        try
-        //        {
-        //            var items = new List<TableCredential>();
-        //            foreach (var credential in credentials)
-        //            {
-        //                var tpv = new TableCredential()
-        //                {
-        //                    Name = credential.Name,
-        //                    Hash = credential.GetHash(),
-        //                    Json = JsonConvert.SerializeObject(credential),
-        //                };
-        //                items.Add(tpv);
-        //            }
-        //            var ret = _dbConnection?.Execute(SqlUpdate, items) > 0;
-        //            if (ret)
-        //            {
-        //                return Result.Success();
-        //            }
-        //            return Result.Fail(info, DatabaseName, "No rows affected during update operation.");
-        //        }
-        //        catch (Exception e)
-        //        {
-        //            return ResultString.Fail(info, DatabaseName, e.Message);
-        //        }
-        //    }
-        //}
-
         public override Result DeleteCredential(IEnumerable<string> names, List<ProtocolBaseWithAddressPortUserPwd>? relatedProtocols = null)
         {
             var info = IoC.Translate("We can not delete from database:");

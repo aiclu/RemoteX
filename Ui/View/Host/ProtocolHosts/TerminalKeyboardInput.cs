@@ -1,4 +1,3 @@
-#if RUST_SSH
 using System;
 using System.Windows;
 using System.Windows.Input;
@@ -106,4 +105,3 @@ internal static class TerminalKeyboardInput
         };
     }
 }
-#endif

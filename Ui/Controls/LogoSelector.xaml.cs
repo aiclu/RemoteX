@@ -33,28 +33,6 @@ namespace _1RM.Controls
 
         #endregion INotifyPropertyChanged
 
-        /*
-        public static readonly DependencyProperty LogoSourceProperty =
-            DependencyProperty.Register("LogoSource", typeof(BitmapSource), typeof(LogoSelector),
-                new PropertyMetadata(null, OnDataChanged));
-
-        private static void OnDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            var value = (BitmapSource)e.NewValue;
-            ((LogoSelector)d).OnPropertyChanged(nameof(LogoSource));
-        }
-
-        public BitmapSource LogoSource
-        {
-            get => (BitmapSource)GetValue(LogoSourceProperty);
-            set
-            {
-                SetValue(LogoSourceProperty, value);
-                //SetImg(value);
-                OnPropertyChanged(nameof(LogoSource));
-            }
-        }*/
-
         public Action? OnLogoChanged;
 
         private double _scaling = 1.0;
@@ -99,13 +77,6 @@ namespace _1RM.Controls
             DataContext = this;
 
             CanvasWhiteBoard.Background = ChessboardBrushHelper.ChessboardBrush(16);
-
-            //var img = Image.FromFile()
-            //Img.Source = new ImageSource();
-            //Close();
-            //PRMSqliteHelper psh = new PRMSqliteHelper();
-            //psh.CreateDb();
-            //SetImg(GetBitmapSource(@"D:\Users\Desktop\LOGO\hp-logo-png-1.png"));
         }
 
         public void SetImg(BitmapSource? img)
@@ -127,7 +98,6 @@ namespace _1RM.Controls
 
         public BitmapSource? Logo
         {
-            //private set => SetImg(value);
             get
             {
                 if (Img.Source == null)
@@ -271,9 +241,7 @@ namespace _1RM.Controls
                     mouseNowPosition = e.GetPosition(CanvasWhiteBoard);
                     if (!ReplaceChild(ref c, ref CanvasWhiteBoard))
                     {
-                        //if (Settings.Instance.MoveHorizontalEnabled)
                         c.SetValue(Canvas.LeftProperty, mouseNowPosition.X - mouseStartPosition.X);
-                        //if (Settings.Instance.MoveVerticalEnabled)
                         c.SetValue(Canvas.TopProperty, mouseNowPosition.Y - mouseStartPosition.Y);
                         c.CaptureMouse();
                     }
@@ -303,7 +271,6 @@ namespace _1RM.Controls
             if (Img?.Source == null)
                 return;
 
-            //if (Mouse.RightButton == MouseButtonState.Pressed)
             {
                 // 连续滚轮加速度
                 if (e.Timestamp - _lastMouseWheelTimestamp < 200)

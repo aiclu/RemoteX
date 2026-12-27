@@ -1,4 +1,3 @@
-#if RUST_SSH
 using System;
 using System.Diagnostics;
 using System.Text;
@@ -14,8 +13,6 @@ namespace _1RM.Service.RustSsh
     /// Owns the session-handle lifecycle and a background poll thread that drains
     /// remote output via <c>sr_poll_read</c> and forwards it to <see cref="OnData"/>.
     /// Consumed by <c>RustTerminalHost</c> (the WPF terminal host).
-    ///
-    /// Compiled when <c>RUST_SSH</c> is defined.
     /// </summary>
     internal sealed class SshRustBridge : IDisposable
     {
@@ -233,4 +230,3 @@ namespace _1RM.Service.RustSsh
         }
     }
 }
-#endif

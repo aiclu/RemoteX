@@ -172,15 +172,6 @@ namespace _1RM.View.Editor.Forms.Argument
                         }
                     }
 
-                    //{
-                    //    var t = AppArgument.CheckValue(New.Value, New.IsNullable, New.Type);
-                    //    if (t.Item1 == false)
-                    //    {
-                    //        MessageBoxHelper.Warning(t.Item2);
-                    //        return;
-                    //    }
-                    //}
-
                     {
                         var t = CheckSelections(Selections);
                         if (t.Item1 == false)

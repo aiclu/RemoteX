@@ -178,18 +178,6 @@ namespace _1RM.View.Settings.General
             }
         }
 
-        //public bool TabAutoFocusContent
-        //{
-        //    get => _configurationService.General.TabAutoFocusContent;
-        //    set
-        //    {
-        //        if (SetAndNotifyIfChanged(ref _configurationService.General.TabAutoFocusContent, value))
-        //        {
-        //            _configurationService.Save();
-        //        }
-        //    }
-        //}
-
         public bool TerminalCopyOnSelect
         {
             get => _configurationService.General.TerminalCopyOnSelect;

@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:controls="clr-namespace:_1RM.Controls"
              xmlns:forms="clr-namespace:_1RM.View.Editor.Forms"
              xmlns:s="https://github.com/canton7/Stylet"
              mc:Ignorable="d"
@@ -14,47 +13,6 @@
 
         <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'Connection Info'}"></TextBlock>
         <ContentControl s:View.Model="{Binding HostViewModel}"></ContentControl>
-
-        <!--<Grid Style="{StaticResource FluentEditorRowGrid}">
-            <StackPanel Style="{StaticResource FluentFieldStack}">
-                <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Hostname}"></TextBlock>
-                <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <TextBox Text="{Binding New.Address, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                             Tag="e.g. 192.168.0.101"></TextBox>
-                </Grid>
-                <TextBlock Style="{StaticResource FluentEditorRowGridTitleFollowing}" Width="60" Text="{DynamicResource Port}"></TextBlock>
-                <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <TextBox MinWidth="50" 
-                             Text="{Binding New.Port, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                             HorizontalAlignment="Left"
-                             InputMethod.IsInputMethodEnabled="False"
-                             InputScope="Number"
-                    ></TextBox>
-                </Grid>
-            </StackPanel>
-        </Grid>-->
-
-        <!--<Grid Style="{StaticResource FluentEditorRowGrid}">
-            <StackPanel Style="{StaticResource FluentFieldStack}">
-                <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource User}"></TextBlock>
-                <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <TextBox Text="{Binding New.UserName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                             />
-                </Grid>
-            </StackPanel>
-        </Grid>
-
-        <Grid Style="{StaticResource FluentEditorRowGrid}">
-            <StackPanel Style="{StaticResource FluentFieldStack}">
-                <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Password}"></TextBlock>
-                <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                    <controls:PasswordInput Height="28" Password="{Binding New.Password, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"
-                                            />
-                </Grid>
-                <CheckBox Margin="5 0 0 0" Content="{DynamicResource 'Ask for password when open connect'}" IsChecked="{Binding New.AskPasswordWhenConnect}"></CheckBox>
-            </StackPanel>
-        </Grid>-->
-
         <ContentControl s:View.Model="{Binding CredentialViewModel}"></ContentControl>
         <ContentControl s:View.Model="{Binding AlternativeCredentialListViewModel}"></ContentControl>
         

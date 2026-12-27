@@ -77,10 +77,6 @@ namespace _1RM.Service
         #endregion
 
         // Misc
-        //[DefaultValue(true)]
-        //[JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
-        //public bool TabAutoFocusContent= true;
-
         [DefaultValue(true)]
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
         public bool CopyPortWhenCopyAddress = true;
@@ -140,16 +136,6 @@ namespace _1RM.Service
         /// </summary>
         public List<string> EnabledMatchers = new List<string>();
     }
-
-    //public class DataSourcesConfig
-    //{
-    //    public SqliteSource LocalDataSource { get; set; } = new SqliteSource()
-    //    {
-    //        DataSourceName = DataSourceService.LOCAL_DATA_SOURCE_NAME,
-    //        Path = "./" + Assert.APP_NAME + ".db"
-    //    };
-    //    public List<DataSourceBase> AdditionalDataSource { get; set; } = new List<DataSourceBase>();
-    //}
 
     public class ThemeConfig
     {

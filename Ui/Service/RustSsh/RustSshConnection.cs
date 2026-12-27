@@ -1,4 +1,3 @@
-#if RUST_SSH
 using System;
 using System.Text;
 using Microsoft.Terminal.Wpf;
@@ -69,4 +68,3 @@ namespace _1RM.Service.RustSsh
         }
     }
 }
-#endif

@@ -292,7 +292,6 @@ namespace _1RM.Model.Protocol.Base
         public virtual string ToJsonString()
         {
             return JsonConvert.SerializeObject(this);
-            //return JsonConvert.SerializeObject(this, Formatting.Indented);
         }
 
         /// <summary>
@@ -319,18 +318,6 @@ namespace _1RM.Model.Protocol.Base
         /// </summary>
         public virtual ProtocolBase Clone()
         {
-            //{
-            //    var json = ToJsonString();
-            //    var jsonClone = ItemCreateHelper.CreateFromJsonString(json);
-            //    if (jsonClone != null)
-            //    {
-            //        jsonClone.Id = this.Id;
-            //        jsonClone.DataSourceName = this.DataSourceName;
-            //        return jsonClone;
-            //    }
-            //}
-
-
             var clone = (ProtocolBase)this.MemberwiseClone();
             Debug.Assert(clone != null);
             clone!.Tags = new List<string>(this.Tags);

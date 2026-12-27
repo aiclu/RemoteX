@@ -4,7 +4,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:_1RM.View.Guidance"
-             xmlns:attachProperty="clr-namespace:Shawn.Utils.WpfResources.Theme.AttachProperty;assembly=Shawn.Utils.WpfResources"
              Background="{DynamicResource PrimaryMidBrush}"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance local:GuidanceWindow}"
@@ -191,17 +190,6 @@
                             </CheckBox>
                         </Border>
                     </StackPanel>
-                    <!--<ComboBox Grid.Column="1" Name="ComboBoxUserProfileMode" 
-                              IsEnabled="{Binding SettingsPageViewModel.ProFileModeIsEnabled, Mode=OneTime}"
-                              SelectedIndex="{Binding SettingsPageViewModel.ProFileMode, Converter={StaticResource ConverterEProFileMode}}"
-                              Foreground="{DynamicResource PrimaryTextBrush}"
-                              Background="{DynamicResource PrimaryMidBrush}"
-                              Height="20"
-                              attachProperty:VisionElement.ForegroundAccent="{DynamicResource AccentTextBrush}"
-                              attachProperty:VisionElement.BackgroundAccent="{DynamicResource AccentMidBrush}">
-                        <ComboBoxItem Content="Save to current folder(Portable)"></ComboBoxItem>
-                        <ComboBoxItem Content="Save to AppData"></ComboBoxItem>
-                    </ComboBox>-->
                 </Grid>
             </StackPanel>
         </Grid>

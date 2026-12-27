@@ -207,7 +207,6 @@ namespace _1RM.View.ServerView
 
         private void ServerList_PreviewMouseMoveEvent(object sender, MouseEventArgs e)
         {
-            //SimpleLogHelper.Debug($"{e.LeftButton} + {sender is Grid}");
             if (e.LeftButton == MouseButtonState.Pressed)
             {
                 try
@@ -481,38 +480,4 @@ namespace _1RM.View.ServerView
             throw new NotImplementedException();
         }
     }
-
-
-
-
-    //public class ConverterGroupIsSelected : IMultiValueConverter
-    //{
-    //    /*****
-    //        <DataTrigger.Binding>
-    //            <MultiBinding Converter="{StaticResource ConverterIsEqual}" >
-    //                <Binding RelativeSource="{RelativeSource FindAncestor, AncestorType=view:ServerListPageView}" Path="DataContext.SelectedTabName" Mode="OneWay"></Binding>
-    //                <Binding Path="Name" Mode="OneWay"></Binding>
-    //            </MultiBinding>
-    //        </DataTrigger.Binding>
-    //     */
-    //    public object? Convert(object[] value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
-    //    {
-    //        if (value.Length == 2
-    //            && value[0] is IEnumerable<ProtocolBaseViewModel> protocolBaseViewModels
-    //            && value[1] is DataSourceBase dataSource)
-    //        {
-    //            if (protocolBaseViewModels.Where(x => x.Server.DataSource == dataSource).Any(x => x.IsSelected))
-    //            {
-    //                if (protocolBaseViewModels.Where(x => x.Server.DataSource == dataSource).All(x => x.IsSelected))
-    //                    return true;
-    //                return null;
-    //            }
-    //        }
-    //        return false;
-    //    }
-    //    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
-    //    {
-    //        throw new NotSupportedException();
-    //    }
-    //}
 }

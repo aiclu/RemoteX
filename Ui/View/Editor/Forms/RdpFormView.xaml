@@ -65,30 +65,6 @@
                 </StackPanel>
             </Grid>
 
-
-            <!--<Grid Style="{StaticResource FluentEditorRowGrid}">
-                <StackPanel Style="{StaticResource FluentFieldStack}">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource User}"></TextBlock>
-                    <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                        <TextBox Text="{Binding New.UserName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"></TextBox>
-                    </Grid>
-                </StackPanel>
-            </Grid>
-
-
-            <Grid Style="{StaticResource FluentEditorRowGrid}">
-                <StackPanel Style="{StaticResource FluentFieldStack}">
-                    <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource Password}"></TextBlock>
-                    <Grid Style="{StaticResource FluentEditorRowGridInput}">
-                        <controls:PasswordInput Height="28"
-                                                Tag="leave it blank and it will prompt for the password later."
-                                                Password="{Binding New.Password, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, NotifyOnValidationError=True, ValidatesOnExceptions=True, ValidatesOnNotifyDataErrors=True}"/>
-                    </Grid>
-                    <CheckBox Margin="5 0 0 0" Content="{DynamicResource 'Ask for password when open connect'}" IsChecked="{Binding New.AskPasswordWhenConnect}"></CheckBox>
-                </StackPanel>
-            </Grid>-->
-
-
             <Grid Style="{StaticResource FluentEditorRowGrid}">
                 <StackPanel Style="{StaticResource FluentFieldStack}">
                     <TextBlock Style="{StaticResource FluentEditorRowGridTitle}" Text="{DynamicResource RdpLoadBalanceInfo}" ToolTip="LoadBalanceInfo"/>

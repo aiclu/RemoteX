@@ -1,4 +1,3 @@
-#if RUST_SSH
 using System;
 using System.Text;
 using System.Threading.Tasks;
@@ -18,8 +17,6 @@ namespace _1RM.View.Host.ProtocolHosts
     /// Host for the Rust-backed terminal (SSH / Telnet / Serial). Renders remote
     /// output via <c>Microsoft.Terminal.Wpf.TerminalControl</c>, driven by the
     /// in-process Rust core through <see cref="SshRustBridge"/>.
-    ///
-    /// Compiled when <c>RUST_SSH</c> is defined.
     /// </summary>
     public sealed partial class RustTerminalHost : HostBase
     {
@@ -388,4 +385,3 @@ namespace _1RM.View.Host.ProtocolHosts
         #endregion helpers
     }
 }
-#endif
