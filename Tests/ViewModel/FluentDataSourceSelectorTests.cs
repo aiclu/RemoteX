@@ -4,7 +4,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Windows.Markup;
+using System.Xml.Linq;
 using _1RM.Service;
+using _1RM.Model.ProtocolRunner;
+using _1RM.View.Settings.ProtocolConfig;
 using _1RM.Service.DataSource.DAO;
 using _1RM.View;
 using _1RM.View.Settings.DataSource;
@@ -163,6 +167,48 @@ public class FluentDataSourceSelectorTests
             Layout();
             Assert.IsFalse(name.Visited);
             Assert.IsFalse(errors.HasItems);
+        }
+        finally { Application.Current.Resources.MergedDictionaries.Remove(resources); }
+    });
+
+    [DataTestMethod]
+    [DataRow(true, 270.0)]
+    [DataRow(false, 360.0)]
+    public void ExternalRunnerOptionsKeepMacroAndCommandBindings(bool ssh, double width) => WpfTestHost.Run(() =>
+    {
+        var resources = CreateResources(13);
+        Application.Current.Resources.MergedDictionaries.Add(resources);
+        try
+        {
+            // FluentForms bases its styles on the same inline App.xaml dictionary as production.
+            var document = XDocument.Load(System.IO.Path.Combine(SessionHeaderFixture.FindRoot(), "Ui", "App.xaml"));
+            var inline = document.Descendants().First(x => x.Name.LocalName == "ResourceDictionary" && !x.HasAttributes);
+            foreach (var ns in document.Root!.Attributes().Where(x => x.IsNamespaceDeclaration))
+                inline.SetAttributeValue(ns.Name, ns.Value);
+            resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(inline.ToString()));
+            using ExternalRunnerSettingsViewModel model = ssh
+                ? new ExternalSshRunnerSettingsViewModel(new ExternalRunnerForSSH("demo", "SSH"), () => { })
+                : new ExternalRunnerSettingsViewModel(new ExternalRunner("demo", "FTP"), () => { });
+            model.ExternalRunner.MarcoNames.Add("MOCK");
+            model.CmdAddEnvironmentVariable.Execute();
+            model.CmdAddSpecialCharacter.Execute();
+            ExternalRunnerSettingsBase page = ssh ? new ExternalSshRunnerSettings() : new ExternalRunnerSettings();
+            page.DataContext = model;
+            page.Measure(new Size(820, 900));
+            page.Arrange(new Rect(0, 0, 820, 900));
+            page.UpdateLayout();
+            var combo = SessionHeaderFixture.Descendants<_1RM.Controls.AutoCompleteComboBox>(page).Single();
+            Assert.AreSame(model.ExternalRunner.MarcoNames, combo.Selections);
+            Assert.AreEqual(width, ((Grid)combo.Parent).ActualWidth, 0.1);
+            var buttons = SessionHeaderFixture.Descendants<Button>(page).ToList();
+            foreach (var command in new[] { model.CmdDelEnvironmentVariable, model.CmdDelSpecialCharacter })
+            {
+                var button = buttons.Single(x => x.Command == command);
+                button.Command.Execute(button.CommandParameter);
+            }
+            Assert.AreEqual(0, model.ExternalRunner.EnvironmentVariables.Count);
+            Assert.AreEqual(0, model.ExternalRunner.SpecialCharacters.Count);
+            Assert.AreEqual(ssh ? 2 : 1, SessionHeaderFixture.Descendants<_1RM.Controls.BindableAvalonEditor>(page).Count());
         }
         finally { Application.Current.Resources.MergedDictionaries.Remove(resources); }
     });

@@ -18,6 +18,7 @@ using _1RM;
 using _1RM.Service;
 using _1RM.View;
 using _1RM.Model.Protocol;
+using _1RM.Model.ProtocolRunner;
 using _1RM.Model.Protocol.FileTransmit.Transmitters;
 using _1RM.View.Editor.Forms.Argument;
 
@@ -54,10 +55,16 @@ partial class Program
     public class RunnerFixture
     {
         public string[] Protocols { get; } = { "VNC", "SSH", "Telnet", "Serial", "SFTP", "FTP" };
-        public string SelectedProtocol { get; set; } = "FTP";
-        public _1RM.Model.ProtocolRunner.Default.InternalDefaultRunner[] Runners { get; } = { new("FTP") { Name = "Built-in FTP" } };
-        public _1RM.Model.ProtocolRunner.Default.InternalDefaultRunner SelectedRunner { get; set; }
-        public RunnerFixture() => SelectedRunner = Runners[0];
+        public string SelectedProtocol { get; set; }
+        public Runner[] Runners { get; }
+        public Runner SelectedRunner { get; set; }
+
+        public RunnerFixture(ExternalRunner? runner = null)
+        {
+            SelectedRunner = runner ?? (Runner)new _1RM.Model.ProtocolRunner.Default.InternalDefaultRunner("FTP") { Name = "Built-in FTP" };
+            SelectedProtocol = SelectedRunner.OwnerProtocolName;
+            Runners = [SelectedRunner];
+        }
     }
 
     public class QuickFixture
@@ -382,6 +389,24 @@ partial class Program
             {
                 var page = new _1RM.View.Settings.ProtocolConfig.ProtocolRunnerSettingsPageView { DataContext = new RunnerFixture() };
                 Render(page, "Protocol-Runners", width, dark, type, heightOverride: 400);
+                foreach (var ssh in new[] { false, true })
+                {
+                    ExternalRunner runner = ssh
+                        ? new ExternalRunnerForSSH("SSH demo", "SSH") { ArgumentsForPrivateKey = "-i %1RM_PRIVATE_KEY_PATH%" }
+                        : new ExternalRunner("FTP demo", "FTP");
+                    runner.Arguments = "%1RM_HOSTNAME%";
+                    runner.MarcoNames.Add("%1RM_HOSTNAME%");
+                    runner.EnvironmentVariables.Add(new("HOST", "%1RM_HOSTNAME%"));
+                    runner.SpecialCharacters.Add(new("@", "%40"));
+                    var form = new _1RM.View.Settings.ProtocolConfig.ProtocolRunnerSettingsPageView
+                        { DataContext = new RunnerFixture(runner) };
+                    Render(form, $"Protocol-External-{runner.OwnerProtocolName}", width, dark, type, beforeCapture: () =>
+                    {
+                        var combo = RemoteX.UiTesting.SessionHeaderFixture.Descendants<_1RM.Controls.AutoCompleteComboBox>(form).Single();
+                        if (combo.Selections != runner.MarcoNames)
+                            throw new InvalidOperationException("Missing external runner macros.");
+                    }, heightOverride: width == 760 ? 720 : 960);
+                }
             }
             ((IDisposable)appearance).Dispose(); return;
         }

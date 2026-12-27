@@ -1,8 +1,14 @@
 using System;
+using System.IO;
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Authentication;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
+using _1RM.Service.RustFtp;
 using _1RM.Service.RustSsh;
 using _1RM.Service.RustVnc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -22,6 +28,82 @@ public class NativeBufferTests
     [TestMethod]
     public void InvalidSshHandleReturnsNoOutput()
         => AssertInvalidHandle(SshRustNative.sr_poll_read, SshRustNative.SR_ERR_INVALID_HANDLE);
+
+    [TestMethod]
+    public void InvalidDirectoryHandlesResetNativeLengthsForBothProtocols()
+    {
+        foreach (var list in new RustFtpBridge.ListCall[] { FtpRustNative.sr_ftp_list, FtpRustNative.sr_sftp_list })
+        {
+            var error = new byte[128];
+            int rc = list(-1, "/", new byte[1], 1, out var length, error, (nuint)error.Length);
+            Assert.AreEqual(FtpRustNative.SR_ERR_CONNECT, rc);
+            Assert.AreEqual((nuint)0, length);
+            Assert.AreNotEqual((byte)0, error[0]);
+        }
+    }
+
+    [TestMethod]
+    public Task BuiltInFtpDoesNotSendLoginOnPlaintextFallback() => CheckFtpRefusal(null);
+
+    private static async Task CheckFtpRefusal(X509Certificate2? certificate)
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var port = (ushort)((IPEndPoint)listener.LocalEndpoint).Port;
+        var client = Task.Run(() =>
+        {
+            using var session = RustFtpBridge.ConnectFtp("127.0.0.1", port, "demo", "demo");
+        });
+        using var peer = await listener.AcceptTcpClientAsync(timeout.Token);
+        using var stream = peer.GetStream();
+        using var reader = new StreamReader(stream);
+        await stream.WriteAsync("220 test server\r\n"u8.ToArray(), timeout.Token);
+        Assert.AreEqual("AUTH TLS", await reader.ReadLineAsync(timeout.Token));
+        if (certificate == null)
+        {
+            await stream.WriteAsync("534 TLS unavailable\r\n"u8.ToArray(), timeout.Token);
+            Assert.IsNull(await reader.ReadLineAsync(timeout.Token));
+        }
+        else
+        {
+            await stream.WriteAsync("234 Starting TLS\r\n"u8.ToArray(), timeout.Token);
+            using var tls = new SslStream(stream);
+            try
+            {
+                await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions
+                {
+                    ServerCertificate = certificate, EnabledSslProtocols = SslProtocols.Tls12
+                }, timeout.Token);
+                Assert.AreEqual(0, await tls.ReadAsync(new byte[512], timeout.Token));
+            }
+            catch (Exception e) when (e is AuthenticationException or IOException)
+            {
+                // Depending on the TLS provider a rejected client handshake can
+                // surface as a server-side TLS alert or a closed transport.
+            }
+        }
+        var error = await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => client.WaitAsync(timeout.Token));
+        StringAssert.Contains(error.Message, "AUTH TLS:");
+        if (certificate != null)
+            StringAssert.Contains(error.Message, "Secure error");
+    }
+
+    [TestMethod]
+    public async Task BuiltInFtpRejectsUntrustedCertificateEvenWhenAddressMatches()
+    {
+        using var key = RSA.Create(2048);
+        var request = new CertificateRequest("CN=127.0.0.1", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        var names = new SubjectAlternativeNameBuilder();
+        names.AddIpAddress(IPAddress.Loopback);
+        request.CertificateExtensions.Add(names.Build());
+        using var generated = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+        // Windows Schannel needs a non-ephemeral server key. Dispose the temporary
+        // import with the test and never install the certificate as a trust root.
+        using var certificate = X509CertificateLoader.LoadPkcs12(generated.Export(X509ContentType.Pkcs12),
+            (string?)null, X509KeyStorageFlags.UserKeySet);
+        await CheckFtpRefusal(certificate);
+    }
 
     [TestMethod]
     public async Task VncFrameReportsRequiredLengthAndCopiesOnlyCompletePixels()

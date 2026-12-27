@@ -7,23 +7,12 @@ using System.Security;
 using System.Text;
 #pragma warning disable CS8600
 #pragma warning disable CS8603
-#pragma warning disable CS8625
 
 namespace _1RM.Utils.RdpFile
 {
     [Serializable()]
     internal sealed class DataProtection
     {
-        [Flags()]
-        internal enum CryptProtectPromptFlags
-        {
-            CRYPTPROTECT_PROMPT_ON_UNPROTECT = 0x01,
-            CRYPTPROTECT_PROMPT_ON_PROTECT = 0x02,
-            CRYPTPROTECT_PROMPT_RESERVED = 0x04,
-            CRYPTPROTECT_PROMPT_STRONG = 0x08,
-            CRYPTPROTECT_PROMPT_REQUIRE_STRONG = 0x10
-        }
-
         [Flags()]
         internal enum CryptProtectDataFlags
         {
@@ -36,27 +25,10 @@ namespace _1RM.Utils.RdpFile
             CRYPTPROTECT_CRED_REGENERATE = 0x80
         }
 
-        internal static string ProtectData(string data, string name)
-        {
-            return ProtectData(data, name,
-                CryptProtectDataFlags.CRYPTPROTECT_UI_FORBIDDEN | CryptProtectDataFlags.CRYPTPROTECT_LOCAL_MACHINE);
-        }
-
         internal static byte[] ProtectData(byte[] data, string name)
         {
             return ProtectData(data, name,
                 CryptProtectDataFlags.CRYPTPROTECT_UI_FORBIDDEN | CryptProtectDataFlags.CRYPTPROTECT_LOCAL_MACHINE);
-        }
-
-        internal static string ProtectData(string data, string name, CryptProtectDataFlags flags)
-        {
-            byte[] dataIn = Encoding.Unicode.GetBytes(data);
-            byte[] dataOut = ProtectData(dataIn, name, flags);
-
-            if (dataOut != null)
-                return (Convert.ToBase64String(dataOut));
-            else
-                return null;
         }
 
         internal static byte[] ProtectData(byte[] data, string name, CryptProtectDataFlags dwFlags)
@@ -102,14 +74,6 @@ namespace _1RM.Utils.RdpFile
 
             return cipherText;
         }
-
-        internal static void InitPromptstruct(ref DPAPI.CRYPTPROTECT_PROMPTSTRUCT ps)
-        {
-            ps.cbSize = Marshal.SizeOf(typeof(DPAPI.CRYPTPROTECT_PROMPTSTRUCT));
-            ps.dwPromptFlags = 0;
-            ps.hwndApp = IntPtr.Zero;
-            ps.szPrompt = null;
-        }
     }
 
     [SuppressUnmanagedCodeSecurity()]
@@ -119,10 +83,6 @@ namespace _1RM.Utils.RdpFile
         public static extern bool CryptProtectData(ref DATA_BLOB dataIn, string szDataDescr, IntPtr optionalEntropy, IntPtr pvReserved,
             IntPtr pPromptStruct, DataProtection.CryptProtectDataFlags dwFlags, ref DATA_BLOB pDataOut);
 
-        [DllImport("crypt32")]
-        public static extern bool CryptUnprotectData(ref DATA_BLOB dataIn, StringBuilder ppszDataDescr, IntPtr optionalEntropy,
-            IntPtr pvReserved, IntPtr pPromptStruct, DataProtection.CryptProtectDataFlags dwFlags, ref DATA_BLOB pDataOut);
-
         [DllImport("Kernel32.dll")]
         public static extern IntPtr LocalFree(IntPtr hMem);
 
@@ -131,15 +91,6 @@ namespace _1RM.Utils.RdpFile
         {
             public int cbData;
             public IntPtr pbData;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        internal struct CRYPTPROTECT_PROMPTSTRUCT
-        {
-            public int cbSize; // = Marshal.SizeOf(typeof(CRYPTPROTECT_PROMPTSTRUCT))
-            public int dwPromptFlags; // = 0
-            public IntPtr hwndApp; // = IntPtr.Zero
-            public string szPrompt; // = null
         }
     }
 

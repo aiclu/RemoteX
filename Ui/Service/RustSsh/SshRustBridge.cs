@@ -49,9 +49,11 @@ namespace _1RM.Service.RustSsh
             string? keyPath,
             int connectTimeoutMs = 10000)
         {
-            return ConnectCore((errBuf, out handle) =>
-                SshRustNative.sr_connect_interactive(host, port, user, password, keyPath, out handle, errBuf, (nuint)errBuf.Length,
-                    SshChallenge.Create("SSH", host, port, user)));
+            var trust = SshHostTrust.Create();
+            var error = ConnectCore((errBuf, out handle) =>
+                SshRustNative.sr_connect_verified(host, port, user, password, keyPath, out handle, errBuf, (nuint)errBuf.Length,
+                    SshChallenge.Create("SSH", host, port, user), trust.Bind(host, port)));
+            return trust.Error ?? error;
         }
 
         /// <summary>

@@ -47,8 +47,6 @@ Color1;Barva1
 Color2;Barva2
 Background;Pozadí
 Normal;Normální
-Lighter;Světlejší
-Darker;Tmavší
 Font;Písmo
 Font size;Velikost písma
 Themes;Motivy vzhledu
@@ -70,7 +68,6 @@ All;Vše
 Protocol;Protokol
 Cameras;Kamery
 Upload;nahrát
-filter_mainwindow;Klíčová slova nebo „#“ + název štítku
 Search (Ctrl+F);Hledat (Ctrl + F)
 hotkey_already_registered;Klávesová zkratka už je zaregistrována (pro něco jiného?)
 hotkey_registered_fail;Klávesovou zkratku se nepodařilo zaregistrovat
@@ -124,11 +121,9 @@ server_editor_bulk_editing_title;Hromadně upravujete:
 server_editor_multi_selected_count;Počet vybraných položek:
 server_editor_group_title_common;Společné
 Connection Info;Připojení
-Connection Settings;Připojení
 server_editor_group_title_display;Zobrazení
 server_editor_group_title_advantage;Pokročilá nastavení
 server_editor_group_title_gateway;Server brány vzdálených ploch
-server_editor_tags_tag;Je možné zadat vícero, oddělovaných „,“ (čárkou)
 Script before connect;Skript před připojením
 Hide script window;Skrýt okno skriptu (nedoporučuje se, pokud skript trvá dlouho)
 Script after disconnected;Skript po odpojení
@@ -188,8 +183,6 @@ server_editor_gateway_server_host_name;Název stroje
 server_editor_gateway_logon_method;Způsob přihlašování
 server_editor_gateway_logon_method_psw;Heslo
 server_editor_gateway_logon_method_smart_card;Čipová karta
-server_editor_gateway_bypass_gateway_for_local_address;Přemostit server brány ke vzdáleným plochám v případě přístupu na místní adresu
-How to select the specified monitors;Jak vybrat zadané monitory
 mstsc.exe mode;režim využívající mstsc.exe
 In this mode RDP will start the session in the way mstsc.exe xxxx.rdp in CMD, it can offer more custom parameters.;V tomto režimu bude RDP relace spuštěna jako „mstsc.exe xxxx.rdp“ v příkazovém řádku a je možné zadat více parametrů.
 Note: This mode will be automatically enabled if there are 2+ monitors with different display scaling on your PC and you selected the full screen mode.;Pozn.: Tento režim bude automaticky zapnut pokud je na vašem počítači přítomno dva a více monitorů s různým měřítkem zobrazení a vybrali jste režim na celou obrazovku.
@@ -228,7 +221,6 @@ Can not be empty!;Je třeba vyplnit!
 Hosting;Hostování
 Hosting this exe in RemoteX tab view?;Hostovat tento spustitelný soubor v RemoteX panelu windowView?
 Caution: some exe can not be hosted in RemoteX.;Upozornění: hostování některých spustitelných souborů pomocí RemoteX nefunguje – je třeba si vyzkoušet.
-Show environment variables;Zobrazit proměnné prostředí
 Add environment variables;Přidat proměnné prostředí
 write permissions alert;"
 Chybí oprávnění pro zápis do složky „{0}“!
@@ -266,7 +258,6 @@ When the default host or port is unavailable the alternate addresses will be tri
 support multi-address multi-account;support multi-address multi-account
 We are not able to connect to xxx;We are not able to connect to `{0}`!
 XXX is already existed!;`{0}` is already existed!
-XXX is not existed!;`{0}` is not existed!
 Show credentials info;Zobrazit informace o přihlašovacích údajích
 Sorting;Řazení
 Sort by drag;Seřadit přetažením
@@ -308,7 +299,6 @@ append blank after value;za hodnotu připojit prázdné místo
 Do you want to replace the current parameter list with preset value?;Chcete nahradit aktuální seznam parametrů přednastavenou hodnotou?
 One option per line;Jedna možnost na řádek
 Use vertical lines to separate descriptions;K oddělení popisů použijte svislé čáry (hodnota|popis)
-Automatically focus on the content when selecting a tab;Při výběru karty se automaticky zaměří na obsah
 Copy the port along with the address when copying;Při kopírování zkopírujte port spolu s adresou
 TerminalCopyOnSelect;Automaticky kopírovat text vybraný v terminálu
 AddArgument;Přidat argument

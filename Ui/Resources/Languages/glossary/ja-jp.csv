@@ -47,8 +47,6 @@ Color1;色1
 Color2;色2
 Background;背景
 Normal;通常
-Lighter;明るめ
-Darker;暗め
 Font;フォント
 Font size;フォントサイズ
 Themes;テーマ
@@ -70,7 +68,6 @@ All;すべて
 Protocol;プロトコル
 Cameras;カメラ
 Upload;アップロード
-filter_mainwindow;キーワード または '#' + タグ名 または Tabキー
 Search (Ctrl+F);検索 (Ctrl + F)
 hotkey_already_registered;このホットキーの組み合わせは既に使用されています
 hotkey_registered_fail;ホットキーの登録に失敗しました
@@ -124,11 +121,9 @@ server_editor_bulk_editing_title;一括編集中:
 server_editor_multi_selected_count;選択項目数:
 server_editor_group_title_common;一般
 Connection Info;接続情报
-Connection Settings;コネクション
 server_editor_group_title_display;ディスプレイ
 server_editor_group_title_advantage;高度な設定
 server_editor_group_title_gateway;RDゲートウェイサーバー
-server_editor_tags_tag;「,」で区切って複数入力できます
 Script before connect;接続前スクリプト
 Hide script window;"スクリプトウィンドウを表示しない
 (時間のかかるスクリプトにはお勧めしません)"
@@ -189,8 +184,6 @@ server_editor_gateway_server_host_name;サーバー名
 server_editor_gateway_logon_method;ログオン方法
 server_editor_gateway_logon_method_psw;パスワード
 server_editor_gateway_logon_method_smart_card;ICカード
-server_editor_gateway_bypass_gateway_for_local_address;ローカル アドレスの RD ゲートウェイ サーバーをバイパスする
-How to select the specified monitors;どのようにモニターを使用するかを指定します
 mstsc.exe mode;mstsc.exe モード
 In this mode RDP will start the session in the way mstsc.exe xxxx.rdp in CMD, it can offer more custom parameters.;このモードでは、RemoteXのウィンドウの代わりに、より多くのカスタムパラメーターを利用可能な 'mstsc.exe xxxx.rdp' という方法でRDPセッションを実行します。
 Note: This mode will be automatically enabled if there are 2+ monitors with different display scaling on your PC and you selected the full screen mode.;注: PC上に異なる表示スケーリングのモニターが2台以上あり、フルスクリーンモードを選択した場合には、このモードが自動的に有効になります。
@@ -229,7 +222,6 @@ Can not be empty!;記入が必要です
 Hosting;ホスティング
 Hosting this exe in RemoteX tab view?;このexeをRemoteXのウィンドウでホストする
 Caution: some exe can not be hosted in RemoteX.;注意: exeによってはRemoteXのウィンドウでホストできないかもしれません。ご自身でテストしてください。
-Show environment variables;環境変数を表示する
 Add environment variables;環境変数を追加
 write permissions alert;"ディレクトリ `{0}` への書き込みが許可されていません
 以下をお試しください:
@@ -267,7 +259,6 @@ When the default host or port is unavailable the alternate addresses will be tri
 support multi-address multi-account;複数アカウント対応
 We are not able to connect to xxx;`{0}` に接続できません
 XXX is already existed!;`{0}` は既に存在しています
-XXX is not existed!;`{0}` is not existed!
 Show credentials info;接続先とユーザー名の表示
 Sorting;並べ替え
 Sort by drag;ドラッグで並べ替え
@@ -309,7 +300,6 @@ append blank after value;値の後に空白を追加する
 Do you want to replace the current parameter list with preset value?;引数リストをこのプログラムのプリセット値に置き換えますか？
 One option per line;1行に1項目
 Use vertical lines to separate descriptions;'|' で値とラベルを区切ります (値|ラベル)
-Automatically focus on the content when selecting a tab;タブを選択するとコンテンツに自動的にフォーカスします
 Copy the port along with the address when copying;［ホスト名をクリップボードにコピー］ではポート番号も付加する
 TerminalCopyOnSelect;ターミナルで選択したテキストを自動的にコピーする
 AddArgument;引数を追加

@@ -16,32 +16,46 @@ namespace _1RM.View.Settings.ProtocolConfig;
 
 public class ExternalRunnerSettingsViewModel : IDisposable
 {
-    private readonly ILanguageService _languageService;
-    private readonly PropertyChangedEventHandler? _propertyChangedHandler;
+    private readonly Action _save;
+    private bool _attached;
+    private bool _updating;
     public ExternalRunner ExternalRunner { get; }
 
     public ExternalRunnerSettingsViewModel(ExternalRunner externalRunner, ILanguageService languageService)
+        : this(externalRunner, () => IoC.Get<ProtocolConfigurationService>().Save()) { }
+
+    internal ExternalRunnerSettingsViewModel(ExternalRunner externalRunner, Action save)
     {
         ExternalRunner = externalRunner;
-        _languageService = languageService;
+        _save = save;
+    }
 
-        _propertyChangedHandler = (sender, args) =>
-        {
-            if (args.PropertyName == nameof(Model.ProtocolRunner.ExternalRunner.ExePath))
-            {
-                AutoArguments();
-            }
-            IoC.Get<ProtocolConfigurationService>().Save();
-        };
-        ExternalRunner.PropertyChanged += _propertyChangedHandler;
+    internal void Attach()
+    {
+        if (_attached) return;
+        ExternalRunner.PropertyChanged += RunnerChanged;
+        _attached = true;
     }
 
     public void Dispose()
     {
-        // Unsubscribe from event to prevent memory leak
-        if (_propertyChangedHandler != null)
+        if (!_attached) return;
+        ExternalRunner.PropertyChanged -= RunnerChanged;
+        _attached = false;
+    }
+
+    private void RunnerChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (_updating || args.PropertyName == nameof(ExternalRunner.IsExeExisted)) return;
+        _updating = true;
+        try
         {
-            ExternalRunner.PropertyChanged -= _propertyChangedHandler;
+            if (args.PropertyName == nameof(ExternalRunner.ExePath)) AutoArguments();
+            _save();
+        }
+        finally
+        {
+            _updating = false;
         }
     }
 
@@ -50,7 +64,8 @@ public class ExternalRunnerSettingsViewModel : IDisposable
         if (string.IsNullOrEmpty(ExternalRunner.Arguments))
         {
             var path = ExternalRunner.ExePath;
-            var name = new FileInfo(path).Name.ToLower();
+            if (string.IsNullOrWhiteSpace(path)) return;
+            var name = Path.GetFileName(path).ToLowerInvariant();
             if (name.IndexOf("winscp", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 if (ExternalRunner.OwnerProtocolName == FTP.ProtocolName)
@@ -213,7 +228,7 @@ public class ExternalRunnerSettingsViewModel : IDisposable
                    )
                 {
                     ExternalRunner.EnvironmentVariables.Remove(item);
-                    IoC.Get<ProtocolConfigurationService>().Save();
+                    _save();
                 }
             });
         }
@@ -247,7 +262,7 @@ public class ExternalRunnerSettingsViewModel : IDisposable
                    )
                 {
                     ExternalRunner.SpecialCharacters.Remove(item);
-                    IoC.Get<ProtocolConfigurationService>().Save();
+                    _save();
                 }
             });
         }

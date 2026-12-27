@@ -76,6 +76,7 @@ pub struct SshSession {
     input_tx: tokio_mpsc::Sender<Input>,
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn connect_async(
     host: String,
     port: u16,
@@ -84,6 +85,7 @@ async fn connect_async(
     key_path: Option<String>,
     timeout: Duration,
     prompt: Option<crate::auth::PromptFn>,
+    verify: Option<crate::host_key::VerifyFn>,
 ) -> Result<russh::client::Handle<crate::Handler>, SrError> {
     let config = Arc::new(russh::client::Config {
         // Never auto-disconnect an idle interactive session (the 10s connect
@@ -96,11 +98,9 @@ async fn connect_async(
         keepalive_interval: Some(Duration::from_secs(30)),
         ..<_>::default()
     });
-    let handler = crate::Handler {};
-    let mut session = tokio::time::timeout(timeout, russh::client::connect(config, (host.as_str(), port), handler))
+    let mut session = crate::host_key::connect(config, &host, port, timeout, verify)
         .await
-        .map_err(|_| SrError::Connect(format!("connection to {host}:{port} timed out after {}s", timeout.as_secs())))?
-        .map_err(|e| SrError::Connect(e.to_string()))?;
+        .map_err(SrError::Connect)?;
 
     crate::auth::authenticate(&mut session, &user, password.as_deref(), key_path.as_deref(), prompt)
         .await
@@ -193,6 +193,7 @@ impl SshSession {
         key_path: Option<String>,
         timeout: Duration,
         prompt: Option<crate::auth::PromptFn>,
+        verify: Option<crate::host_key::VerifyFn>,
         startup_command: Option<String>,
     ) -> Result<Self, SrError> {
         let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -211,7 +212,7 @@ impl SshSession {
         let err2 = error.clone();
 
         let connect_result = runtime.block_on(async {
-            match connect_async(host, port, user, password, key_path, timeout, prompt).await {
+            match connect_async(host, port, user, password, key_path, timeout, prompt, verify).await {
                 Ok(session) => {
                     tokio::spawn(run_read_loop(
                         session, out2, closed2, err2.clone(), input_rx, startup_command,

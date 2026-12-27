@@ -11,6 +11,11 @@
 		<LangVersion>latest</LangVersion>
 	</PropertyGroup>
 
+	<!-- Keep optional upstream dictionaries available for downstream builds. -->
+	<ItemGroup Condition="'$(IncludeOptionalDragablzThemes)' != 'true'">
+		<Page Remove="Themes\MahApps.xaml;Themes\MaterialDesign.xaml;Themes\Dockablz.xaml" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<None Include="..\LICENSE" Link="LICENSE" />
 		<None Include="..\README.md" Link="README.md" />

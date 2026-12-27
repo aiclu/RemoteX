@@ -13,9 +13,11 @@
 mod auth;
 mod encrypt;
 mod ftp;
+mod host_key;
 mod log;
 mod session;
 mod sftp;
+mod transfer;
 mod vnc;
 
 use std::ffi::{CStr, c_char};
@@ -23,8 +25,9 @@ use std::panic::{self, AssertUnwindSafe};
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::Duration;
 
-use ftp::{ProgressCb, connect as ftp_connect, delete as ftp_delete, disconnect as ftp_disconnect, download as ftp_download, exists as ftp_exists, list as ftp_list, mkdir as ftp_mkdir, rename as ftp_rename, upload as ftp_upload};
-use sftp::{ProgressCb as SftpProgressCb, connect as sftp_connect, delete as sftp_delete, disconnect as sftp_disconnect, download as sftp_download, exists as sftp_exists, list as sftp_list, mkdir as sftp_mkdir, rename as sftp_rename, upload as sftp_upload};
+use transfer::ProgressCb;
+use ftp::{connect as ftp_connect, delete as ftp_delete, disconnect as ftp_disconnect, download as ftp_download, exists as ftp_exists, list as ftp_list, mkdir as ftp_mkdir, rename as ftp_rename, upload as ftp_upload};
+use sftp::{connect as sftp_connect, delete as sftp_delete, disconnect as sftp_disconnect, download as sftp_download, exists as sftp_exists, list as sftp_list, mkdir as sftp_mkdir, rename as sftp_rename, upload as sftp_upload};
 use session::{SerialSession, SshSession, TelnetSession, sessions};
 
 // ---------------------------------------------------------------------------
@@ -56,24 +59,7 @@ impl std::fmt::Display for SrError {
     }
 }
 
-// ---------------------------------------------------------------------------
-// russh client handler (TOFU host-key policy)
-// ---------------------------------------------------------------------------
-pub struct Handler;
-
-impl russh::client::Handler for Handler {
-    type Error = russh::Error;
-
-    /// Trust-on-first-use: accept any host key on first connect. A future phase
-    /// may record and compare fingerprints. Returning `true` is the silent-TOFU
-    /// policy we locked in during design.
-    async fn check_server_key(
-        &mut self,
-        _server_public_key: &russh::keys::ssh_key::PublicKey,
-    ) -> Result<bool, Self::Error> {
-        Ok(true)
-    }
-}
+use host_key::Handler;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -155,6 +141,24 @@ pub unsafe extern "C" fn sr_connect_interactive(
     err_cap: usize,
     prompt: Option<auth::PromptFn>,
 ) -> i32 {
+    unsafe { sr_connect_verified(host, port, user, password, key_path, handle_out, err_buf, err_cap, prompt, None) }
+}
+
+/// # Safety
+/// Same contract as sr_connect_interactive. Both callbacks are scoped to this call.
+#[no_mangle]
+pub unsafe extern "C" fn sr_connect_verified(
+    host: *const c_char,
+    port: u16,
+    user: *const c_char,
+    password: *const c_char,
+    key_path: *const c_char,
+    handle_out: *mut i64,
+    err_buf: *mut c_char,
+    err_cap: usize,
+    prompt: Option<auth::PromptFn>,
+    verify: Option<host_key::VerifyFn>,
+) -> i32 {
     guard(|| {
         if handle_out.is_null() {
             // SAFETY: caller must provide a valid out-param; null is an error.
@@ -185,6 +189,7 @@ pub unsafe extern "C" fn sr_connect_interactive(
             key_path,
             Duration::from_secs(15),
             prompt,
+            verify,
             None, // startup command is injected by the host once connected
         ) {
             Ok(session) => {
@@ -315,11 +320,6 @@ pub extern "C" fn sr_disconnect(handle: i64) -> i32 {
     })
 }
 
-/// Establish a raw TCP telnet session (minimal IAC negotiation) and return its
-/// handle. Same out-param contract as [`sr_connect`].
-///
-/// # Safety
-/// `handle_out` must be a valid writable `i64`; `host` must be null or a valid
 // ---------------------------------------------------------------------------
 // FTP/FTPS FFI
 // ---------------------------------------------------------------------------
@@ -327,6 +327,22 @@ pub extern "C" fn sr_disconnect(handle: i64) -> i32 {
 /// Establish an FTPS (explicit) session and return its handle.
 #[no_mangle]
 pub unsafe extern "C" fn sr_ftp_connect(
+    host: *const c_char,
+    port: u16,
+    user: *const c_char,
+    password: *const c_char,
+    handle_out: *mut i64,
+    err_buf: *mut c_char,
+    err_cap: usize,
+) -> i32 {
+    unsafe { sr_ftp_connect_tls(host, port, user, password, handle_out, err_buf, err_cap) }
+}
+
+/// New entry point so an old DLL cannot silently use the pre-TLS login path.
+/// # Safety
+/// Same pointer and length requirements as sr_ftp_connect.
+#[no_mangle]
+pub unsafe extern "C" fn sr_ftp_connect_tls(
     host: *const c_char,
     port: u16,
     user: *const c_char,
@@ -371,8 +387,7 @@ pub unsafe extern "C" fn sr_ftp_disconnect(handle: i64) -> i32 {
     })
 }
 
-/// List a directory. JSON array of `RemoteItemDto` is written to the output
-/// buffer; `out_len` receives the byte length (0 when the buffer is too small).
+/// Return the required JSON byte length in out_len. An undersized buffer is untouched.
 #[no_mangle]
 pub unsafe extern "C" fn sr_ftp_list(
     handle: i64,
@@ -383,31 +398,7 @@ pub unsafe extern "C" fn sr_ftp_list(
     err_buf: *mut c_char,
     err_cap: usize,
 ) -> i32 {
-    guard(|| {
-        let Some(path) = (unsafe { cstr_to_owned(path) }) else {
-            unsafe { write_err(err_buf, err_cap, "null path") };
-            return SR_ERR_INVALID_ARG;
-        };
-        match ftp_list(handle, &path) {
-            Ok(json) => {
-                let bytes = json.as_bytes();
-                // Two-phase protocol — see sr_string_encrypt.
-                if out_buf.is_null() || bytes.len() > out_cap {
-                    unsafe { *out_len = bytes.len() };
-                    return SR_OK;
-                }
-                unsafe {
-                    std::ptr::copy_nonoverlapping(bytes.as_ptr(), out_buf, bytes.len());
-                    *out_len = bytes.len();
-                }
-                SR_OK
-            }
-            Err(e) => {
-                unsafe { write_err(err_buf, err_cap, &e) };
-                SR_ERR_CONNECT
-            }
-        }
-    })
+    unsafe { transfer::list_directory(ftp_list, handle, path, out_buf, out_cap, out_len, err_buf, err_cap) }
 }
 
 /// Test whether a remote path exists (file or directory).
@@ -726,6 +717,24 @@ pub unsafe extern "C" fn sr_sftp_connect_interactive(
     err_cap: usize,
     prompt: Option<auth::PromptFn>,
 ) -> i32 {
+    unsafe { sr_sftp_connect_verified(host, port, user, password, key_path, handle_out, err_buf, err_cap, prompt, None) }
+}
+
+/// # Safety
+/// Same contract as sr_sftp_connect_interactive. Both callbacks are scoped to this call.
+#[no_mangle]
+pub unsafe extern "C" fn sr_sftp_connect_verified(
+    host: *const c_char,
+    port: u16,
+    user: *const c_char,
+    password: *const c_char,
+    key_path: *const c_char,
+    handle_out: *mut i64,
+    err_buf: *mut c_char,
+    err_cap: usize,
+    prompt: Option<auth::PromptFn>,
+    verify: Option<host_key::VerifyFn>,
+) -> i32 {
     guard(|| {
         if handle_out.is_null() {
             unsafe { write_err(err_buf, err_cap, "null handle_out") };
@@ -738,7 +747,7 @@ pub unsafe extern "C" fn sr_sftp_connect_interactive(
         };
         let password = unsafe { cstr_to_owned(password) };
         let key_path = unsafe { cstr_to_owned(key_path) };
-        match sftp_connect(&host, port, &user, password, key_path, Duration::from_secs(60), prompt) {
+        match sftp_connect(&host, port, &user, password, key_path, Duration::from_secs(60), prompt, verify) {
             Ok(h) => {
                 unsafe { *handle_out = h };
                 SR_OK
@@ -760,7 +769,7 @@ pub unsafe extern "C" fn sr_sftp_disconnect(handle: i64) -> i32 {
     })
 }
 
-/// List a directory. JSON array of `SftpRemoteItemDto` written to the output buffer.
+/// Return the required JSON byte length in out_len. An undersized buffer is untouched.
 #[no_mangle]
 pub unsafe extern "C" fn sr_sftp_list(
     handle: i64,
@@ -771,31 +780,7 @@ pub unsafe extern "C" fn sr_sftp_list(
     err_buf: *mut c_char,
     err_cap: usize,
 ) -> i32 {
-    guard(|| {
-        let Some(path) = (unsafe { cstr_to_owned(path) }) else {
-            unsafe { write_err(err_buf, err_cap, "null path") };
-            return SR_ERR_INVALID_ARG;
-        };
-        match sftp_list(handle, &path) {
-            Ok(json) => {
-                let bytes = json.as_bytes();
-                // Two-phase protocol — see sr_string_encrypt.
-                if out_buf.is_null() || bytes.len() > out_cap {
-                    unsafe { *out_len = bytes.len() };
-                    return SR_OK;
-                }
-                unsafe {
-                    std::ptr::copy_nonoverlapping(bytes.as_ptr(), out_buf, bytes.len());
-                    *out_len = bytes.len();
-                }
-                SR_OK
-            }
-            Err(e) => {
-                unsafe { write_err(err_buf, err_cap, &e) };
-                SR_ERR_CONNECT
-            }
-        }
-    })
+    unsafe { transfer::list_directory(sftp_list, handle, path, out_buf, out_cap, out_len, err_buf, err_cap) }
 }
 
 /// Test whether a remote path exists.
@@ -901,7 +886,7 @@ pub unsafe extern "C" fn sr_sftp_download(
     handle: i64,
     remote_path: *const c_char,
     local_path: *const c_char,
-    progress: Option<SftpProgressCb>,
+    progress: Option<ProgressCb>,
     cancel: *const std::sync::atomic::AtomicBool,
     err_buf: *mut c_char,
     err_cap: usize,
@@ -927,7 +912,7 @@ pub unsafe extern "C" fn sr_sftp_upload(
     handle: i64,
     local_path: *const c_char,
     remote_path: *const c_char,
-    progress: Option<SftpProgressCb>,
+    progress: Option<ProgressCb>,
     cancel: *const std::sync::atomic::AtomicBool,
     err_buf: *mut c_char,
     err_cap: usize,

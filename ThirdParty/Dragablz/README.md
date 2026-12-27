@@ -8,9 +8,12 @@ See the [MIT license](LICENSE) for attribution and redistribution terms.
 ## Integration
 
 [Ui.csproj](../../Ui/Ui.csproj) references [Dragablz.csproj](Dragablz/Dragablz.csproj)
-directly. Keep the assembly name, WPF XML namespaces and theme dictionaries
-stable when updating the fork. RemoteX uses them in the session window and
-the Fluent preview tool.
+directly. Keep the assembly name, WPF XML namespaces and resource paths
+stable when updating the fork. RemoteX uses `Themes/Generic.xaml` for the
+session window and Fluent preview tool. The default build omits the unused
+MahApps, MaterialDesign and Dockablz dictionaries. To include all three at
+their original pack URIs, build with `-p:IncludeOptionalDragablzThemes=true`.
+The Dockablz controls, Ripple and window behavior remain in both builds.
 
 [TabWindowView.xaml](../../Ui/View/Host/TabWindowView.xaml) sets
 `InterTabController.ReentryGrace` to 40 DIPs. When dragging a tab between

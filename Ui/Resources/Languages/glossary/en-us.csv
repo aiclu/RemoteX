@@ -47,8 +47,6 @@ Color1;Color1
 Color2;Color2
 Background;Background
 Normal;Normal
-Lighter;Lighter
-Darker;Darker
 Font;Font
 Font size;Font size
 Themes;Themes
@@ -70,7 +68,6 @@ All;All
 Protocol;Protocol
 Cameras;Cameras
 Upload;Upload
-filter_mainwindow;Keywords or '#' + tag name or 'Tab' key
 Search (Ctrl+F);Search (Ctrl + F)
 hotkey_already_registered;Hot key already been registered
 hotkey_registered_fail;Failed to register the hot key
@@ -124,11 +121,9 @@ server_editor_bulk_editing_title;You are editing in bulk:
 server_editor_multi_selected_count;Number of selected items:
 server_editor_group_title_common;Common
 Connection Info;Connection Info
-Connection Settings;Connection
 server_editor_group_title_display;Display
 server_editor_group_title_advantage;Advanced Settings
 server_editor_group_title_gateway;RD Gateway Server
-server_editor_tags_tag;Can enter multiple, separated by ','
 Script before connect;Script before connect
 Hide script window;Hide script window(not recommended for script take long time)
 Script after disconnected;Script after disconnected
@@ -188,8 +183,6 @@ server_editor_gateway_server_host_name;Host Name
 server_editor_gateway_logon_method;Logon Method
 server_editor_gateway_logon_method_psw;Password
 server_editor_gateway_logon_method_smart_card;Smart Card
-server_editor_gateway_bypass_gateway_for_local_address;Bypass RD Gateway Server for local address
-How to select the specified monitors;How to select the specified monitors
 mstsc.exe mode;mstsc.exe mode
 In this mode RDP will start the session in the way mstsc.exe xxxx.rdp in CMD, it can offer more custom parameters.;In this mode RDP will start the session in the way 'mstsc.exe xxxx.rdp' in CMD, it can offer more custom parameters.
 Note: This mode will be automatically enabled if there are 2+ monitors with different display scaling on your PC and you selected the full screen mode.;Note: This mode will be automatically enabled if there are 2+ monitors with different display scaling on your PC and you selected the full screen mode.
@@ -228,7 +221,6 @@ Can not be empty!;Can not be empty!
 Hosting;Hosting
 Hosting this exe in RemoteX tab view?;Hosting this exe in RemoteX tab windowView?
 Caution: some exe can not be hosted in RemoteX.;Caution: some exe can not be hosted by RemoteX, please test by your self.
-Show environment variables;Show environment variables
 Add environment variables;Add environment variables
 write permissions alert;"We don't have write permissions for the `{0}` directory!
 Please try:
@@ -265,7 +257,6 @@ When the default host or port is unavailable the alternate addresses will be tri
 support multi-address multi-account;support multi-address multi-account
 We are not able to connect to xxx;We are not able to connect to `{0}`!
 XXX is already existed!;`{0}` is already existed!
-XXX is not existed!;`{0}` is not existed!
 Show credentials info;Show credentials info
 Sorting;Sorting
 Sort by drag;Sort by drag
@@ -307,7 +298,6 @@ append blank after value;append blank after value
 Do you want to replace the current parameter list with preset value?;Do you want to replace the current parameter list with preset value?
 One option per line;One option per line
 Use vertical lines to separate descriptions;Use vertical lines to separate descriptions(value|description)
-Automatically focus on the content when selecting a tab;Automatically focus on the content when selecting a tab
 Copy the port along with the address when copying;Copy the port along with the address when copying
 TerminalCopyOnSelect;Automatically copy selected text in the terminal
 AddArgument;Add argument
@@ -450,3 +440,11 @@ scoop_path_suggestion;Choose a folder outside the installation or use the persis
 scoop_use_path;Use anyway
 open_log_folder;Open log folder and select today's log if available
 log_folder_open_failed;Could not open the log folder.
+SshKeyTitle;Verify SSH host key
+SshKeyFirst;First connection to {0}\n\n{1}\n\nCompare this fingerprint with the server administrator's record. Trust this key for SSH and SFTP on this host and port?
+SshKeyChanged;The SSH host key for {0} has changed. Login was blocked.\nSaved key  {1}\nReceived key  {2}\nVerify the change with your administrator before removing this host's record and reconnecting.\n{3}
+SshKeyCancelled;SSH host key not accepted. Login cancelled.
+SshKeyStoreError;Could not verify or save the SSH host key. Check the local trust record and folder permissions.
+DirectoryTooLarge;The directory listing exceeds 64 MiB. Open a smaller subfolder.
+DirectoryChanged;The directory changed while loading. Refresh and try again.
+FtpTlsFailed;Could not establish a trusted FTPS connection. Check explicit TLS support, the host name and the certificate chain.

@@ -1,12 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.CodeCompletion;
-using ICSharpCode.AvalonEdit.Highlighting;
-using Newtonsoft.Json.Bson;
 using _1RM.Controls;
 using _1RM.Service;
 using System.Windows;
@@ -16,6 +12,19 @@ namespace _1RM.View.Settings.ProtocolConfig;
 public abstract class ExternalRunnerSettingsBase : UserControl
 {
     private CompletionWindow? _completionWindow;
+    protected ExternalRunnerSettingsBase()
+    {
+        // The converter can construct a view model before its page is displayed.
+        // Subscribe only while this control is displaying that runner.
+        Loaded += (_, _) => (DataContext as ExternalRunnerSettingsViewModel)?.Attach();
+        Unloaded += (_, _) => (DataContext as ExternalRunnerSettingsViewModel)?.Dispose();
+        DataContextChanged += (_, args) =>
+        {
+            (args.OldValue as ExternalRunnerSettingsViewModel)?.Dispose();
+            if (IsLoaded) (args.NewValue as ExternalRunnerSettingsViewModel)?.Attach();
+        };
+    }
+
     public void InitBindableAvalonEditor(BindableAvalonEditor avalonEditor)
     {
         avalonEditor.SyntaxHighlighting = null;

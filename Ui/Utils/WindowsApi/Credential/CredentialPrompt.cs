@@ -428,18 +428,6 @@ namespace _1RM.Utils.WindowsApi.Credential
                 ref int pcchMaxPassword
             );
             [DllImport("credui.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-            public static extern bool CredUnPackAuthenticationBufferA(
-                int dwFlags,
-                IntPtr pAuthBuffer,
-                int cbAuthBuffer,
-                StringBuilder pszUserName,
-                ref int pcchMaxUserName,
-                StringBuilder pszDomainName,
-                ref int pcchMaxDomainame,
-                StringBuilder pszPassword,
-                ref int pcchMaxPassword
-            );
-            [DllImport("credui.dll", CharSet = CharSet.Unicode, SetLastError = true)]
             public static extern bool CredUnPackAuthenticationBuffer(
                 int dwFlags,
                 IntPtr pAuthBuffer,

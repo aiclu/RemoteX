@@ -18,7 +18,8 @@ RemoteX is a modern personal remote session manager and launcher. It is a single
 - **Refined launcher and session tabs** with compact Fluent results, quick connection and notes, rounded session tabs, and an alternate-connection menu beside the home list's Connect action.
 - **Consistent credential forms** with adaptive Fluent panels, compact mode selectors, aligned credential dialogs, and validation messages below the inputs.
 - **Protected terminal initialization** with restart guidance for missing dependencies, connection cleanup and a dismissible/retryable in-tab error. Error reports now point exclusively to this repository's GitHub Issues.
-- **SSH and SFTP** support keyboard-interactive authentication, including prompts for verification codes.
+- **SSH and SFTP** support keyboard-interactive authentication, including prompts for verification codes. In this source build, verify the server fingerprint on first use. The built-in clients share a saved key per host and port and block login on a key change.
+- **Built-in FTP** requires explicit FTPS with TLS 1.2 or newer and a certificate trusted by Windows for the server name. No credentials are sent if TLS fails.
 - **Terminal clipboard** supports Ctrl+Shift+C to copy and Ctrl+Shift+V to paste. Enable automatic copying of selected text in Settings → General.
 - **Terminal Tab completion** keeps keyboard focus in the SSH terminal and forwards Tab / Shift+Tab to the remote session, while preserving application shortcuts and focus navigation outside the terminal.
 - Classic profiles migrate to the Windows theme, keeping the last active list, card or tree view. Existing Fluent profiles keep their theme and view.

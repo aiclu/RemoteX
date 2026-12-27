@@ -50,7 +50,13 @@ Run the native tests from the repository root. The updater tests use temporary f
 .\scripts\cargo-msvc.cmd test --manifest-path updater\Cargo.toml
 ```
 
-After building the native library, run `dotnet run --project ssh-rust/ffi-smoke-test -c Debug` to exercise the SSH bindings used by the desktop app. Leave `LIVE_HOST` unset for offline checks. Setting it enables a separate live SSH connection test.
+After building the native library, run `dotnet run --project ssh-rust/ffi-smoke-test -c Debug` to exercise the SSH bindings used by the desktop app. Leave `LIVE_HOST` unset for offline checks. Setting it enables a separate live SSH connection test. The smoke tool has no confirmation UI. It uses the legacy native entry point and requires a verified key in the user's OpenSSH `known_hosts` file.
+
+### Built-in connection checks
+
+- SSH and SFTP share a local host key record per host and port in `.locality/ssh-host-keys`. Verify the SHA-256 fingerprint with the administrator before accepting it on first use. A different key blocks login. For a verified rotation, remove only the record shown in the warning and confirm the new fingerprint on the next connection. Different aliases and alternate addresses have separate records.
+- Built-in FTP requires explicit FTPS (AUTH TLS) with TLS 1.2 or newer. The server name must match its certificate and Windows must trust its chain. Authentication stops if negotiation or verification fails. External runners manage their own connections.
+- FTP and SFTP directory reads accept up to 64 MiB of UTF-8 JSON per listing. A growing directory is retried up to three times after the initial call. This limit does not apply to transferred file sizes.
 
 Run the full RemoteX suite with `dotnet test Tests/Tests.csproj -c Debug`. Tests use isolated temporary data. The former Fluent preview suite is a category in the main project. Run it separately with `dotnet test Tests/Tests.csproj -c Debug --filter TestCategory=FluentPreview`.
 

@@ -47,8 +47,6 @@ Color1;主色
 Color2;副色
 Background;背景色
 Normal;常规
-Lighter;亮色
-Darker;暗色
 Font;字体
 Font size;字体大小
 Themes;主题
@@ -70,7 +68,6 @@ All;全部
 Protocol;协议
 Cameras;摄像头
 Upload;上传
-filter_mainwindow;输入关键词或 '#' + 标签名或Tab键
 Search (Ctrl+F);搜索 (Ctrl + F)
 hotkey_already_registered;快捷键已被占用
 hotkey_registered_fail;快捷键注册失败
@@ -124,11 +121,9 @@ server_editor_bulk_editing_title;你正在批量编辑:
 server_editor_multi_selected_count;选中数量：
 server_editor_group_title_common;常规
 Connection Info;连接参数
-Connection Settings;连接
 server_editor_group_title_display;显示
 server_editor_group_title_advantage;高级
 server_editor_group_title_gateway;RD 网关服务器
-server_editor_tags_tag;可以输入多个，用 ',' 分隔
 Script before connect;会话连接前运行脚本
 Hide script window;隐藏脚本运行窗口（长耗时脚本不推荐勾选）
 Script after disconnected;会话关闭后运行脚本
@@ -188,8 +183,6 @@ server_editor_gateway_server_host_name;服务器地址
 server_editor_gateway_logon_method;登录方法
 server_editor_gateway_logon_method_psw;账号密码
 server_editor_gateway_logon_method_smart_card;智能卡
-server_editor_gateway_bypass_gateway_for_local_address;不对本地地址使用RD网关
-How to select the specified monitors;如何选择指定的显示器
 mstsc.exe mode;mstsc.exe 模式
 In this mode RDP will start the session in the way mstsc.exe xxxx.rdp in CMD, it can offer more custom parameters.;使用 mstsc.exe 打开 .rdp 文件，可设置更多连接参数。
 Note: This mode will be automatically enabled if there are 2+ monitors with different display scaling on your PC and you selected the full screen mode.;注意：在全屏模式且当前有多个缩放率不同的显示器时，该模式将被自动启用
@@ -228,7 +221,6 @@ Can not be empty!;不能为空！
 Hosting;集成
 Hosting this exe in RemoteX tab view?;将该 exe 集成到 RemoteX 的 tab 视图中?
 Caution: some exe can not be hosted in RemoteX.;警告: 某些应用程序无法被集成到 RemoteX 中，请自行测试。
-Show environment variables;显示环境变量
 Add environment variables;添加环境变量
 write permissions alert;"我们没有路径 `{0}` 的写入权限！
 请尝试用以下方法修复问题：
@@ -265,7 +257,6 @@ When the default host or port is unavailable the alternate addresses will be tri
 support multi-address multi-account;支持多地址、多账号
 We are not able to connect to xxx;无法连接到`{0}`!
 XXX is already existed!;`{0}`已经存在！
-XXX is not existed!;`{0}` 不存在！
 Show credentials info;显示账号信息
 Sorting;排序
 Sort by drag;自定义拖拽排序
@@ -307,7 +298,6 @@ append blank after value;在值后添加空格
 Do you want to replace the current parameter list with preset value?;是否将当前参数列表替换为预设值？
 One option per line;一行一个备选项
 Use vertical lines to separate descriptions;用竖线隔开值和描述(值|描述)
-Automatically focus on the content when selecting a tab;选择 tab 后自动聚焦内容
 Copy the port along with the address when copying;复制地址时同时复制端口
 TerminalCopyOnSelect;自动复制终端中选中的文字
 AddArgument;添加参数
@@ -450,3 +440,11 @@ scoop_path_suggestion;建议选择安装目录之外的位置，或使用以下�
 scoop_use_path;仍然使用
 open_log_folder;打开日志目录，若当日日志已生成则选中该文件
 log_folder_open_failed;无法打开日志目录。
+SshKeyTitle;验证 SSH 主机密钥
+SshKeyFirst;首次连接 {0}\n\n{1}\n\n请先向服务器管理员核对指纹。是否为此主机和端口的 SSH 与 SFTP 连接信任此密钥？
+SshKeyChanged;{0} 的 SSH 主机密钥已改变，已阻止登录。\n原指纹  {1}\n新指纹  {2}\n请向管理员核实变更，确认无误后再移除该主机的记录并重新连接。\n{3}
+SshKeyCancelled;未信任 SSH 主机密钥，已取消登录。
+SshKeyStoreError;无法验证或保存 SSH 主机密钥。请检查本地信任记录和目录权限。
+DirectoryTooLarge;目录列表超过 64 MiB，请打开较小的子目录。
+DirectoryChanged;读取时目录内容持续变化，请刷新后重试。
+FtpTlsFailed;无法建立受信任的 FTPS 连接。请检查服务器是否支持显式 TLS，并核对主机名和证书链。

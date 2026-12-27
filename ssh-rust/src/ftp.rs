@@ -3,7 +3,7 @@
 //! Synchronous, blocking session: file transfers are long-running operations
 //! driven from C# through the FFI surface in `lib.rs`. Mirrors the behaviour of
 //! the old FluentFTP transmitter:
-//!   - FTPS explicit (AUTH TLS), TLS 1.2, **accept any certificate**,
+//!   - explicit FTPS (AUTH TLS) with system trust and a TLS 1.2 minimum,
 //!   - list / exists / delete / mkdir / rename,
 //!   - download / upload with an optional progress callback
 //!     (`extern "C" fn(u64)`), cancellation via an atomic flag.
@@ -13,7 +13,7 @@ use std::io::{Read, Write};
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use serde::Serialize;
+use crate::transfer::{ProgressCb, RemoteItemDto};
 
 /// Global FTP session registry keyed by `i64` handle.
 pub fn ftp_sessions() -> &'static Arc<Mutex<HashMap<i64, FtpSession>>> {
@@ -26,40 +26,22 @@ pub struct FtpSession {
     client: Mutex<suppaftp::NativeTlsFtpStream>,
 }
 
-/// JSON representation of one remote item, mirroring `RemoteItem` in C#.
-#[derive(Serialize)]
-pub struct RemoteItemDto {
-    pub name: String,
-    pub full_name: String,
-    pub is_directory: bool,
-    pub is_symlink: bool,
-    pub size: u64,
-    /// Unix epoch seconds, 0 if unknown.
-    pub last_update: i64,
-}
-
 static NEXT_FTP_HANDLE: AtomicI64 = AtomicI64::new(1_000_000_000);
 
-/// Progress callback signature shared with C# (`extern "C" fn(transferred: u64)`).
-pub type ProgressCb = extern "C" fn(u64);
-
-/// Connect to an FTP/FTPS (explicit) server. Accepts any TLS certificate,
-/// mirroring the old FluentFTP `ValidateCertificate` handler.
+/// Negotiate and verify TLS before sending USER or PASS, without plaintext fallback.
 pub fn connect(host: &str, port: u16, username: &str, password: &str) -> Result<i64, String> {
-    let mut client = suppaftp::NativeTlsFtpStream::connect((host, port))
+    let client = suppaftp::NativeTlsFtpStream::connect((host, port))
         .map_err(|e| format!("connect {host}:{port}: {e}"))?;
+
+    let mut tls = native_tls::TlsConnector::builder();
+    tls.min_protocol_version(Some(native_tls::Protocol::Tlsv12));
+    let connector = suppaftp::NativeTlsConnector::from(tls.build().map_err(|e| format!("tls: {e}"))?);
+    let mut client = client
+        .into_secure(connector, host)
+        .map_err(|e| format!("AUTH TLS: {e}"))?;
     client
         .login(username, password)
         .map_err(|e| format!("login: {e}"))?;
-
-    // FTPS explicit (AUTH TLS) with TLS 1.2, accepting any certificate.
-    let mut tls = native_tls::TlsConnector::builder();
-    tls.min_protocol_version(Some(native_tls::Protocol::Tlsv12));
-    tls.danger_accept_invalid_certs(true);
-    let connector = suppaftp::NativeTlsConnector::from(tls.build().map_err(|e| format!("tls: {e}"))?);
-    client = client
-        .into_secure(connector, host)
-        .map_err(|e| format!("AUTH TLS: {e}"))?;
 
     let handle = NEXT_FTP_HANDLE.fetch_add(1, Ordering::SeqCst);
     ftp_sessions()
@@ -288,4 +270,32 @@ pub fn upload(
         .finalize_put_stream(stream)
         .map_err(|e| format!("finalize: {e}"))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+    use std::time::Duration;
+
+    #[test]
+    fn refused_tls_never_receives_credentials() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let peer = std::thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            socket.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+            socket.write_all(b"220 Test server\r\n").unwrap();
+            let mut reader = BufReader::new(socket);
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            assert_eq!(line.trim_end(), "AUTH TLS");
+            reader.get_mut().write_all(b"534 TLS unavailable\r\n").unwrap();
+            line.clear();
+            assert_eq!(reader.read_line(&mut line).unwrap(), 0);
+        });
+        let error = super::connect("127.0.0.1", port, "test", "example").unwrap_err();
+        peer.join().unwrap();
+        assert!(error.starts_with("AUTH TLS:"));
+    }
 }

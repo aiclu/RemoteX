@@ -47,8 +47,6 @@ Color1;Farbe1
 Color2;Farbe2
 Background;Hintergrund
 Normal;Normal
-Lighter;Heller
-Darker;Dunkler
 Font;Schriftart
 Font size;Schriftgröße
 Themes;Farbschema
@@ -70,7 +68,6 @@ All;Alle
 Protocol;Protokoll
 Cameras;Kameras
 Upload;Upload
-filter_mainwindow;Schlüsselwörter oder '#' + Tag-Name
 Search (Ctrl+F);Suche (STRG + F)
 hotkey_already_registered;Hotkey bereits registriert
 hotkey_registered_fail;Fehler bei der Hotkey Registrierung
@@ -124,11 +121,9 @@ server_editor_bulk_editing_title;Sie bearbeiten große Mengen
 server_editor_multi_selected_count;Anzahl ausgwählter Elemente
 server_editor_group_title_common;Allgemein
 Connection Info;Verbindung
-Connection Settings;Verbindung
 server_editor_group_title_display;Anzeige
 server_editor_group_title_advantage;Erweiterte Einstellungen
 server_editor_group_title_gateway;Remotedesktop-Gatewayserver
-server_editor_tags_tag;Mehrere durch „,“ getrennte möglich
 Script before connect;Skript vor Verbindungsaufbau
 Hide script window;Skriptfenster ausblenden (nicht für Skripte mit langer Laufzeit empfohlen)
 Script after disconnected;Script nach Verbindungsende
@@ -188,8 +183,6 @@ server_editor_gateway_server_host_name;Servername
 server_editor_gateway_logon_method;Anmeldemethode
 server_editor_gateway_logon_method_psw;Kennwort anfordern
 server_editor_gateway_logon_method_smart_card;Smartcard
-server_editor_gateway_bypass_gateway_for_local_address;Remotedesktop-Gatewayserver für lokale Adressen umgehen
-How to select the specified monitors;So wählen Sie die angegebenen Monitore aus
 mstsc.exe mode;mstsc.exe-Modus
 In this mode RDP will start the session in the way mstsc.exe xxxx.rdp in CMD, it can offer more custom parameters.;In diesem Modus startet die RDP Sitzung als „mstsc.exe xxxx.rdp“ in CMD und es können weitere benutzerdefinierte Parameter genutzt werden..
 Note: This mode will be automatically enabled if there are 2+ monitors with different display scaling on your PC and you selected the full screen mode.;Hinweis: Dieser Modus wird automatisch aktiviert, wenn auf Ihrem PC zwei oder mehr Monitore mit unterschiedlicher Anzeigeskalierung vorhanden sind und Sie den Vollbildmodus ausgewählt haben.
@@ -228,7 +221,6 @@ Can not be empty!;Darf nicht leer bleiben!
 Hosting;Hosting
 Hosting this exe in RemoteX tab view?;Diese Exe in RemoteX-Tab-Fensteransicht hosten?
 Caution: some exe can not be hosted in RemoteX.;Achtung: Einige Dateien können nicht von RemoteX gehosted werden, bitte selbst testen.
-Show environment variables;Umgebungsvariablen anzeigen
 Add environment variables;Fügen Sie Umgebungsvariablen hinzu
 write permissions alert;"Keine Schreibberechtigung für das Verzeichnis `{0}`!
 Versuchen Sie:
@@ -265,7 +257,6 @@ When the default host or port is unavailable the alternate addresses will be tri
 support multi-address multi-account;Multi-Address-, Multi-Account-Unterstützung
 We are not able to connect to xxx;Keine Verbindung zu `{0}` möglich!
 XXX is already existed!;`{0}` bereits vorhanden!
-XXX is not existed!;`{0}` nicht vorhanden!
 Show credentials info;Anmeldeinformationen anzeigen
 Sorting;Sortierung
 Sort by drag;Sortieren durch Verschieben
@@ -307,7 +298,6 @@ append blank after value;Leerzeichen dem Wert anhängen
 Do you want to replace the current parameter list with preset value?;Möchten Sie die aktuelle Parameterliste durch einen voreingestellten Wert ersetzen?
 One option per line;Eine Option pro Zeile
 Use vertical lines to separate descriptions;Verwenden Sie einen senkrechten Strich (Pipe), um Beschreibungen zu trennen (Wert|Beschreibung).
-Automatically focus on the content when selecting a tab;Automatisch Focus auf den Inhalten setzten, wenn ein Tab ausgwählt wird
 Copy the port along with the address when copying;Beim Kopieren Adresse mit Port verwenden
 TerminalCopyOnSelect;Markierten Text im Terminal automatisch kopieren
 AddArgument;Argument hinzufügen

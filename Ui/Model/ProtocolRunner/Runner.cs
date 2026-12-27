@@ -13,6 +13,7 @@ namespace _1RM.Model.ProtocolRunner
     [JsonConverter(typeof(JsonKnownTypesConverter<Runner>))] // json serialize/deserialize derived types https://stackoverflow.com/a/60296886/8629624
     [JsonKnownType(typeof(Runner), nameof(Runner))]
     [JsonKnownType(typeof(ExternalRunner), nameof(ExternalRunner))]
+    [JsonKnownType(typeof(ExternalRunnerForSSH), nameof(ExternalRunnerForSSH))]
     [JsonKnownType(typeof(InternalDefaultRunner), nameof(InternalDefaultRunner))]
     [JsonKnownType(typeof(RustSshRunner), nameof(RustSshRunner))]
     [JsonKnownType(typeof(RustTelnetRunner), nameof(RustTelnetRunner))]
@@ -30,6 +31,7 @@ namespace _1RM.Model.ProtocolRunner
         {
             nameof(Runner),
             nameof(ExternalRunner),
+            nameof(ExternalRunnerForSSH),
             nameof(InternalDefaultRunner),
             nameof(RustSshRunner),
             nameof(RustTelnetRunner),

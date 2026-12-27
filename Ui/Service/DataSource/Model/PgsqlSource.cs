@@ -59,7 +59,6 @@ namespace _1RM.Service.DataSource.Model
             set
             {
                 EncryptPassword = string.IsNullOrEmpty(value) ? "" : UnSafeStringEncipher.SimpleEncrypt(value);
-                var t = UnSafeStringEncipher.SimpleDecrypt(EncryptPassword);
                 RaisePropertyChanged();
             }
         }

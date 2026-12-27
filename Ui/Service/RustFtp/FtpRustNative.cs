@@ -25,14 +25,14 @@ namespace _1RM.Service.RustFtp
         // ---- FTP ----
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
-        internal static partial int sr_ftp_connect(
+        internal static partial int sr_ftp_connect_tls(
             string host,
             ushort port,
             string user,
             string password,
             out long handle,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName)]
         internal static partial int sr_ftp_disconnect(long handle);
@@ -42,10 +42,10 @@ namespace _1RM.Service.RustFtp
             long handle,
             string path,
             [Out] byte[] outBuf,
-            int outCap,
-            out nint outLen,
+            nuint outCap,
+            out nuint outLen,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_ftp_exists(
@@ -53,21 +53,21 @@ namespace _1RM.Service.RustFtp
             string path,
             out byte outExists,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_ftp_delete(
             long handle,
             string path,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_ftp_mkdir(
             long handle,
             string path,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_ftp_rename(
@@ -75,7 +75,7 @@ namespace _1RM.Service.RustFtp
             string path,
             string newPath,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_ftp_download(
@@ -85,7 +85,7 @@ namespace _1RM.Service.RustFtp
             nint progressCb,
             nint cancel,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_ftp_upload(
@@ -95,12 +95,12 @@ namespace _1RM.Service.RustFtp
             nint progressCb,
             nint cancel,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         // ---- SFTP ----
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
-        internal static partial int sr_sftp_connect_interactive(
+        internal static partial int sr_sftp_connect_verified(
             string host,
             ushort port,
             string user,
@@ -108,8 +108,9 @@ namespace _1RM.Service.RustFtp
             string? keyPath,
             out long handle,
             [Out] byte[] errBuf,
-            int errCap,
-            RustSsh.SshChallenge.Callback prompt);
+            nuint errCap,
+            RustSsh.SshChallenge.Callback prompt,
+            RustSsh.SshHostTrust.Callback verify);
 
         [LibraryImport(DllName)]
         internal static partial int sr_sftp_disconnect(long handle);
@@ -119,10 +120,10 @@ namespace _1RM.Service.RustFtp
             long handle,
             string path,
             [Out] byte[] outBuf,
-            int outCap,
-            out nint outLen,
+            nuint outCap,
+            out nuint outLen,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_sftp_exists(
@@ -130,21 +131,21 @@ namespace _1RM.Service.RustFtp
             string path,
             out byte outExists,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_sftp_delete(
             long handle,
             string path,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_sftp_mkdir(
             long handle,
             string path,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_sftp_rename(
@@ -152,7 +153,7 @@ namespace _1RM.Service.RustFtp
             string path,
             string newPath,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_sftp_download(
@@ -162,7 +163,7 @@ namespace _1RM.Service.RustFtp
             nint progressCb,
             nint cancel,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
 
         [LibraryImport(DllName, StringMarshalling = StringMarshalling.Utf8)]
         internal static partial int sr_sftp_upload(
@@ -172,6 +173,6 @@ namespace _1RM.Service.RustFtp
             nint progressCb,
             nint cancel,
             [Out] byte[] errBuf,
-            int errCap);
+            nuint errCap);
     }
 }

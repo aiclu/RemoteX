@@ -47,8 +47,6 @@ Color1;Цвет1
 Color2;Цвет2
 Background;Фон
 Normal;Нормальный
-Lighter;Светлее
-Darker;Темнее
 Font;Шрифт
 Font size;Размер шрифта
 Themes;Темы
@@ -70,7 +68,6 @@ All;Все
 Protocol;Протокол
 Cameras;Камеры
 Upload;Загрузить
-filter_mainwindow;Ключевые слова или «#» + имя тега или клавиша «Tab»
 Search (Ctrl+F);Поиск (Ctrl + F)
 hotkey_already_registered;Горячая клавиша уже зарегистрирована
 hotkey_registered_fail;Не удалось зарегистрировать горячую клавишу
@@ -124,11 +121,9 @@ server_editor_bulk_editing_title;Вы редактируете массово:
 server_editor_multi_selected_count;Количество выбранных:
 server_editor_group_title_common;Общие
 Connection Info;Подключение
-Connection Settings;Подключение
 server_editor_group_title_display;Экран
 server_editor_group_title_advantage;Расширенные настройки
 server_editor_group_title_gateway;Сервер шлюза удаленных рабочих столов
-server_editor_tags_tag;Можно ввести несколько, разделив их ','
 Script before connect;Скрипт перед подключением
 Hide script window;Скрыть окно скрипта (не рекомендуется для скриптов, которые занимают много времени)
 Script after disconnected;Скрипт после отключения
@@ -188,8 +183,6 @@ server_editor_gateway_server_host_name;Имя хоста
 server_editor_gateway_logon_method;Метод входа в систему
 server_editor_gateway_logon_method_psw;Пароль
 server_editor_gateway_logon_method_smart_card;Смарт-карта
-server_editor_gateway_bypass_gateway_for_local_address;Обход сервера шлюза удаленных рабочих столов для локального адреса
-How to select the specified monitors;Как выбрать указанные мониторы
 mstsc.exe mode;Режим mstsc.exe
 In this mode RDP will start the session in the way mstsc.exe xxxx.rdp in CMD, it can offer more custom parameters.;В этом режиме RDP запускает сеанс в формате «mstsc.exe xxxx.rdp» в командной строке. Это может предлагать больше настраиваемых параметров.
 Note: This mode will be automatically enabled if there are 2+ monitors with different display scaling on your PC and you selected the full screen mode.;Примечание: Этот режим будет автоматически включен, если на вашем компьютере установлено более 2 мониторов с разным масштабированием изображения и вы выбрали полноэкранный режим.
@@ -228,7 +221,6 @@ Can not be empty!;Не может быть пустым!
 Hosting;Размещение
 Hosting this exe in RemoteX tab view?;Разместить этот exe-файл на вкладке RemoteX windowView?
 Caution: some exe can not be hosted in RemoteX.;Внимание: некоторые exe-файлы не могут быть размещены на RemoteX, пожалуйста, проверьте файл сами.
-Show environment variables;Показать переменные среды
 Add environment variables;Добавьте переменные среды
 write permissions alert;"У нас нет прав на запись в каталог `{0}`!
 Пожалуйста попробуйте:
@@ -265,7 +257,6 @@ When the default host or port is unavailable the alternate addresses will be tri
 support multi-address multi-account;поддержка нескольких адресов и нескольких учетных записей
 We are not able to connect to xxx;Невозможно подключиться к `{0}`!
 XXX is already existed!;`{0}` уже существует!
-XXX is not existed!;`{0}` не существует!
 Show credentials info;Показать учетные данные
 Sorting;Сортировка
 Sort by drag;Сортировать перетаскиванием
@@ -307,7 +298,6 @@ append blank after value;добавить пробел после значени
 Do you want to replace the current parameter list with preset value?;Хотите заменить текущий список параметров заданным значением?
 One option per line;Один вариант в строке
 Use vertical lines to separate descriptions;Используйте вертикальные линии для разделения описаний (значение|описание)
-Automatically focus on the content when selecting a tab;Автоматически фокусироваться на содержимом при выборе вкладки
 Copy the port along with the address when copying;Копировать порт вместе с адресом при копировании
 TerminalCopyOnSelect;Автоматически копировать выделенный в терминале текст
 AddArgument;Добавить аргумент

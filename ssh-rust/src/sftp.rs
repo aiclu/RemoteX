@@ -10,10 +10,8 @@ use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
-use serde::Serialize;
+use crate::transfer::{ProgressCb, RemoteItemDto};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-
-use crate::Handler;
 
 /// Global SFTP session registry keyed by `i64` handle.
 pub fn sftp_sessions() -> &'static Arc<Mutex<HashMap<i64, SftpSession>>> {
@@ -27,22 +25,7 @@ pub struct SftpSession {
     sftp: Arc<russh_sftp::client::SftpSession>,
 }
 
-/// JSON representation of one remote item (shared shape with FTP).
-#[derive(Serialize)]
-pub struct SftpRemoteItemDto {
-    pub name: String,
-    pub full_name: String,
-    pub is_directory: bool,
-    pub is_symlink: bool,
-    pub size: u64,
-    /// Unix epoch seconds, 0 if unknown.
-    pub last_update: i64,
-}
-
 static NEXT_SFTP_HANDLE: AtomicI64 = AtomicI64::new(2_000_000_000);
-
-/// Progress callback signature shared with C# (`extern "C" fn(transferred: u64)`).
-pub type ProgressCb = extern "C" fn(u64);
 
 /// Connect to an SFTP server over a fresh SSH connection.
 #[allow(clippy::too_many_arguments)]
@@ -54,6 +37,7 @@ pub fn connect(
     key_path: Option<String>,
     timeout: Duration,
     prompt: Option<crate::auth::PromptFn>,
+    verify: Option<crate::host_key::VerifyFn>,
 ) -> Result<i64, String> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
@@ -71,13 +55,9 @@ pub fn connect(
                 keepalive_interval: Some(Duration::from_secs(30)),
                 ..<_>::default()
             });
-            let mut session = tokio::time::timeout(
-                Duration::from_secs(20),
-                russh::client::connect(config, (host, port), Handler {}),
-            )
-            .await
-            .map_err(|_| format!("tcp connect to {host}:{port} timed out"))?
-            .map_err(|e| format!("connect {host}:{port}: {e}"))?;
+            let mut session = crate::host_key::connect(config, host, port, Duration::from_secs(20), verify)
+                .await
+                .map_err(|e| format!("connect {host}:{port}: {e}"))?;
 
             crate::auth::authenticate(&mut session, user, password.as_deref(), key_path.as_deref(), prompt)
                 .await?;
@@ -177,7 +157,7 @@ pub fn list(handle: i64, path: &str) -> Result<String, String> {
 
     let items = runtime
         .block_on(async move {
-            let mut out: Vec<SftpRemoteItemDto> = Vec::new();
+            let mut out: Vec<RemoteItemDto> = Vec::new();
             let mut entries = sftp.read_dir(&path).await.map_err(|e| format!("read_dir {path}: {e}"))?;
             for entry in entries.by_ref() {
                 let name = entry.file_name();
@@ -186,7 +166,7 @@ pub fn list(handle: i64, path: &str) -> Result<String, String> {
                 let size = md.len();
                 let is_symlink = md.is_symlink();
                 let full = entry.path();
-                out.push(SftpRemoteItemDto {
+                out.push(RemoteItemDto {
                     name,
                     full_name: full,
                     is_directory: is_dir,

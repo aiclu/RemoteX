@@ -89,63 +89,36 @@ namespace _1RM.Service
 
         private static readonly string[] Special_Marks_in_XAML_Content = { "&", "<", ">", "\r", "\n" };
         private static readonly string[] Special_Characters_in_XAML_Content = { "&amp;", "&lt;", "&gt;", "\\r", "\\n" };
-        private static ResourceDictionary? GetResourceDictionaryByXamlUri(string path)
-        {
-            try
-            {
-                var resourceDictionary = MultiLanguageHelper.LangDictFromXamlUri(new Uri(path));
-                if (resourceDictionary != null)
-                {
-                    foreach (var key in resourceDictionary.Keys)
-                    {
-                        if (resourceDictionary[key] is string val)
-                        {
-                            for (int j = 0; j < Special_Characters_in_XAML_Content.Length; j++)
-                            {
-                                val = val.Replace(Special_Characters_in_XAML_Content[j], Special_Marks_in_XAML_Content[j]);
-                            }
-                            resourceDictionary[key] = val;
-                        }
-                    }
-                    return resourceDictionary;
-                }
-            }
-            catch (Exception e)
-            {
-                SimpleLogHelper.Error(e);
-            }
-            return null;
-        }
+        private static ResourceDictionary? GetResourceDictionaryByXamlUri(string path) =>
+            LoadLanguage(() => MultiLanguageHelper.LangDictFromXamlUri(new Uri(path)));
 
         private static ResourceDictionary? GetResourceDictionaryByXamlFilePath(string path)
         {
             Debug.Assert(path.EndsWith(".xaml", true, CultureInfo.InstalledUICulture));
+            return LoadLanguage(() => MultiLanguageHelper.LangDictFromXamlFile(path));
+        }
+
+        private static ResourceDictionary? LoadLanguage(Func<ResourceDictionary?> load)
+        {
             try
             {
-                var resourceDictionary = MultiLanguageHelper.LangDictFromXamlFile(path);
-                if (resourceDictionary != null)
+                var dictionary = load();
+                if (dictionary == null) return null;
+                foreach (var key in dictionary.Keys)
                 {
-                    foreach (var key in resourceDictionary.Keys)
-                    {
-                        if (resourceDictionary[key] is string val)
-                        {
-                            for (int j = 0; j < Special_Characters_in_XAML_Content.Length; j++)
-                            {
-                                val = val.Replace(Special_Characters_in_XAML_Content[j], Special_Marks_in_XAML_Content[j]);
-                            }
-                            resourceDictionary[key] = val;
-                        }
-                    }
-                    return resourceDictionary;
+                    if (dictionary[key] is not string value) continue;
+                    for (int i = 0; i < Special_Characters_in_XAML_Content.Length; i++)
+                        value = value.Replace(Special_Characters_in_XAML_Content[i], Special_Marks_in_XAML_Content[i]);
+                    dictionary[key] = value;
                 }
+                return dictionary;
             }
             catch (Exception e)
             {
                 SimpleLogHelper.Error(e);
+                return null;
             }
-            return null;
         }
-
 
         private void AddLanguage(string code, string name, ResourceDictionary resourceDictionary)
         {

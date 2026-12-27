@@ -311,7 +311,7 @@ mod tests {
 
     #[tokio::test]
     async fn loopback_ssh_and_sftp_entry_points() {
-        for sftp in [false, true] {
+        for (sftp, allow) in [(false, true), (true, true), (false, false), (true, false)] {
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
             let port = listener.local_addr().unwrap().port();
             let server = tokio::spawn(async move {
@@ -323,9 +323,9 @@ mod tests {
             });
             tokio::task::spawn_blocking(move || unsafe {
                 let connect = if sftp {
-                    crate::sr_sftp_connect_interactive
+                    crate::sr_sftp_connect_verified
                 } else {
-                    crate::sr_connect_interactive
+                    crate::sr_connect_verified
                 };
                 let mut handle = 0;
                 let mut error = [0i8; 512];
@@ -339,7 +339,15 @@ mod tests {
                     error.as_mut_ptr(),
                     error.len(),
                     Some(otp),
+                    Some(if allow { accept_test_key } else { reject_test_key }),
                 );
+                if !allow {
+                    assert_eq!(rc, crate::SR_ERR_CONNECT);
+                    assert_eq!(handle, 0);
+                    let message = std::ffi::CStr::from_ptr(error.as_ptr()).to_string_lossy();
+                    assert!(message.contains("not trusted"), "{message}");
+                    return;
+                }
                 assert_eq!(
                     rc,
                     crate::SR_OK,
@@ -359,16 +367,26 @@ mod tests {
         }
     }
 
+    extern "C" fn reject_test_key(_: *const u8, _: usize) -> i32 {
+        0
+    }
+
+    extern "C" fn accept_test_key(ptr: *const u8, len: usize) -> i32 {
+        let fingerprint = unsafe { std::slice::from_raw_parts(ptr, len) };
+        i32::from(fingerprint.starts_with(b"SHA256:") && len == 50)
+    }
+
     async fn login(user: &str, password: &str, cb: Option<PromptFn>) -> Result<(), String> {
         let (client, server) = tokio::io::duplex(65536);
         let config = config();
+        let handler = crate::host_key::fixture(config.keys[0].public_key().clone());
         tokio::spawn(async move {
             let session = server::run_stream(Arc::new(config), server, MockServer(0))
                 .await
                 .unwrap();
             let _ = session.await;
         });
-        let mut handle = russh::client::connect_stream(Default::default(), client, crate::Handler)
+        let mut handle = russh::client::connect_stream(Default::default(), client, handler)
             .await
             .unwrap();
         tokio::time::timeout(

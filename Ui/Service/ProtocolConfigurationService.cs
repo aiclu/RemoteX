@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Net.Sockets;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -61,22 +60,8 @@ namespace _1RM.Service
             ProtocolConfigs.Add(FTP.ProtocolName, InitProtocol(protocolFolderName, new FTP(), new InternalDefaultRunner(FTP.ProtocolName), $"Built-in FTP"));
 
 
-            // add macros to ExternalRunner
-            foreach (var config in ProtocolConfigs)
-            {
-                var protocolName = config.Key;
-                foreach (var runner in config.Value.Runners)
-                {
-                    if (runner is ExternalRunner er)
-                    {
-                        er.MarcoNames = config.Value.MarcoNames;
-                        runner.OwnerProtocolName = protocolName;
-                    }
-                }
-            }
-
-            // SSH_PRIVATE_KEY_PATH 改名为 1RM_PRIVATE_KEY_PATH 2023年10月12日，TODO 一年后删除此代码
-            var kys = new Dictionary<string, string>()
+            // Imported profiles can still contain legacy placeholders, even after upgrading.
+            var legacyMacros = new Dictionary<string, string>()
             {
                 { "%SSH_PRIVATE_KEY_PATH%", "%1RM_PRIVATE_KEY_PATH%" },
                 { "%HOSTNAME%", "%1RM_HOSTNAME%" },
@@ -86,44 +71,35 @@ namespace _1RM.Service
                 { "%PRIVATE_KEY_PATH%", "%1RM_PRIVATE_KEY_PATH%" },
             };
 
-            bool saveFlag = false;
-            foreach (var config in ProtocolConfigs)
+            bool macrosChanged = false;
+            string Migrate(string? value)
             {
-                var protocolName = config.Key;
-                foreach (var runner in config.Value.Runners)
+                if (string.IsNullOrEmpty(value)) return "";
+                var migrated = value;
+                foreach (var (oldName, currentName) in legacyMacros)
+                    migrated = migrated.Replace(oldName, currentName);
+                macrosChanged |= migrated != value;
+                return migrated;
+            }
+
+            foreach (var (protocolName, settings) in ProtocolConfigs)
+            {
+                foreach (var runner in settings.Runners.OfType<ExternalRunner>())
                 {
-                    if (runner is ExternalRunner er)
-                    {
-                        foreach (var ky in kys)
-                        {
-                            if (er.Arguments.IndexOf(ky.Key, StringComparison.Ordinal) >= 0)
-                            {
-                                saveFlag = true;
-                                er.Arguments = er.Arguments.Replace(ky.Key, ky.Value);
-                            }
-
-                            foreach (var p in er.Params.Keys)
-                            {
-                                if (er.Params[p].IndexOf(ky.Key, StringComparison.Ordinal) >= 0)
-                                {
-                                    saveFlag = true;
-                                    er.Params[p] = er.Params[p].Replace(ky.Key, ky.Value);
-                                }
-                            }
-
-                            foreach (var t in er.EnvironmentVariables)
-                            {
-                                if (t.Value.IndexOf(ky.Key, StringComparison.Ordinal) >= 0)
-                                {
-                                    saveFlag = true;
-                                    t.Value = t.Value.Replace(ky.Key, ky.Value);
-                                }
-                            }
-                        }
-                    }
+                    runner.MarcoNames = settings.MarcoNames;
+                    runner.OwnerProtocolName = protocolName;
+                    runner.Arguments = Migrate(runner.Arguments);
+                    // Keep the legacy parameters and the SSH editor's typed value in sync.
+                    var parameters = runner.Params ??= new();
+                    foreach (var key in parameters.Keys.ToArray())
+                        parameters[key] = Migrate(parameters[key]);
+                    if (runner is ExternalRunnerForSSH ssh && !string.IsNullOrEmpty(ssh.ArgumentsForPrivateKey))
+                        ssh.ArgumentsForPrivateKey = Migrate(ssh.ArgumentsForPrivateKey);
+                    foreach (var variable in runner.EnvironmentVariables)
+                        if (variable != null) variable.Value = Migrate(variable.Value);
                 }
             }
-            if (saveFlag)
+            if (macrosChanged)
             {
                 Save();
             }
@@ -132,7 +108,7 @@ namespace _1RM.Service
 
         public static ProtocolSettings? LoadConfig(string protocolFolderName, string protocolName)
         {
-            protocolName = protocolName.ToUpper();
+            protocolName = protocolName.ToUpperInvariant();
             var file = Path.Combine(protocolFolderName, $"{protocolName}.json");
             if (File.Exists(file))
             {
@@ -156,55 +132,44 @@ namespace _1RM.Service
                     // (e.g. PuttyRunner / KittyRunner after the Rust migration).
                 }
 
-                // fallback to manual parse
+                // Recover only registered runners, in file order. InitProtocol will
+                // substitute the built-in runner if the selection itself was retired.
+                JObject root;
                 try
                 {
-                    var c = new ProtocolSettings();
-                    var jObject = JObject.Parse(jsonStr);
-                    if (jObject["SelectedRunnerName"] == null || jObject["Runners"] == null)
-                    {
-                        return null;
-                    }
-                    c.SelectedRunnerName = jObject["SelectedRunnerName"]!.ToString();
-
-                    // 读取 Runners 数组
-                    var runners = (JArray)jObject["Runners"];
-                    foreach (var runnerJObj in runners)
-                    {
-                        var runnerJson = runnerJObj.ToString();
-                        // Skip runner entries whose $type is no longer registered
-                        // (e.g. legacy PuttyRunner / KittyRunner). They are unusable
-                        // anyway, and silently discarding them keeps startup logs clean.
-                        var typeName = runnerJObj["$type"]?.ToString();
-                        if (string.IsNullOrEmpty(typeName) || !Runner.KnownDiscriminators.Contains(typeName))
-                        {
-                            continue;
-                        }
-                        try
-                        {
-                            var runner = JsonConvert.DeserializeObject<Runner>(runnerJson);
-                            if (runner != null)
-                            {
-                                runner.OwnerProtocolName = protocolName;
-                                c.Runners.Add(runner);
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            UnifyTracing.Error(e);
-                            SimpleLogHelper.Error(e);
-                        }
-                    }
+                    root = JObject.Parse(jsonStr);
                 }
-                catch (Exception e)
+                catch (JsonException)
                 {
-                    // ignored
+                    return null;
                 }
+                if (root["Runners"] is not JArray runners) return null;
+
+                var recovered = new ProtocolSettings
+                {
+                    SelectedRunnerName = root["SelectedRunnerName"]?.ToString() ?? ""
+                };
+                foreach (var item in runners.OfType<JObject>())
+                {
+                    if (item["$type"]?.ToString() is not { } type ||
+                        !Runner.KnownDiscriminators.Contains(type)) continue;
+                    try
+                    {
+                        if (item.ToObject<Runner>() is not { } runner) continue;
+                        runner.OwnerProtocolName = protocolName;
+                        recovered.Runners.Add(runner);
+                    }
+                    catch (Exception)
+                    {
+                        // One malformed runner must not discard its siblings. Its
+                        // arguments or environment may contain secrets, so omit them.
+                    }
+                }
+                return recovered.Runners.Count == 0 ? null : recovered;
             }
 
             return null;
         }
-
 
         private static ProtocolSettings InitProtocol<T, T2>(string protocolFolderName, T protocolBase, T2 defaultRunner, string defaultRunnerName) where T : ProtocolBase where T2 : Runner
         {

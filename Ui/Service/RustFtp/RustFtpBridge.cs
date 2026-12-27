@@ -41,17 +41,24 @@ namespace _1RM.Service.RustFtp
         public static RustFtpBridge ConnectFtp(string host, ushort port, string user, string password)
         {
             var errBuf = new byte[1024];
-            var rc = FtpRustNative.sr_ftp_connect(host, port, user, password, out var handle, errBuf, errBuf.Length);
+            var rc = FtpRustNative.sr_ftp_connect_tls(host, port, user, password, out var handle, errBuf, (nuint)errBuf.Length);
             if (rc != FtpRustNative.SR_OK)
-                throw new InvalidOperationException(ErrorText(rc, errBuf));
+            {
+                var detail = ErrorText(rc, errBuf);
+                if (detail.StartsWith("AUTH TLS:", StringComparison.Ordinal))
+                    detail = IoC.Translate("FtpTlsFailed") + Environment.NewLine + detail;
+                throw new InvalidOperationException(detail);
+            }
             return new RustFtpBridge(SessionKind.Ftp, handle);
         }
 
         public static RustFtpBridge ConnectSftp(string host, ushort port, string user, string? password, string? keyPath)
         {
             var errBuf = new byte[1024];
-            var rc = FtpRustNative.sr_sftp_connect_interactive(host, port, user, password, keyPath, out var handle, errBuf, errBuf.Length,
-                RustSsh.SshChallenge.Create("SFTP", host, port, user));
+            var trust = RustSsh.SshHostTrust.Create();
+            var rc = FtpRustNative.sr_sftp_connect_verified(host, port, user, password, keyPath, out var handle, errBuf, (nuint)errBuf.Length,
+                RustSsh.SshChallenge.Create("SFTP", host, port, user), trust.Bind(host, port));
+            if (trust.Error != null) throw new InvalidOperationException(trust.Error);
             if (rc != FtpRustNative.SR_OK)
                 throw new InvalidOperationException(ErrorText(rc, errBuf));
             return new RustFtpBridge(SessionKind.Sftp, handle);
@@ -64,8 +71,8 @@ namespace _1RM.Service.RustFtp
                 ThrowIfDisposed();
                 var errBuf = new byte[1024];
                 var rc = _kind == SessionKind.Ftp
-                    ? FtpRustNative.sr_ftp_exists(_handle, path, out var exists, errBuf, errBuf.Length)
-                    : FtpRustNative.sr_sftp_exists(_handle, path, out exists, errBuf, errBuf.Length);
+                    ? FtpRustNative.sr_ftp_exists(_handle, path, out var exists, errBuf, (nuint)errBuf.Length)
+                    : FtpRustNative.sr_sftp_exists(_handle, path, out exists, errBuf, (nuint)errBuf.Length);
                 if (rc != FtpRustNative.SR_OK)
                     throw new InvalidOperationException(ErrorText(rc, errBuf));
                 return exists != 0;
@@ -77,14 +84,33 @@ namespace _1RM.Service.RustFtp
             lock (_gate)
             {
                 ThrowIfDisposed();
-                var errBuf = new byte[1024];
-                var outBuf = new byte[256 * 1024];
-                var rc = _kind == SessionKind.Ftp
-                    ? FtpRustNative.sr_ftp_list(_handle, path, outBuf, outBuf.Length, out var outLen, errBuf, errBuf.Length)
-                    : FtpRustNative.sr_sftp_list(_handle, path, outBuf, outBuf.Length, out outLen, errBuf, errBuf.Length);
-                if (rc != FtpRustNative.SR_OK)
-                    throw new InvalidOperationException(ErrorText(rc, errBuf));
-                var json = Encoding.UTF8.GetString(outBuf, 0, (int)outLen);
+                return ReadDirectory(_kind == SessionKind.Ftp ? FtpRustNative.sr_ftp_list : FtpRustNative.sr_sftp_list,
+                    _handle, path);
+            }
+        }
+
+        internal delegate int ListCall(long handle, string path, byte[] buffer, nuint capacity,
+            out nuint written, byte[] error, nuint errorCapacity);
+
+        internal static List<RemoteItem> ReadDirectory(ListCall list, long handle, string path)
+        {
+            const int limit = 64 * 1024 * 1024;
+            var buffer = new byte[256 * 1024];
+            var error = new byte[1024];
+            for (var attempt = 0; attempt < 4; attempt++)
+            {
+                var rc = list(handle, path, buffer, (nuint)buffer.Length, out var length, error, (nuint)error.Length);
+                if (rc != FtpRustNative.SR_OK) throw new InvalidOperationException(ErrorText(rc, error));
+                // The native call returns the required size without writing a partial listing.
+                // Each retry sees a fresh directory, which may have grown again.
+                if (length > limit) throw new InvalidOperationException(IoC.Translate("DirectoryTooLarge"));
+                if (length > (nuint)buffer.Length)
+                {
+                    if (attempt == 3) break;
+                    buffer = new byte[Math.Max((int)length, Math.Min(limit, buffer.Length * 2))];
+                    continue;
+                }
+                var json = Encoding.UTF8.GetString(buffer, 0, (int)length);
                 var dtos = JsonConvert.DeserializeObject<List<RemoteItemDto>>(json) ?? new List<RemoteItemDto>();
                 var ret = new List<RemoteItem>(dtos.Count);
                 foreach (var dto in dtos)
@@ -101,6 +127,7 @@ namespace _1RM.Service.RustFtp
                 }
                 return ret;
             }
+            throw new InvalidOperationException(IoC.Translate("DirectoryChanged"));
         }
 
         public void Delete(string path)
@@ -110,8 +137,8 @@ namespace _1RM.Service.RustFtp
                 ThrowIfDisposed();
                 var errBuf = new byte[1024];
                 var rc = _kind == SessionKind.Ftp
-                    ? FtpRustNative.sr_ftp_delete(_handle, path, errBuf, errBuf.Length)
-                    : FtpRustNative.sr_sftp_delete(_handle, path, errBuf, errBuf.Length);
+                    ? FtpRustNative.sr_ftp_delete(_handle, path, errBuf, (nuint)errBuf.Length)
+                    : FtpRustNative.sr_sftp_delete(_handle, path, errBuf, (nuint)errBuf.Length);
                 if (rc != FtpRustNative.SR_OK)
                     throw new InvalidOperationException(ErrorText(rc, errBuf));
             }
@@ -124,8 +151,8 @@ namespace _1RM.Service.RustFtp
                 ThrowIfDisposed();
                 var errBuf = new byte[1024];
                 var rc = _kind == SessionKind.Ftp
-                    ? FtpRustNative.sr_ftp_mkdir(_handle, path, errBuf, errBuf.Length)
-                    : FtpRustNative.sr_sftp_mkdir(_handle, path, errBuf, errBuf.Length);
+                    ? FtpRustNative.sr_ftp_mkdir(_handle, path, errBuf, (nuint)errBuf.Length)
+                    : FtpRustNative.sr_sftp_mkdir(_handle, path, errBuf, (nuint)errBuf.Length);
                 if (rc != FtpRustNative.SR_OK)
                     throw new InvalidOperationException(ErrorText(rc, errBuf));
             }
@@ -138,8 +165,8 @@ namespace _1RM.Service.RustFtp
                 ThrowIfDisposed();
                 var errBuf = new byte[1024];
                 var rc = _kind == SessionKind.Ftp
-                    ? FtpRustNative.sr_ftp_rename(_handle, path, newPath, errBuf, errBuf.Length)
-                    : FtpRustNative.sr_sftp_rename(_handle, path, newPath, errBuf, errBuf.Length);
+                    ? FtpRustNative.sr_ftp_rename(_handle, path, newPath, errBuf, (nuint)errBuf.Length)
+                    : FtpRustNative.sr_sftp_rename(_handle, path, newPath, errBuf, (nuint)errBuf.Length);
                 if (rc != FtpRustNative.SR_OK)
                     throw new InvalidOperationException(ErrorText(rc, errBuf));
             }
@@ -159,8 +186,8 @@ namespace _1RM.Service.RustFtp
                     using var progressPtr = ProgressCallback.Create(progress, ct);
                     var errBuf = new byte[1024];
                     var rc = _kind == SessionKind.Ftp
-                        ? FtpRustNative.sr_ftp_download(_handle, remotePath, localPath, progressPtr.Pointer, progressPtr.CancelPointer, errBuf, errBuf.Length)
-                        : FtpRustNative.sr_sftp_download(_handle, remotePath, localPath, progressPtr.Pointer, progressPtr.CancelPointer, errBuf, errBuf.Length);
+                        ? FtpRustNative.sr_ftp_download(_handle, remotePath, localPath, progressPtr.Pointer, progressPtr.CancelPointer, errBuf, (nuint)errBuf.Length)
+                        : FtpRustNative.sr_sftp_download(_handle, remotePath, localPath, progressPtr.Pointer, progressPtr.CancelPointer, errBuf, (nuint)errBuf.Length);
                     if (rc != FtpRustNative.SR_OK)
                         throw new InvalidOperationException(ErrorText(rc, errBuf));
                 }
@@ -180,8 +207,8 @@ namespace _1RM.Service.RustFtp
                     using var progressPtr = ProgressCallback.Create(progress, ct);
                     var errBuf = new byte[1024];
                     var rc = _kind == SessionKind.Ftp
-                        ? FtpRustNative.sr_ftp_upload(_handle, localPath, remotePath, progressPtr.Pointer, progressPtr.CancelPointer, errBuf, errBuf.Length)
-                        : FtpRustNative.sr_sftp_upload(_handle, localPath, remotePath, progressPtr.Pointer, progressPtr.CancelPointer, errBuf, errBuf.Length);
+                        ? FtpRustNative.sr_ftp_upload(_handle, localPath, remotePath, progressPtr.Pointer, progressPtr.CancelPointer, errBuf, (nuint)errBuf.Length)
+                        : FtpRustNative.sr_sftp_upload(_handle, localPath, remotePath, progressPtr.Pointer, progressPtr.CancelPointer, errBuf, (nuint)errBuf.Length);
                     if (rc != FtpRustNative.SR_OK)
                         throw new InvalidOperationException(ErrorText(rc, errBuf));
                 }
