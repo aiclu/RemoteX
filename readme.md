@@ -28,7 +28,9 @@ RemoteX is a modern personal remote session manager and launcher. It is a single
 
 Choose **Light**, **Dark** or **Follow system** in **Settings → Theme** or the sidebar **Appearance** menu.
 
-See the [2.0.16 release notes](docs/releases/2.0.16.md) and the [development guide](DEVELOP.md).
+**Upgrade note** — Built-in FTP now requires explicit FTPS. Check the server fingerprint on your first SSH or SFTP connection.
+
+See the [2.0.17 release notes](docs/releases/2.0.17.md) and the [development guide](DEVELOP.md).
 
 ## Features
 
@@ -45,7 +47,7 @@ See the [2.0.16 release notes](docs/releases/2.0.16.md) and the [development gui
 
 ## 🚩Installation
 
-Latest version is 2.0.16.
+Latest version is 2.0.17.
 
 ### Scoop (Windows x64)
 
@@ -62,7 +64,7 @@ Back up older profiles and [check migration details](https://github.com/aiclu/sc
 
 ### 🔻[Download](https://github.com/aiclu/RemoteX/releases)
 
-Download `RemoteX-2.0.16-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.16-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
+Download `RemoteX-2.0.17-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.17-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
 
 ### Requirements and upgrading
 

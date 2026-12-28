@@ -28,7 +28,9 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 
 在 **设置 → 主题** 或侧栏 **外观** 菜单中选择浅色、深色或跟随系统。
 
-详见 [2.0.16 发布说明](docs/releases/2.0.16.md) 与 [开发指南](DEVELOP.md)。
+**升级提醒**　内置 FTP 现在要求服务器支持显式 FTPS。首次使用内置 SSH 或 SFTP 连接时，请核对主机指纹。
+
+详见 [2.0.17 发布说明](docs/releases/2.0.17.md) 与 [开发指南](DEVELOP.md)。
 
 ## 功能特性
 
@@ -45,7 +47,7 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 
 ## 🚩安装
 
-最新版本为 2.0.16。
+最新版本为 2.0.17。
 
 ### Scoop 安装（Windows x64）
 
@@ -62,7 +64,7 @@ Scoop 使用原生 `persist`，把配置、默认 SQLite 数据库、协议设�
 
 ### 🔻[下载](https://github.com/aiclu/RemoteX/releases)
 
-下载 `RemoteX-2.0.16-net10-x64.zip`（框架依赖版）或 `RemoteX-2.0.16-net10-x64-self-contained.zip`（包含运行时的自包含版）。[GitHub Releases](https://github.com/aiclu/RemoteX/releases)
+下载 `RemoteX-2.0.17-net10-x64.zip`（框架依赖版）或 `RemoteX-2.0.17-net10-x64-self-contained.zip`（包含运行时的自包含版）。[GitHub Releases](https://github.com/aiclu/RemoteX/releases)
 
 ### 运行要求与升级
 
