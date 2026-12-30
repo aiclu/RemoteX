@@ -124,9 +124,7 @@ namespace _1RM.Service.Locality
             };
             item.SetUserPassword(username, password, privateKeyPath);
             Load();
-            var old = _settings.QuickConnectionHistory.FirstOrDefault(x => x.Host == item.Host && x.Protocol == item.Protocol);
-            if (old != null)
-                _settings.QuickConnectionHistory.Remove(old);
+            _settings.QuickConnectionHistory.RemoveAll(x => x.Host == item.Host && x.Protocol == item.Protocol);
             _settings.QuickConnectionHistory.Insert(0, item);
             if (_settings.QuickConnectionHistory.Count > 50)
             {

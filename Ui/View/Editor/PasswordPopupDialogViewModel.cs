@@ -64,12 +64,16 @@ namespace _1RM.View.Editor
             }
         }
 
+        private const string RememberInfoKey = nameof(PasswordPopupDialogViewModel) + "." + nameof(IsRememberInfo);
+        // The saved preference initializes the checkbox. Another prompt must not change this one's consent.
+        private bool? _rememberInfo;
         public bool IsRememberInfo
         {
-            get => _canRememberInfo && IoC.Get<LocalityService>().GetMisc<bool>($"{nameof(PasswordPopupDialogViewModel)}.{nameof(IsRememberInfo)}");
+            get => CanRememberInfo && (_rememberInfo ??= IoC.Get<LocalityService>().GetMisc<bool>(RememberInfoKey));
             set
             {
-                IoC.Get<LocalityService>().SetMisc($"{nameof(PasswordPopupDialogViewModel)}.{nameof(IsRememberInfo)}", value.ToString());
+                _rememberInfo = value;
+                IoC.Get<LocalityService>().SetMisc(RememberInfoKey, value.ToString());
                 RaisePropertyChanged();
             }
         }

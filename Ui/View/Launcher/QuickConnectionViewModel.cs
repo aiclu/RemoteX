@@ -199,6 +199,22 @@ namespace _1RM.View.Launcher
         }
 
 
+        internal static void SaveHistory(string host, string protocol, PasswordPopupDialogViewModel? dialog)
+        {
+            if (!IoC.Get<ConfigurationService>().Launcher.AllowSaveInfoInQuickConnect) return;
+
+            // Replace any previously remembered credentials even when the address stays the same.
+            if (dialog is not { IsRememberInfo: true })
+            {
+                LocalityConnectRecorder.QuickConnectionHistoryAddOrUpdate(host, protocol, "", "", "");
+                return;
+            }
+
+            LocalityConnectRecorder.QuickConnectionHistoryAddOrUpdate(host, protocol, dialog.UserName,
+                dialog.UsePrivateKeyForConnect ? "" : dialog.Password,
+                dialog.UsePrivateKeyForConnect ? dialog.PrivateKey : "");
+        }
+
         public async void OpenConnection()
         {
             try
@@ -261,7 +277,7 @@ namespace _1RM.View.Launcher
                     }
 
                     // pop password window if needed
-                    var pwdDlg = new PasswordPopupDialogViewModel();
+                    PasswordPopupDialogViewModel? pwdDlg = null;
                     if (server is ProtocolBaseWithAddressPortUserPwd protocolBaseWithAddressPortUserPwd)
                     {
                         pwdDlg = new PasswordPopupDialogViewModel(protocolBaseWithAddressPortUserPwd is SSH or SFTP, IoC.Get<ConfigurationService>().Launcher.AllowSaveInfoInQuickConnect)
@@ -320,18 +336,7 @@ namespace _1RM.View.Launcher
                     }
 
 
-                    // save history
-                    if (IoC.Get<ConfigurationService>().Launcher.AllowSaveInfoInQuickConnect)
-                    {
-                        if (pwdDlg.CanRememberInfo)
-                        {
-                            LocalityConnectRecorder.QuickConnectionHistoryAddOrUpdate(host, protocol, pwdDlg.UserName, pwdDlg.Password, pwdDlg.PrivateKey);
-                        }
-                        else
-                        {
-                            LocalityConnectRecorder.QuickConnectionHistoryAddOrUpdate(host, protocol, "", "", "");
-                        }
-                    }
+                    SaveHistory(host, protocol, pwdDlg);
 
                     // connect
                     GlobalEventHelper.OnRequestQuickConnect?.Invoke(server, fromView: $"{nameof(LauncherWindowView)} - {nameof(QuickConnectionView)}");
