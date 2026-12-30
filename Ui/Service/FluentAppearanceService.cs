@@ -49,6 +49,9 @@ namespace _1RM.Service
             Brush ColorBrush(string value) { var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(value)); brush.Freeze(); return brush; }
             resources["FluentCanvas"] = highContrast ? SystemColors.WindowBrush : ColorBrush(dark ? "#202020" : "#F3F3F3");
             resources["FluentSurface"] = highContrast ? SystemColors.WindowBrush : ColorBrush(dark ? "#292929" : "#FFFFFF");
+            resources["FluentCard"] = highContrast ? SystemColors.WindowBrush : ColorBrush(dark ? "#2B2B2B" : "#FAFAFA");
+            resources["FluentCardStroke"] = highContrast ? SystemColors.WindowTextBrush : ColorBrush(dark ? "#404040" : "#E5E5E5");
+            resources["FluentNavigationAccent"] = highContrast ? SystemColors.HighlightTextBrush : ColorBrush(dark ? "#B4CCE7" : "#53647B");
             resources["FluentText"] = highContrast ? SystemColors.WindowTextBrush : ColorBrush(dark ? "#F5F5F5" : "#1B1B1B");
             resources["FluentMuted"] = highContrast ? SystemColors.WindowTextBrush : ColorBrush(dark ? "#C0C0C0" : "#606060");
             resources["FluentError"] = highContrast ? SystemColors.WindowTextBrush : ColorBrush(dark ? "#FF99A4" : "#C42B1C");
@@ -58,6 +61,8 @@ namespace _1RM.Service
             resources["FluentAccentText"] = highContrast ? SystemColors.HighlightTextBrush : ColorBrush(dark ? "#002238" : "#FFFFFF");
             resources["FluentSelection"] = highContrast ? SystemColors.HighlightBrush : ColorBrush(dark ? "#293F49" : "#E7F0F8");
             resources["FluentSelectionText"] = highContrast ? SystemColors.HighlightTextBrush : resources["FluentText"];
+            resources["FluentNavigationSurface"] = highContrast ? SystemColors.HighlightBrush : ColorBrush(dark ? "#353535" : "#FDFDFD");
+            resources["FluentControlAccent"] = highContrast ? SystemColors.HighlightBrush : resources["FluentNavigationAccent"];
         }
         internal static void ApplyColors(ResourceDictionary resources, string? mode)
         {

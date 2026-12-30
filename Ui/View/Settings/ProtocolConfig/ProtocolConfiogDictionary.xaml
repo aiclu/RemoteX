@@ -5,16 +5,9 @@
                     xmlns:protocolConfig="clr-namespace:_1RM.View.Settings.ProtocolConfig"
                     xmlns:controls="clr-namespace:_1RM.Controls">
 
-    <Style x:Key="GridOneRow" TargetType="Grid">
-        <Setter Property="Height" Value="Auto"></Setter>
-        <Setter Property="MinWidth" Value="300"></Setter>
-        <Setter Property="MinHeight" Value="30"></Setter>
-        <Setter Property="Margin">
-            <Setter.Value>
-                <Thickness Bottom="15"></Thickness>
-            </Setter.Value>
-        </Setter>
-    </Style>
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentSettings.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="TextBlockTitleColumn" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
         <Setter Property="VerticalAlignment" Value="Center"></Setter>
@@ -24,18 +17,6 @@
         <Setter Property="Width" Value="100"></Setter>
         <Setter Property="Margin" Value="20 0 10 0"></Setter>
     </Style>
-
-    <Style x:Key="Block" TargetType="Grid">
-        <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"></Setter>
-        <!--<Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect BlurRadius="10" Opacity="0.5" ShadowDepth="5"></DropShadowEffect>
-            </Setter.Value>
-        </Setter>-->
-    <Setter Property="Width" Value="Auto"/>
-    <Setter Property="HorizontalAlignment" Value="Stretch"/>
-    <Setter Property="Margin" Value="0,8"/>
-    <Setter Property="MinWidth" Value="0"/></Style>
 
     <Style TargetType="controls:BindableAvalonEditor">
         <Setter Property="MinWidth" Value="100"></Setter>
@@ -56,7 +37,23 @@
         </Style.Triggers>
     </Style>
 
+    <Style x:Key="RunnerArgumentFrame" TargetType="Border">
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
+        <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource FluentMuted}"/></Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource FluentAccent}"/></Trigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="RunnerPairList" TargetType="ListBox">
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="Template">
+            <Setter.Value><ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate></Setter.Value>
+        </Setter>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
@@ -67,7 +64,7 @@
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="ListBoxItem">
-                                <Grid Margin="3">
+                                <Grid Margin="0,3">
                                     <ContentPresenter/>
                                 </Grid>
                             </ControlTemplate>
@@ -84,11 +81,11 @@
                      Style="{StaticResource RunnerPairList}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Grid Width="{DynamicResource RunnerEnvironmentWidth}" HorizontalAlignment="Left">
+                        <Grid HorizontalAlignment="Left" Width="{DynamicResource RunnerEnvironmentWidth}" MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ListBox}}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"></ColumnDefinition>
                                 <ColumnDefinition Width="{DynamicResource RunnerEnvironmentValueWidth}"></ColumnDefinition>
-                                <ColumnDefinition Width="20"></ColumnDefinition>
+                                <ColumnDefinition Width="30"/>
                             </Grid.ColumnDefinitions>
 
                             <TextBox Grid.Column="0" Margin="2"
@@ -102,38 +99,19 @@
                                                        Tag="Value e.g. %1RM_USERNAME%"
                                                        ToolTip="Value e.g. %1RM_USERNAME%"/>
 
-                            <Button Grid.Column="2" Width="10" Height="10"
-                                    ToolTip="{DynamicResource 'Delete'}"
-                                    Style="{StaticResource ButtonBarTransparentStyle}"
-                                    HorizontalAlignment="Right"
-                                    Opacity="0.8"
-                                    Command="{Binding DataContext.CmdDelEnvironmentVariable, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type protocolConfig:ExternalRunnerSettingsBase}}}"
-                                    CommandParameter="{Binding }"
-                                    Margin="0 0 10 0">
-                                <Grid Height="10" Width="8">
-                                    <Path Data="F1 M 47.910156 -44.000000 L 87.183594 -4.683594 L 83.316406 -0.816406 L 44.000000 -40.089844 L 4.683594 -0.816406 L 0.816406 -4.683594 L 40.089844 -44.000000 L 0.816406 -83.316406 L 4.683594 -87.183594 L 44.000000 -47.910156 L 83.316406 -87.183594 L 87.183594 -83.316406 Z "
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                                          Fill="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                                          StrokeThickness="2" Stretch="Uniform" />
-                                </Grid>
+                            <Button Grid.Column="2" Style="{StaticResource SettingsQuietButton}" MinWidth="28" Padding="3"
+                                    AutomationProperties.Name="{DynamicResource Delete}" ToolTip="{DynamicResource Delete}"
+                                    Command="{Binding DataContext.CmdDelEnvironmentVariable, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type protocolConfig:ExternalRunnerSettingsBase}}}" CommandParameter="{Binding}">
+                                <TextBlock Style="{StaticResource SettingsGlyph}" Text="&#xE711;" FontSize="11"/>
                             </Button>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <Button Width="20" Height="20"
-                    Margin="20 0 20 0"
-                    ToolTip="{DynamicResource 'Add environment variables'}"
-                    Style="{StaticResource ButtonBarTransparentStyle}"
-                    HorizontalAlignment="Left"
-                    Command="{Binding CmdAddEnvironmentVariable}">
-                <Grid Height="15" Width="15">
-                    <Path Data="M 41.888 18.304 L 41.888 23.584 L 23.584 23.584 L 23.584 41.888 L 18.304 41.888 L 18.304 23.584 L 0 23.584 L 0 18.304 L 18.304 18.304 L 18.304 0 L 23.584 0 L 23.584 18.304 Z"
-                          Stroke="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                          Fill="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                          StrokeThickness="2" Stretch="Uniform" />
-                </Grid>
+            <Button Style="{StaticResource SettingsQuietButton}" HorizontalAlignment="Left" Padding="4"
+                    ToolTip="{DynamicResource 'Add environment variables'}" AutomationProperties.Name="{DynamicResource 'Add environment variables'}" Command="{Binding CmdAddEnvironmentVariable}">
+                <TextBlock Style="{StaticResource SettingsGlyph}" Text="&#xE710;" FontSize="14"/>
             </Button>
         </StackPanel>
     </DataTemplate>
@@ -147,34 +125,32 @@
                     <ColumnDefinition Width="Auto" SharedSizeGroup="ExternalRunnerColumn3"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="Special Characters"></TextBlock>
+                    <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="{DynamicResource SettingsSpecialChars}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Grid.ColumnSpan="2">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock TextWrapping="Wrap"
-                               HorizontalAlignment="Left"
-                               Width="290"
-                               Margin="0"
-                               FontSize="{DynamicResource GlobalFontSizeSmall}"
-                               Text="Sometime special characters (like @ in username, see example below) have to be encoded using %XX syntax"
-                               Opacity="0.8"></TextBlock>
-                        <TextBlock VerticalAlignment="Center" Margin="2 0">
-                            <Hyperlink NavigateUri="https://1remote.github.io/usage/protocol/runner/" TextDecorations="{x:Null}"
-                                       controls1:HyperlinkHelper.IsOpenExternal="True">
-                                (?)
+                    <DockPanel MaxWidth="360" HorizontalAlignment="Left">
+                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="6,0">
+                            <Hyperlink NavigateUri="https://1remote.github.io/usage/protocol/runner/"
+                                       controls1:HyperlinkHelper.IsOpenExternal="True" Foreground="{DynamicResource FluentAccent}">
+                                <Run Text="{DynamicResource SettingsHelp}"/>
                             </Hyperlink>
                         </TextBlock>
-                    </StackPanel>
+                        <TextBlock TextWrapping="Wrap"
+                               HorizontalAlignment="Left"
+                               Margin="0"
+                               FontSize="{DynamicResource GlobalFontSizeSmall}"
+                               Text="{DynamicResource SettingsSpecialCharsHint}" Foreground="{DynamicResource FluentMuted}"/>
+                    </DockPanel>
                     <ListBox ItemsSource="{Binding ExternalRunner.SpecialCharacters}"
                              Style="{StaticResource RunnerPairList}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Grid Width="360" HorizontalAlignment="Left">
+                                <Grid HorizontalAlignment="Left" Width="360" MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ListBox}}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"></ColumnDefinition>
                                         <ColumnDefinition Width="1.5*"></ColumnDefinition>
-                                        <ColumnDefinition Width="20"></ColumnDefinition>
+                                        <ColumnDefinition Width="30"/>
                                     </Grid.ColumnDefinitions>
 
                                     <TextBox Grid.Column="0" Margin="2"
@@ -187,38 +163,19 @@
                                              Tag="@"
                                              ToolTip="%40"/>
 
-                                    <Button Grid.Column="2" Width="10" Height="10"
-                                            ToolTip="{DynamicResource 'Delete'}"
-                                            Style="{StaticResource ButtonBarTransparentStyle}"
-                                            HorizontalAlignment="Right"
-                                            Opacity="0.8"
-                                            Command="{Binding DataContext.CmdDelSpecialCharacter, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type protocolConfig:ExternalRunnerSettingsBase}}}"
-                                            CommandParameter="{Binding }"
-                                            Margin="0 0 10 0">
-                                        <Grid Height="10" Width="8">
-                                            <Path Data="F1 M 47.910156 -44.000000 L 87.183594 -4.683594 L 83.316406 -0.816406 L 44.000000 -40.089844 L 4.683594 -0.816406 L 0.816406 -4.683594 L 40.089844 -44.000000 L 0.816406 -83.316406 L 4.683594 -87.183594 L 44.000000 -47.910156 L 83.316406 -87.183594 L 87.183594 -83.316406 Z "
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                                                  Fill="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                                                  StrokeThickness="2" Stretch="Uniform" />
-                                        </Grid>
+                                    <Button Grid.Column="2" Style="{StaticResource SettingsQuietButton}" MinWidth="28" Padding="3"
+                                            AutomationProperties.Name="{DynamicResource Delete}" ToolTip="{DynamicResource Delete}"
+                                            Command="{Binding DataContext.CmdDelSpecialCharacter, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type protocolConfig:ExternalRunnerSettingsBase}}}" CommandParameter="{Binding}">
+                                        <TextBlock Style="{StaticResource SettingsGlyph}" Text="&#xE711;" FontSize="11"/>
                                     </Button>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <Button Width="20" Height="20"
-                            Margin="20 0 20 0"
-                            ToolTip="{DynamicResource 'Add'}"
-                            Style="{StaticResource ButtonBarTransparentStyle}"
-                            HorizontalAlignment="Left"
-                            Command="{Binding CmdAddSpecialCharacter}">
-                        <Grid Height="15" Width="15">
-                            <Path Data="M 41.888 18.304 L 41.888 23.584 L 23.584 23.584 L 23.584 41.888 L 18.304 41.888 L 18.304 23.584 L 0 23.584 L 0 18.304 L 18.304 18.304 L 18.304 0 L 23.584 0 L 23.584 18.304 Z"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                                  Fill="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"
-                                  StrokeThickness="2" Stretch="Uniform" />
-                        </Grid>
+                    <Button Style="{StaticResource SettingsQuietButton}" HorizontalAlignment="Left" Padding="4"
+                            ToolTip="{DynamicResource 'Add'}" AutomationProperties.Name="{DynamicResource 'Add'}" Command="{Binding CmdAddSpecialCharacter}">
+                        <TextBlock Style="{StaticResource SettingsGlyph}" Text="&#xE710;" FontSize="14"/>
                     </Button>
                 </StackPanel>
             </Grid>

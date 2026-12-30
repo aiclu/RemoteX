@@ -128,9 +128,9 @@
       <DataTrigger Binding="{Binding IsShownList}" Value="True">
        <Setter Property="Margin" Value="0,0,8,8"/>
        <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
-       <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
+       <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStroke}"/>
        <Setter Property="BorderThickness" Value="1"/>
-       <Setter Property="CornerRadius" Value="10"/>
+       <Setter Property="CornerRadius" Value="8"/>
       </DataTrigger>
      </Style.Triggers>
     </Style>
@@ -208,7 +208,7 @@
      <Button x:Name="AddConnectionButton" Style="{StaticResource FluentHomePrimaryButton}" Content="{DynamicResource Add}" Command="{Binding ActiveServerViewModel.CmdAdd}"/>
    </local:FluentHomeToolbarPanel>
    <Border Grid.Row="0" Height="1" VerticalAlignment="Bottom" Margin="12,0"
-           Background="{DynamicResource FluentStroke}" Visibility="{Binding Visibility, ElementName=Toolbar}"/>
+           Background="{DynamicResource FluentCardStroke}" Visibility="{Binding Visibility, ElementName=Toolbar}"/>
    <Border x:Name="ListSurface" Grid.Row="1" ClipToBounds="True">
     <Grid>
      <ContentControl x:Name="ServerPresenter" s:View.Model="{Binding ActiveServerViewModel}"/>
@@ -236,7 +236,7 @@
   <Grid x:Name="TagOverlay" Grid.Column="1" Visibility="Collapsed" Margin="0,0,8,8">
    <Border Background="Transparent" MouseDown="DismissTags"/>
    <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,8,4,8" Width="224" Background="{DynamicResource FluentSurface}"
-           Padding="8" BorderThickness="1" BorderBrush="{DynamicResource FluentStroke}" CornerRadius="10"
+           Padding="8" BorderThickness="1" BorderBrush="{DynamicResource FluentCardStroke}" CornerRadius="8"
            KeyboardNavigation.TabNavigation="Cycle">
     <DockPanel>
      <DockPanel DockPanel.Dock="Top" Margin="10,0,0,4">

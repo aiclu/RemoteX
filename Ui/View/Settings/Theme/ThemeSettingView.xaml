@@ -1,87 +1,50 @@
 ﻿<UserControl x:Class="_1RM.View.Settings.Theme.ThemeSettingView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:system="clr-namespace:System;assembly=mscorlib"
-             xmlns:local="clr-namespace:_1RM.View.Settings.Theme"
-             xmlns:colorPickerWpf="clr-namespace:ColorPickerWPF;assembly=Shawn.Utils.Wpf"
-             xmlns:controls="clr-namespace:_1RM.Controls"
-             mc:Ignorable="d" 
-             d:DataContext="{d:DesignInstance local:ThemeSettingViewModel}"
-             d:DesignHeight="450" d:DesignWidth="800">
-<UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
-    <Grid>
-        <ScrollViewer>
-
-        <StackPanel>
-            <TextBlock Text="{DynamicResource FluentAppearance}" Style="{StaticResource FluentBlockTitleColumn}"/>
-            <StackPanel Margin="0,0,0,16">
-                <ComboBox Margin="0,8,0,0" MaxWidth="300" HorizontalAlignment="Left" MinWidth="200"
-                          SelectedValuePath="Tag"
-                          SelectedValue="{Binding Appearance.FluentTheme, Mode=TwoWay}">
+             xmlns:settings="clr-namespace:_1RM.View.Settings">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentSettings.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer Style="{StaticResource SettingsScroller}">
+        <StackPanel Margin="0,0,6,4">
+            <settings:SettingCard x:Name="AppearanceMode" Glyph="&#xE790;" Header="{DynamicResource FluentAppearance}"
+                                  Description="{DynamicResource SettingsAppearanceHint}" Style="{StaticResource SettingsChoice}">
+                <ComboBox Style="{StaticResource SettingsCombo}" AutomationProperties.Name="{DynamicResource FluentAppearance}"
+                          SelectedValuePath="Tag" SelectedValue="{Binding Appearance.FluentTheme, Mode=TwoWay}">
                     <ComboBoxItem Tag="System" Content="{DynamicResource FluentSystem}"/>
                     <ComboBoxItem Tag="Light" Content="{DynamicResource FluentLight}"/>
                     <ComboBoxItem Tag="Dark" Content="{DynamicResource FluentDark}"/>
                 </ComboBox>
-            </StackPanel>
-
-            <TextBlock Text="Font" Style="{StaticResource FluentBlockTitleColumn}" />
-
-            <Grid Style="{StaticResource FluentGridOneRow}">
-                <Grid.Resources>
-                    <Style x:Key="YaHeiComboBoxItemStyle" TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemAccentStyle}">
-                        <Setter Property="FontFamily" Value="Microsoft YaHei"></Setter>
-                    </Style>
-                    <Style TargetType="ComboBox" BasedOn="{StaticResource ComboBoxAccentStyle}">
-                        <Setter Property="FontFamily" Value="Microsoft YaHei"></Setter>
-                        <Setter Property="ItemContainerStyle" Value="{StaticResource YaHeiComboBoxItemStyle}" />
-                    </Style>
-                </Grid.Resources>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                    <ColumnDefinition MinWidth="280" MaxWidth="500" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="Font family" FontFamily="Microsoft YaHei"></TextBlock>
-
-                <ComboBox Grid.Column="1" MinWidth="200" HorizontalAlignment="Left"
-                          IsEditable="True" IsTextSearchEnabled="True"
-                          FontFamily="Microsoft YaHei"
-                          ItemsSource="{Binding FontFamilies}"
-                          SelectedItem="{Binding FontFamily}"
-                          >
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="Typeface" Glyph="&#xE8D2;" Header="{DynamicResource Font}"
+                                  Description="{DynamicResource SettingsFontHint}" Style="{StaticResource SettingsChoice}">
+                <ComboBox Style="{StaticResource SettingsCombo}" IsEditable="True" IsTextSearchEnabled="True"
+                          AutomationProperties.Name="{DynamicResource Font}" ItemsSource="{Binding FontFamilies}" SelectedItem="{Binding FontFamily}"/>
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="TextSize" Glyph="&#xE8E9;" Header="{DynamicResource 'Font size'}"
+                                  Description="{DynamicResource SettingsSizeHint}" Style="{StaticResource SettingsChoice}">
+                <ComboBox Style="{StaticResource SettingsCombo}" ItemsSource="{Binding FontSizeOptions}"
+                          SelectedItem="{Binding FontSize}" AutomationProperties.Name="{DynamicResource 'Font size'}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock><Run Text="{Binding Name, Mode=OneWay}"/> · <Run Text="{Binding Size, Mode=OneWay}"/></TextBlock>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
                 </ComboBox>
-            </Grid>
-
-            <Grid Style="{StaticResource FluentGridOneRow}">
-                <Grid.Resources>
-                    <Style x:Key="YaHeiComboBoxItemStyle" TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemAccentStyle}">
-                        <Setter Property="FontFamily" Value="Microsoft YaHei"></Setter>
-                    </Style>
-                    <Style TargetType="ComboBox" BasedOn="{StaticResource ComboBoxAccentStyle}">
-                        <Setter Property="FontFamily" Value="Microsoft YaHei"></Setter>
-                        <Setter Property="ItemContainerStyle" Value="{StaticResource YaHeiComboBoxItemStyle}" />
-                    </Style>
-                </Grid.Resources>
-
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                    <ColumnDefinition MinWidth="280" MaxWidth="500" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="Font size" FontFamily="Microsoft YaHei"></TextBlock>
-
-                <ComboBox Grid.Column="1" MinWidth="200" HorizontalAlignment="Left" 
-                          IsEditable="False"
-                          SelectedItem="{Binding FontSize}" 
-                          ItemsSource="{Binding FontSizeOptions}"
-                          DisplayMemberPath="Name"
-                          FontFamily="Microsoft YaHei">
-                </ComboBox>
-            </Grid>
+            </settings:SettingCard>
+            <TextBlock Style="{StaticResource SettingsGroup}" Text="{DynamicResource SettingsTextPreview}"/>
+            <Border Style="{StaticResource SettingsPanel}">
+                <StackPanel Margin="0,6">
+                    <TextBlock Text="RemoteX" Foreground="{DynamicResource FluentText}" FontWeight="SemiBold"
+                               FontSize="{DynamicResource GlobalFontSizeTitle}"/>
+                    <TextBlock Text="{DynamicResource FluentAllConnections}" Margin="0,6,0,0"/>
+                    <TextBlock Style="{StaticResource SettingsHint}" Text="Aa Bb Cc  ·  0123456789  ·  SSH / RDP / SFTP"/>
+                </StackPanel>
+            </Border>
         </StackPanel>
-
-        </ScrollViewer>
-    </Grid>
+    </ScrollViewer>
 </UserControl>

@@ -39,7 +39,7 @@
     </UserControl.Resources>
 
     <Border Margin="16" Padding="16,0,16,12" CornerRadius="8" BorderThickness="1"
-            BorderBrush="{DynamicResource FluentStroke}" Background="{DynamicResource FluentSurface}">
+            BorderBrush="{DynamicResource FluentCardStroke}" Background="{DynamicResource FluentCard}">
     <Grid ClipToBounds="True">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -315,8 +315,8 @@
 
 
         <Grid x:Name="ProtocolHeader" VerticalAlignment="Top">
-            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource FluentStroke}"
-                    Background="{DynamicResource FluentSurface}" MinHeight="36">
+            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource FluentCardStroke}"
+                    Background="{DynamicResource FluentCard}" MinHeight="36">
                 <Grid>
                     <!-- buck edit title -->
                     <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" 
@@ -426,8 +426,8 @@
             </Border>
         </Grid>
 
-        <Border Grid.Row="2" x:Name="EditorFooter" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource FluentStroke}"
-                Background="{DynamicResource FluentSurface}" Padding="0,12,0,0">
+        <Border Grid.Row="2" x:Name="EditorFooter" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource FluentCardStroke}"
+                Background="{DynamicResource FluentCard}" Padding="0,12,0,0">
             <WrapPanel HorizontalAlignment="Right">
                 <Button Name="ButtonSave" Command="{Binding CmdSave}" Style="{StaticResource FluentFormSave}">
                     <StackPanel Orientation="Horizontal">

@@ -28,6 +28,7 @@ namespace _1RM.View.Settings.Launcher
 
         private void TextBoxKey_OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (e.Key == Key.Tab) return;
             e.Handled = true;
             var key = e.Key;
             // In case of an Alt modifier, e.Key returns Key.System and the real key is in e.SystemKey.
@@ -39,8 +40,7 @@ namespace _1RM.View.Settings.Launcher
                 _ => key
             };
 
-            var specialKeys = new[] { Key.Tab,
-                Key.CapsLock,
+            var specialKeys = new[] { Key.CapsLock,
                 Key.PrintScreen,
                 Key.Scroll,
                 Key.Sleep,

@@ -422,3 +422,61 @@ SshKeyStoreError;無法驗證或儲存 SSH 主機金鑰。請檢查本機信任�
 DirectoryTooLarge;目錄清單超過 64 MiB，請開啟較小的子目錄。
 DirectoryChanged;讀取時目錄內容持續變更，請重新整理後重試。
 FtpTlsFailed;無法建立受信任的 FTPS 連線。請檢查伺服器是否支援明確 TLS，並核對主機名稱和憑證鏈。
+SettingsSearch;搜尋設定
+SettingsClear;清除搜尋
+SettingsEmpty;找不到相符的設定
+SettingsOn;開
+SettingsOff;關
+SettingsLanguageLink;協助翻譯 RemoteX
+SettingsStartup;開機自動啟動
+SettingsStartupHint;登入 Windows 時自動啟動 RemoteX 並最小化。
+SettingsCloseHint;選擇關閉主視窗時要執行的動作。
+SettingsProtect;密碼保護
+SettingsProtectHint;檢視密碼前驗證 Windows 認證。
+SettingsSessionConfirm;中斷連線確認
+SettingsSessionIcon;工作階段圖示
+SettingsTabClose;關閉按鈕位置
+SettingsRdpFocus;RDP 輸入焦點
+SettingsCopyPort;複製位址時包含連接埠
+SettingsCopyPortHint;複製的內容包含位址和連接埠，例如 server:22。
+SettingsCopySelection;終端機選取即複製
+SettingsCopySelectionHint;在終端機中選取文字後，自動複製到剪貼簿。
+SettingsClipboard;剪貼簿
+SettingsMaintenance;記錄與更新
+SettingsLogLevel;記錄層級
+SettingsLogHint;只記錄所選層級及更高層級的訊息。
+SettingsUpdate;停用更新檢查
+SettingsUpdateHint;開啟後，RemoteX 將不再檢查新版本。
+SettingsScoopHint;此版本由 Scoop 管理更新。
+SettingsLauncherEnable;啟用啟動器
+SettingsLauncherHint;使用全域快速鍵快速尋找並開啟連線。
+SettingsHotkeyHint;選擇組合鍵，在右側輸入框按下要使用的按鍵。
+SettingsAccountHint;在搜尋結果的連線位址旁顯示使用者名稱。
+SettingsMatcherHint;選擇尋找連線時使用的比對規則。
+SettingsHistory;快速連線記錄
+SettingsHistoryHint;儲存位址和通訊協定，勾選「記住上面的訊息」才會儲存登入認證。關閉後，下次開啟快速連線時會清空歷史記錄。
+SettingsAppearanceHint;跟隨 Windows 的色彩模式，或單獨選擇淺色、深色。
+SettingsFontHint;選擇 RemoteX 介面使用的字型。
+SettingsSizeHint;調整介面文字的大小。
+SettingsTextPreview;文字預覽
+SettingsDatabaseHint;管理儲存連線的本機資料庫和共用資料庫。
+SettingsVaultHint;管理可供多個連線使用的帳號和認證。
+SettingsVaultEmpty;尚未儲存認證
+SettingsReadOnly;唯讀
+SettingsRefresh;重新整理狀態
+SettingsRunnerHint;選擇開啟此通訊協定連線時使用的執行器。
+SettingsHelp;說明
+SettingsSharing;團隊共用
+SettingsDatabaseHelp;資料庫設定
+SettingsMatcherDirect;原文比對
+SettingsMatcherDirectHint;輸入「Web Ser」可找到「Web Server」。
+SettingsMatcherInitials;單字首字母
+SettingsMatcherInitialsHint;輸入「WS」可找到「Web Server」。
+SettingsMatcherDiscrete;依序比對字元
+SettingsMatcherDiscreteHint;輸入「HLWD」可找到「Hello World」。
+SettingsMatcherPinyinInitials;拼音首字母
+SettingsMatcherPinyinInitialsHint;輸入「BJ」可找到「北京」。
+SettingsMatcherPinyin;全拼比對
+SettingsMatcherPinyinHint;輸入「beijing」可找到「北京」。
+SettingsSpecialChars;特殊字元
+SettingsSpecialCharsHint;部分執行器需要對特殊字元編碼，例如將 @ 替換為 %40。

@@ -1,227 +1,136 @@
 ﻿<UserControl x:Class="_1RM.View.Settings.General.GeneralSettingView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:settings="clr-namespace:_1RM.View.Settings"
+             xmlns:view="clr-namespace:_1RM.View"
              xmlns:local="clr-namespace:_1RM.View.Settings.General"
-             xmlns:controls="clr-namespace:Shawn.Utils.Wpf.Controls;assembly=Shawn.Utils.Wpf"
-             xmlns:utils="clr-namespace:Shawn.Utils;assembly=Shawn.Utils"
-             xmlns:fluent="clr-namespace:_1RM.View"
-             mc:Ignorable="d" 
-             d:DataContext="{d:DesignInstance local:GeneralSettingViewModel}"
-             d:DesignHeight="850" d:DesignWidth="800">
-<UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
-    <Grid Background="{DynamicResource BackgroundBrush}">
-        <ScrollViewer>
+             xmlns:controls="clr-namespace:Shawn.Utils.Wpf.Controls;assembly=Shawn.Utils.Wpf">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentSettings.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <local:ConverterEnumLogLevel x:Key="ConverterEnumLogLevel"/>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer Style="{StaticResource SettingsScroller}">
+        <StackPanel Margin="0,0,6,4">
+            <settings:SettingCard x:Name="LanguageChoice" Glyph="&#xE774;" Style="{StaticResource SettingsChoice}"
+                                  Header="{DynamicResource Language}">
+                <ComboBox Style="{StaticResource SettingsCombo}" ItemsSource="{Binding Languages}" SelectedValue="{Binding Language}"
+                          SelectedValuePath="Key" DisplayMemberPath="Value" AutomationProperties.Name="{DynamicResource Language}"/>
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="StartupOption" Glyph="&#xE7E8;" Header="{DynamicResource SettingsStartup}"
+                                  Description="{DynamicResource SettingsStartupHint}">
+                <CheckBox Style="{StaticResource SettingsSwitch}" IsChecked="{Binding AppStartAutomatically, Mode=TwoWay}"/>
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="CloseBehavior" Glyph="&#xE8BB;" Style="{StaticResource SettingsChoice}"
+                                  Header="{DynamicResource 'Close button behavior'}" Description="{DynamicResource SettingsCloseHint}">
+                <ComboBox Style="{StaticResource SettingsCombo}" SelectedIndex="{Binding CloseButtonBehavior}"
+                          AutomationProperties.Name="{DynamicResource 'Close button behavior'}">
+                    <ComboBoxItem Content="{DynamicResource Exit}"/>
+                    <ComboBoxItem Content="{DynamicResource 'Minimize to system tray'}"/>
+                </ComboBox>
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="Protection" Glyph="&#xEA18;" Header="{DynamicResource SettingsProtect}"
+                                  Description="{DynamicResource SettingsProtectHint}">
+                <local:VerificationSwitch x:Name="CbRequireWindowsPasswordBeforeSensitiveOperation" Style="{StaticResource SettingsSwitch}"
+                                          Click="ChangeVerification" IsEnabled="False"/>
+            </settings:SettingCard>
 
-            <StackPanel>
+            <TextBlock Style="{StaticResource SettingsGroup}" Text="{DynamicResource FluentConnections}"/>
+            <settings:SettingCard x:Name="SessionConfirmation" Glyph="&#xE8BD;" Header="{DynamicResource SettingsSessionConfirm}"
+                                  Description="{DynamicResource 'Confirm before closing'}">
+                <CheckBox Style="{StaticResource SettingsSwitch}" IsChecked="{Binding ConfirmBeforeClosingSession, Mode=TwoWay}"/>
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="SessionIcon" Glyph="&#xECAA;" Header="{DynamicResource SettingsSessionIcon}"
+                                  Description="{DynamicResource 'Show current session icon instead of the app icon when connected'}">
+                <CheckBox Style="{StaticResource SettingsSwitch}" IsChecked="{Binding ShowSessionIconInSessionWindow, Mode=TwoWay}"/>
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="TabClose" Glyph="&#xE8A7;" Header="{DynamicResource SettingsTabClose}"
+                                  Description="{DynamicResource 'Place the close button on the left side to prevent accidental touches'}">
+                <CheckBox Style="{StaticResource SettingsSwitch}" IsChecked="{Binding TabWindowCloseButtonOnLeft, Mode=TwoWay}"/>
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="RdpFocus" Glyph="&#xE962;" Header="{DynamicResource SettingsRdpFocus}"
+                                  Description="{DynamicResource 'Set focus to local desktop when the mouse is moved out of RDP desktop'}">
+                <CheckBox Style="{StaticResource SettingsSwitch}" IsChecked="{Binding TabWindowSetFocusToLocalDesktopOnMouseLeaveRdpWindow, Mode=TwoWay}"/>
+            </settings:SettingCard>
 
-                <TextBlock Text="{DynamicResource system_options_general_title}"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource FluentBlockTitleColumn}"><Setter Property="Visibility" Value="Collapsed"/></Style></TextBlock.Style></TextBlock>
+            <TextBlock Style="{StaticResource SettingsGroup}" Text="{DynamicResource SettingsClipboard}"/>
+            <settings:SettingCard x:Name="CopyPort" Glyph="&#xE8C8;" Header="{DynamicResource SettingsCopyPort}"
+                                  Description="{DynamicResource SettingsCopyPortHint}">
+                <CheckBox Style="{StaticResource SettingsSwitch}" IsChecked="{Binding CopyPortWhenCopyAddress, Mode=TwoWay}"/>
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="TerminalClipboard" Glyph="&#xE756;" Header="{DynamicResource SettingsCopySelection}"
+                                  Description="{DynamicResource SettingsCopySelectionHint}">
+                <CheckBox Style="{StaticResource SettingsSwitch}" IsChecked="{Binding TerminalCopyOnSelect, Mode=TwoWay}"/>
+            </settings:SettingCard>
 
-                <Grid Style="{StaticResource FluentGridOneRow}" Margin="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" MaxWidth="500" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="{DynamicResource Language}"></TextBlock>
-
-                    <ComboBox Grid.Column="1" MinWidth="200" HorizontalAlignment="Left"
-                          ItemsSource="{Binding Languages}"
-                          SelectedValue="{Binding Language}"
-                          SelectedValuePath="Key"
-                          DisplayMemberPath="Value" />
-                </Grid>
-                <Grid Style="{StaticResource FluentGridOneRow}" Margin="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="1" Margin="0 0 0 0" TextAlignment="Left" TextWrapping="WrapWithOverflow">
-                    <Hyperlink controls:HyperlinkHelper.IsOpenExternal="True"
-                               NavigateUri="https://1remote.github.io/usage/misc/help-translation/">
-                        <Hyperlink.Style>
-                            <Style TargetType="{x:Type Hyperlink}">
-                                <Setter Property="Foreground" Value="{DynamicResource AccentMidBrush}"></Setter>
-                                <Setter Property="TextBlock.TextDecorations" Value="{x:Null}"></Setter>
+            <TextBlock Style="{StaticResource SettingsGroup}" Text="{DynamicResource SettingsMaintenance}"/>
+            <settings:SettingCard x:Name="LogFile" Glyph="&#xE8A5;" Header="{DynamicResource system_options_general_log_file_path}" Stacked="True">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <TextBox Text="{Binding LogPath, Mode=OneWay}" ToolTip="{Binding LogPath}" IsReadOnly="True"
+                             AutomationProperties.Name="{DynamicResource system_options_general_log_file_path}">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                                 <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Foreground" Value="{DynamicResource AccentLightBrush}"></Setter>
-                                        <Setter Property="TextBlock.TextDecorations">
-                                            <Setter.Value>
-                                                <TextDecorationCollection>
-                                                    <TextDecoration Location="Underline" />
-                                                </TextDecorationCollection>
-                                            </Setter.Value>
-                                        </Setter>
+                                    <Trigger Property="view:FluentPage.Narrow" Value="True"><Setter Property="Grid.ColumnSpan" Value="2"/></Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <WrapPanel HorizontalAlignment="Right">
+                        <WrapPanel.Style>
+                            <Style TargetType="WrapPanel">
+                                <Setter Property="Grid.Column" Value="1"/>
+                                <Style.Triggers>
+                                    <Trigger Property="view:FluentPage.Narrow" Value="True">
+                                        <Setter Property="Grid.Row" Value="1"/>
+                                        <Setter Property="Grid.Column" Value="0"/>
+                                        <Setter Property="Grid.ColumnSpan" Value="2"/>
+                                        <Setter Property="Margin" Value="0,6,0,0"/>
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
-                        </Hyperlink.Style>
-                        Can't find your language?
-                    </Hyperlink>
-                    </TextBlock>
-                </Grid>
-
-
-
-                <Grid Style="{StaticResource FluentGridOneRow}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="{DynamicResource Startup}"></TextBlock>
-                    <CheckBox Grid.Column="1" IsChecked="{Binding AppStartAutomatically, Mode=TwoWay}" Content="{DynamicResource 'Run automatically at OS startup'}" VerticalAlignment="Center"></CheckBox>
-                </Grid>
-
-
-
-                <Grid Style="{StaticResource FluentGridOneRow}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="{DynamicResource Close button behavior}"></TextBlock>
-                    <ComboBox Grid.Column="1" MinWidth="200" HorizontalAlignment="Left" SelectedIndex="{Binding CloseButtonBehavior}">
-                        <ComboBoxItem Content="{DynamicResource Exit}"/>
-                        <ComboBoxItem Content="{DynamicResource Minimize to system tray}"/>
-                    </ComboBox>
-                </Grid>
-
-
-
-                <Grid Style="{StaticResource FluentGridOneRow}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="{DynamicResource Security}"></TextBlock>
-                    <CheckBox Grid.Column="1" 
-                          Name="CbRequireWindowsPasswordBeforeSensitiveOperation"
-                          PreviewMouseDown="CbRequireWindowsPasswordBeforeSensitiveOperation_OnPreviewMouseDown"
-                          Content="{DynamicResource 'Windows credentials verification is required to view passwords'}" VerticalAlignment="Center"></CheckBox>
-                </Grid>
-
-                <Grid Style="{StaticResource FluentGridOneRow}" Margin="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="{DynamicResource 'Connection'}"></TextBlock>
-                    <CheckBox Grid.Column="1" IsChecked="{Binding ConfirmBeforeClosingSession, Mode=TwoWay}" Content="{DynamicResource 'Confirm before closing'}" VerticalAlignment="Center"></CheckBox>
-                </Grid>
-
-                <Grid Style="{StaticResource FluentGridOneRow}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <CheckBox Grid.Column="1" IsChecked="{Binding ShowSessionIconInSessionWindow, Mode=TwoWay}" 
-                          Content="{DynamicResource 'Show current session icon instead of the app icon when connected'}" 
-                          VerticalAlignment="Center"></CheckBox>
-                </Grid>
-                <Grid Style="{StaticResource FluentGridOneRow}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="{DynamicResource system_options_general_log_file_path}"></TextBlock>
-                    <StackPanel Orientation="Horizontal" Grid.Column="1">
-                        <TextBox Text="{Binding LogPath, Mode=OneWay}"
-                             MaxWidth="400"
-                             HorizontalAlignment="Left"
-                             ToolTip="{Binding LogPath, Mode=OneWay}"
-                             VerticalContentAlignment="Center" IsReadOnly="True"></TextBox>
-                        <Button Style="{StaticResource FluentPageButton}" Margin="6 0 0 0" Padding="6 2"
-                                ToolTip="{DynamicResource open_log_folder}" AutomationProperties.Name="{DynamicResource open_log_folder}"
-                                Command="{Binding CmdExploreTo}">
-                            <Path Width="16" Height="14" Stretch="Uniform" StrokeThickness="1.4"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                  StrokeLineJoin="Round" Data="M1,4 V2 Q1,1 2,1 H7 L9,3 H17 Q18,3 18,4 V14 Q18,15 17,15 H2 Q1,15 1,14 Z M1,6 H18"/>
+                        </WrapPanel.Style>
+                        <Button Style="{StaticResource SettingsQuietButton}" ToolTip="{DynamicResource open_log_folder}"
+                                AutomationProperties.Name="{DynamicResource open_log_folder}" Command="{Binding CmdExploreTo}">
+                            <TextBlock Style="{StaticResource SettingsGlyph}" Text="&#xE8DA;"/>
                         </Button>
-                        <Button Style="{StaticResource FluentPageButton}" Content="{DynamicResource Select}" Margin="6 0 0 0" Command="{Binding CmdSelectLogFilePath}" Padding="8 2"></Button>
-                        <Button Style="{StaticResource FluentPageButton}" Content="{DynamicResource Reset}" Margin="6 0 0 0" Command="{Binding CmdResetLogFilePath}" Padding="8 2"></Button>
-                    </StackPanel>
+                        <Button Style="{StaticResource FluentPageButton}" Content="{DynamicResource Select}" Command="{Binding CmdSelectLogFilePath}"/>
+                        <Button Style="{StaticResource FluentPageButton}" Content="{DynamicResource Reset}" Command="{Binding CmdResetLogFilePath}" Margin="6,0,0,0"/>
+                    </WrapPanel>
                 </Grid>
-
-
-                <Grid Style="{StaticResource FluentGridOneRow}" Margin="0">
-                    <Grid.Resources>
-                        <local:ConverterEnumLogLevel x:Key="ConverterEnumLogLevel" />
-                    </Grid.Resources>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" MaxWidth="500" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Style="{StaticResource FluentTextBlockTitleColumn}" Text="Log level"></TextBlock>
-
-                    <ComboBox Grid.Column="1" MinWidth="200" HorizontalAlignment="Left"
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="LogVerbosity" Glyph="&#xE9D9;" Header="{DynamicResource SettingsLogLevel}"
+                                  Description="{DynamicResource SettingsLogHint}" Style="{StaticResource SettingsChoice}">
+                <ComboBox Style="{StaticResource SettingsCombo}" AutomationProperties.Name="{DynamicResource SettingsLogLevel}"
                           SelectedIndex="{Binding LogLevel, Converter={StaticResource ConverterEnumLogLevel}}">
-                        <ComboBoxItem>Debug</ComboBoxItem>
-                        <ComboBoxItem>Info</ComboBoxItem>
-                        <ComboBoxItem>Warning</ComboBoxItem>
-                    </ComboBox>
-                </Grid>
-
-
-
-                <TextBlock Text="Tab" Style="{StaticResource FluentBlockTitleColumn}" />
-                <Grid Style="{StaticResource FluentGridOneRow}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <CheckBox Grid.Column="1" IsChecked="{Binding TabWindowCloseButtonOnLeft, Mode=TwoWay}" Content="{DynamicResource 'Place the close button on the left side to prevent accidental touches'}" VerticalAlignment="Center"></CheckBox>
-                </Grid>
-                <Grid Style="{StaticResource FluentGridOneRow}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <CheckBox Grid.Column="1" IsChecked="{Binding TabWindowSetFocusToLocalDesktopOnMouseLeaveRdpWindow, Mode=TwoWay}" Content="{DynamicResource 'Set focus to local desktop when the mouse is moved out of RDP desktop'}" VerticalAlignment="Center"></CheckBox>
-                </Grid>
-
-                <TextBlock Text="Misc" Style="{StaticResource FluentBlockTitleColumn}" />
-                <Grid Style="{StaticResource FluentGridOneRow}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <CheckBox Grid.Column="1" IsChecked="{Binding CopyPortWhenCopyAddress, Mode=TwoWay}" Content="{DynamicResource 'Copy the port along with the address when copying'}" VerticalAlignment="Center"></CheckBox>
-                </Grid>
-
-                <Grid Style="{StaticResource FluentGridOneRow}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"/>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"/>
-                    </Grid.ColumnDefinitions>
-                    <CheckBox Grid.Column="1" IsChecked="{Binding TerminalCopyOnSelect, Mode=TwoWay}">
-                        <TextBlock Text="{DynamicResource TerminalCopyOnSelect}" TextWrapping="Wrap"/>
-                    </CheckBox>
-                </Grid>
-
-                <Grid Style="{StaticResource FluentGridOneRow}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column1"></ColumnDefinition>
-                        <ColumnDefinition MinWidth="280" SharedSizeGroup="GeneralColumn2"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Column3"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <CheckBox Grid.Column="1" IsEnabled="{Binding CanConfigureUpdates}" IsChecked="{Binding DoNotCheckNewVersion, Mode=TwoWay}" Content="{DynamicResource 'Do not check for new version'}" VerticalAlignment="Center"/>
-                </Grid>
-            </StackPanel>
-
-        </ScrollViewer>
-    </Grid>
+                    <ComboBoxItem>Debug</ComboBoxItem>
+                    <ComboBoxItem>Info</ComboBoxItem>
+                    <ComboBoxItem>Warning</ComboBoxItem>
+                </ComboBox>
+            </settings:SettingCard>
+            <settings:SettingCard x:Name="Updates" Glyph="&#xE895;" Header="{DynamicResource SettingsUpdate}">
+                <settings:SettingCard.Style>
+                    <Style TargetType="settings:SettingCard" BasedOn="{StaticResource {x:Type settings:SettingCard}}">
+                        <Setter Property="Description" Value="{DynamicResource SettingsUpdateHint}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CanConfigureUpdates}" Value="False">
+                                <Setter Property="Description" Value="{DynamicResource SettingsScoopHint}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </settings:SettingCard.Style>
+                <CheckBox Style="{StaticResource SettingsSwitch}" IsEnabled="{Binding CanConfigureUpdates}"
+                          IsChecked="{Binding DoNotCheckNewVersion, Mode=TwoWay}"/>
+            </settings:SettingCard>
+            <TextBlock Margin="2,8,0,8" TextWrapping="Wrap">
+                <Hyperlink controls:HyperlinkHelper.IsOpenExternal="True" NavigateUri="https://1remote.github.io/usage/misc/help-translation/"
+                           Foreground="{DynamicResource FluentAccent}"><Run Text="{DynamicResource SettingsLanguageLink}"/></Hyperlink>
+            </TextBlock>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

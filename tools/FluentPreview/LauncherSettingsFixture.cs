@@ -36,7 +36,8 @@ public sealed class LauncherSettingsFixture
         var scroll = (ScrollViewer)Page.FindName("LauncherSettingsScroll");
         var options = (ItemsControl)Page.FindName("MatcherOptions");
         var editable = Descendants<CheckBox>(options).First(c => c.IsEnabled);
-        var description = Descendants<TextBlock>(options).First(t => t.Text == Data.AvailableMatcherProviders[0].Title2);
+        var description = Descendants<TextBlock>(options).First(t => t.Name == "MatcherExample" && ReferenceEquals(t.DataContext, Data.AvailableMatcherProviders[0]));
+        Require(!string.IsNullOrWhiteSpace(description.Text), "The matcher must show a localized example.");
         var footer = Descendants<CheckBox>(Page).Single(c => c.GetBindingExpression(ToggleButton.IsCheckedProperty)?.ParentBinding.Path.Path == nameof(Model.AllowSaveInfoInQuickConnect));
         var modifiers = Data.LauncherHotKeyModifiers;
         var selectedMatchers = Data.AvailableMatcherProviders.Select(p => p.Enabled).ToArray();

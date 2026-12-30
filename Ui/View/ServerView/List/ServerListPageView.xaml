@@ -128,7 +128,10 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="view:FluentWorkspace.IsCompactList" Value="True">
                                     <Setter TargetName="SelectedIndicator" Property="Opacity" Value="0.10"/>
-                                    <Setter TargetName="SelectedIndicator" Property="CornerRadius" Value="4"/>
+                                    <Setter TargetName="SelectedIndicator" Property="CornerRadius" Value="6"/>
+                                    <Setter TargetName="SelectedAccent" Property="Height" Value="20"/>
+                                    <Setter TargetName="SelectedAccent" Property="CornerRadius" Value="1.5"/>
+                                    <Setter TargetName="SelectedAccent" Property="Background" Value="{DynamicResource FluentControlAccent}"/>
                                 </Trigger>
                                 <MultiTrigger>
                                     <MultiTrigger.Conditions>

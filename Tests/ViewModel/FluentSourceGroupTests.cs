@@ -137,7 +137,8 @@ public class FluentSourceGroupTests
         var section = (Border)expander.Template.FindName("SourceSection", expander);
         Assert.AreEqual(new CornerRadius(0), section.CornerRadius);
         Assert.AreEqual(Colors.Transparent, ((SolidColorBrush)section.Background).Color);
-        Assert.AreSame(expander.Resources["FluentStroke"], section.BorderBrush);
+        Assert.AreSame(expander.Resources["FluentCardStroke"], section.BorderBrush);
+        if (highContrast) Assert.AreSame(SystemColors.WindowTextBrush, section.BorderBrush);
         Assert.AreEqual(new Thickness(0, 0, 0, 1), section.BorderThickness);
         Assert.IsNotNull(Validation.GetErrorTemplate(expander), "Never hide validation failures to mask a red line.");
     });

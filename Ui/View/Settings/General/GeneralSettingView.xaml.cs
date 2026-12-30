@@ -3,49 +3,51 @@ using System.Threading.Tasks;
 using _1RM.Service;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Input;
-using _1RM.Utils;
-using Stylet;
+using System.Windows;
 using Shawn.Utils;
 
 namespace _1RM.View.Settings.General
 {
-    /// <summary>
-    /// GeneralSettingView.xaml 的交互逻辑
-    /// </summary>
+    // Toggle only after verification, including keyboard and accessibility activation.
+    internal sealed class VerificationSwitch : CheckBox
+    {
+        protected override void OnToggle() { }
+    }
+
     public partial class GeneralSettingView : UserControl
     {
         public GeneralSettingView()
         {
             InitializeComponent();
-            Task.Factory.StartNew(async () =>
-            {
-                var b = await SecondaryVerificationHelper.GetEnabled();
-                Execute.OnUIThread(() =>
-                {
-                    CbRequireWindowsPasswordBeforeSensitiveOperation.IsChecked = b;
-                });
-            });
+            Loaded += LoadVerification;
         }
 
-        private async void CbRequireWindowsPasswordBeforeSensitiveOperation_OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
+        private async void LoadVerification(object sender, RoutedEventArgs e)
         {
-            e.Handled = true;
-            if (DataContext is GeneralSettingViewModel vm && sender is CheckBox cb)
+            if (DataContext is not GeneralSettingViewModel) return;
+            Loaded -= LoadVerification;
+            CbRequireWindowsPasswordBeforeSensitiveOperation.IsChecked = await Task.Run(SecondaryVerificationHelper.GetEnabled);
+            CbRequireWindowsPasswordBeforeSensitiveOperation.IsEnabled = true;
+        }
+
+        private async void ChangeVerification(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is not GeneralSettingViewModel || sender is not CheckBox toggle || !toggle.IsEnabled) return;
+            toggle.IsEnabled = false;
+            try
             {
-                var ret = await SecondaryVerificationHelper.VerifyAsyncUi();
-                if (ret == true)
+                if (await SecondaryVerificationHelper.VerifyAsyncUi() == true)
                 {
-                    cb.IsChecked = cb.IsChecked != true;
-                    SecondaryVerificationHelper.SetEnabled(cb.IsChecked == true);
+                    toggle.IsChecked = toggle.IsChecked != true;
+                    SecondaryVerificationHelper.SetEnabled(toggle.IsChecked == true);
                 }
+            }
+            finally
+            {
+                toggle.IsEnabled = true;
             }
         }
     }
-
-
-
-
 
     public class ConverterEnumLogLevel : IValueConverter
     {

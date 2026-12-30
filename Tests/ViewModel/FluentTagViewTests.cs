@@ -153,7 +153,10 @@ public class FluentTagViewTests
             {
                 Assert.AreEqual(pair.Item2 == selected ? FontWeights.SemiBold : FontWeights.Normal, pair.Item1.FontWeight);
                 var color = ((SolidColorBrush)pair.Item1.Background).Color;
-                Assert.AreEqual(pair.Item2 == selected ? ((SolidColorBrush)tags.FindResource("FluentSelection")).Color : Colors.Transparent, color);
+                Assert.AreEqual(pair.Item2 == selected ? ((SolidColorBrush)tags.FindResource("FluentNavigationSurface")).Color : Colors.Transparent, color);
+                var mark = (Border)pair.Item1.Template.FindName("SelectedMark", pair.Item1);
+                Assert.AreEqual(pair.Item2 == selected ? ((SolidColorBrush)tags.FindResource("FluentNavigationAccent")).Color : Colors.Transparent,
+                    ((SolidColorBrush)mark.Background).Color);
                 Assert.IsNotNull(pair.Item1.FocusVisualStyle, "Keyboard focus feedback must remain available.");
             }
             Assert.IsInstanceOfType(VisualTreeHelper.GetChild(oldContainer, 0), typeof(ContentPresenter),

@@ -4,6 +4,11 @@
                     xmlns:converters="clr-namespace:Shawn.Utils.WpfResources.Converter;assembly=Shawn.Utils.WpfResources">
     <SolidColorBrush x:Key="FluentCanvas" Color="#F3F3F3"/>
     <SolidColorBrush x:Key="FluentSurface" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="FluentCard" Color="#FAFAFA"/>
+    <SolidColorBrush x:Key="FluentCardStroke" Color="#E5E5E5"/>
+    <SolidColorBrush x:Key="FluentNavigationAccent" Color="#53647B"/>
+    <SolidColorBrush x:Key="FluentControlAccent" Color="#53647B"/>
+    <SolidColorBrush x:Key="FluentNavigationSurface" Color="#FDFDFD"/>
     <SolidColorBrush x:Key="FluentText" Color="#1B1B1B"/>
     <SolidColorBrush x:Key="FluentMuted" Color="#606060"/>
     <SolidColorBrush x:Key="FluentStroke" Color="#DDDDDD"/>
@@ -73,7 +78,8 @@
         <Setter Property="MinHeight" Value="36"/>
         <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-            <Border x:Name="Chrome" Background="Transparent" CornerRadius="6" Padding="10,4">
+            <Border x:Name="Chrome" Background="{DynamicResource FluentCard}" BorderBrush="{DynamicResource FluentCardStroke}"
+                    BorderThickness="1" CornerRadius="6" Padding="9,3">
                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <TextBlock Text="{TemplateBinding Content}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                     <Path Grid.Column="1" Data="M 0,0 L 4,4 L 8,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2"
@@ -177,7 +183,8 @@
                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                 </Border>
                 <Border x:Name="Hover" Background="{DynamicResource FluentText}" Opacity="0" CornerRadius="6" IsHitTestVisible="False"/>
-                <Border x:Name="SelectedMark" Background="{TemplateBinding BorderBrush}" Width="3" Margin="0,8" CornerRadius="1.5" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                <Border BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{DynamicResource FluentCardStroke}" CornerRadius="6" IsHitTestVisible="False"/>
+                <Border x:Name="SelectedMark" Background="{TemplateBinding BorderBrush}" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left" IsHitTestVisible="False"/>
             </Grid>
             <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hover" Property="Opacity" Value="0.05"/></Trigger>
@@ -191,9 +198,10 @@
             <Condition Binding="{Binding ActiveServerViewModel.SelectedTabName}" Value=""/>
             <Condition Binding="{Binding ActiveServerViewModel.TagListViewModel}" Value="{x:Null}"/>
         </MultiDataTrigger.Conditions>
-            <Setter Property="Background" Value="{DynamicResource FluentSelection}"/>
+            <Setter Property="Background" Value="{DynamicResource FluentNavigationSurface}"/>
             <Setter Property="Foreground" Value="{DynamicResource FluentSelectionText}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource FluentAccent}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FluentNavigationAccent}"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </MultiDataTrigger></Style.Triggers>
     </Style>
@@ -226,9 +234,10 @@
                     <Binding Path="Name"/>
                     <Binding Path="DataContext.ActiveServerViewModel.SelectedTabName" RelativeSource="{RelativeSource AncestorType=ListBox}"/>
                 </MultiBinding></DataTrigger.Binding>
-                <Setter Property="Background" Value="{DynamicResource FluentSelection}"/>
+                <Setter Property="Background" Value="{DynamicResource FluentNavigationSurface}"/>
                 <Setter Property="Foreground" Value="{DynamicResource FluentSelectionText}"/>
-                <Setter Property="BorderBrush" Value="{DynamicResource FluentAccent}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource FluentNavigationAccent}"/>
+                <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
             </DataTrigger>
         </Style.Triggers>
@@ -237,7 +246,7 @@
         <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
         <Setter Property="CaretBrush" Value="{DynamicResource FluentText}"/>
         <Setter Property="Background" Value="{DynamicResource FluentSurface}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource FluentStroke}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStroke}"/>
         <!-- TextBox also forwards Padding to PART_ContentHost. Inset the outer border only. -->
         <Setter Property="Padding" Value="0"/>
         <Setter Property="MinHeight" Value="32"/>

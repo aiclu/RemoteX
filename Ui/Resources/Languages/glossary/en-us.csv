@@ -448,3 +448,61 @@ SshKeyStoreError;Could not verify or save the SSH host key. Check the local trus
 DirectoryTooLarge;The directory listing exceeds 64 MiB. Open a smaller subfolder.
 DirectoryChanged;The directory changed while loading. Refresh and try again.
 FtpTlsFailed;Could not establish a trusted FTPS connection. Check explicit TLS support, the host name and the certificate chain.
+SettingsSearch;Search settings
+SettingsClear;Clear search
+SettingsEmpty;No matching settings
+SettingsOn;On
+SettingsOff;Off
+SettingsLanguageLink;Help translate RemoteX
+SettingsStartup;Start with Windows
+SettingsStartupHint;Start RemoteX minimized when you sign in to Windows.
+SettingsCloseHint;Choose what happens when you close the main window.
+SettingsProtect;Password protection
+SettingsProtectHint;Verify your Windows credentials before revealing a password.
+SettingsSessionConfirm;Confirm disconnect
+SettingsSessionIcon;Session icon
+SettingsTabClose;Close button position
+SettingsRdpFocus;RDP input focus
+SettingsCopyPort;Include port
+SettingsCopyPortHint;Include the port when copying a connection address.
+SettingsCopySelection;Terminal selection
+SettingsCopySelectionHint;Copy selected terminal text directly to the clipboard.
+SettingsClipboard;Clipboard
+SettingsMaintenance;Logs and updates
+SettingsLogLevel;Log level
+SettingsLogHint;Choose the minimum level of messages to record.
+SettingsUpdate;Disable update checks
+SettingsUpdateHint;Stop checking for new versions of RemoteX.
+SettingsScoopHint;Scoop manages updates for this installation.
+SettingsLauncherEnable;Enable launcher
+SettingsLauncherHint;Use a global shortcut to find and open connections.
+SettingsHotkeyHint;Choose a modifier and press a key in the field on the right.
+SettingsAccountHint;Show account names alongside connection addresses in results.
+SettingsMatcherHint;Choose how keywords match your saved connections.
+SettingsHistory;Quick Connect history
+SettingsHistoryHint;Save addresses and protocols. Credentials are saved only if you select “Remember the information above”. Turning off history clears it the next time you open Quick Connect.
+SettingsAppearanceHint;Use the Windows color mode or choose a light or dark theme.
+SettingsFontHint;Choose the font used in RemoteX.
+SettingsSizeHint;Adjust the size of interface text.
+SettingsTextPreview;Text preview
+SettingsDatabaseHint;Manage local and shared connection databases.
+SettingsVaultHint;Manage credentials shared across connections.
+SettingsVaultEmpty;No saved credentials
+SettingsReadOnly;Read-only
+SettingsRefresh;Refresh status
+SettingsRunnerHint;Choose which runner opens connections for this protocol.
+SettingsHelp;Help
+SettingsSharing;Team sharing
+SettingsDatabaseHelp;Database setup
+SettingsMatcherDirect;Exact text
+SettingsMatcherDirectHint;Find “Web Server” by typing “Web Ser”.
+SettingsMatcherInitials;Word initials
+SettingsMatcherInitialsHint;Find “Web Server” with “WS”.
+SettingsMatcherDiscrete;Characters in order
+SettingsMatcherDiscreteHint;Find “Hello World” with “HLWD”.
+SettingsMatcherPinyinInitials;Pinyin initials
+SettingsMatcherPinyinInitialsHint;Find “北京” with “BJ”.
+SettingsMatcherPinyin;Full Pinyin
+SettingsMatcherPinyinHint;Find “北京” with “beijing”.
+SettingsSpecialChars;Special characters
+SettingsSpecialCharsHint;Some runners require percent encoding, such as %40 for @.

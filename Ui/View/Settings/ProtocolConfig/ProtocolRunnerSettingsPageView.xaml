@@ -1,191 +1,65 @@
 ﻿<UserControl x:Class="_1RM.View.Settings.ProtocolConfig.ProtocolRunnerSettingsPageView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-
+             xmlns:settings="clr-namespace:_1RM.View.Settings"
              xmlns:protocolConfig="clr-namespace:_1RM.View.Settings.ProtocolConfig"
              xmlns:default="clr-namespace:_1RM.Model.ProtocolRunner.Default"
              xmlns:runner="clr-namespace:_1RM.Model.ProtocolRunner"
-             xmlns:controls="clr-namespace:Shawn.Utils.Wpf.Controls;assembly=Shawn.Utils.Wpf"
-             d:DataContext="{d:DesignInstance protocolConfig:ProtocolRunnerSettingsPageViewModel}"
-             xmlns:fluent="clr-namespace:_1RM.View"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             xmlns:controls="clr-namespace:Shawn.Utils.Wpf.Controls;assembly=Shawn.Utils.Wpf">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/RemoteX;component/Resources/Theme/FluentForms.xaml"/>
                 <ResourceDictionary Source="ProtocolConfiogDictionary.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-
-            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-                <Setter Property="Foreground" Value="{DynamicResource BackgroundTextBrush}"></Setter>
-            </Style>
-
-            <Style x:Key="ListBoxForProtocols" TargetType="{x:Type ListBox}">
-                <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                <Setter Property="Background" Value="Transparent" />
-                <Setter Property="ItemContainerStyle">
-                    <Setter.Value>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <Grid Margin="0,2,10,2" Cursor="Hand" Background="Transparent">
-                                            <Border x:Name="GridContainer" CornerRadius="6" BorderThickness="1"/>
-                                            <Border x:Name="Indicator" Width="3" Height="18" CornerRadius="1.5"
-                                                    HorizontalAlignment="Left" Background="{DynamicResource FluentAccent}" Visibility="Collapsed"/>
-                                            <ContentPresenter/>
-                                        </Grid>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="GridContainer" Property="Background" Value="{DynamicResource FluentHover}"/>
-                                            </Trigger>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="GridContainer" Property="Background" Value="{DynamicResource FluentSelection}"/>
-                                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
-                                            </Trigger>
-                                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                                <Setter TargetName="GridContainer" Property="BorderBrush" Value="{DynamicResource FluentText}"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </Setter.Value>
-                </Setter>
-                <Setter Property="ItemTemplate">
-                    <Setter.Value>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding}" Margin="12,8">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBase}">
-                                        <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                                                <Setter Property="Foreground" Value="{DynamicResource FluentSelectionText}"/>
-                                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </DataTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-
-            <Style x:Key="ListBoxRunners" TargetType="{x:Type ListBox}">
-                <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-                <Setter Property="Background" Value="Transparent" />
-                <Setter Property="ItemContainerStyle">
-                    <Setter.Value>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <Grid Margin="0 0 5 0">
-                                            <Border x:Name="GridContainer"></Border>
-                                            <ContentPresenter x:Name="ContentPresenter"/>
-                                        </Grid>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-
-
-
             <DataTemplate DataType="{x:Type default:InternalDefaultRunner}">
-                <Border Margin="0,12,0,0" Padding="12" CornerRadius="8" BorderThickness="1"
-                        BorderBrush="{DynamicResource FluentStroke}" Background="{DynamicResource FluentSurface}">
-                    <StackPanel>
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource FluentText}"/>
-                        <TextBlock Text="{DynamicResource BuiltInRunnerHint}" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource FluentMuted}"/>
-                    </StackPanel>
-                </Border>
+                <settings:SettingCard Glyph="&#xE73E;" Header="{Binding Name}" Description="{DynamicResource BuiltInRunnerHint}"/>
             </DataTemplate>
-
-            <protocolConfig:ConverterExternalRunner2Vm x:Key="ExternalRunner2Vm"></protocolConfig:ConverterExternalRunner2Vm>
-
-
-
+            <protocolConfig:ConverterExternalRunner2Vm x:Key="ExternalRunner2Vm"/>
             <DataTemplate DataType="{x:Type runner:ExternalRunnerForSSH}">
-                <protocolConfig:ExternalSshRunnerSettings DataContext="{Binding Path=., Converter={StaticResource ExternalRunner2Vm}}"></protocolConfig:ExternalSshRunnerSettings>
+                <protocolConfig:ExternalSshRunnerSettings DataContext="{Binding Converter={StaticResource ExternalRunner2Vm}}"/>
             </DataTemplate>
-
-
             <DataTemplate DataType="{x:Type runner:ExternalRunner}">
-                <protocolConfig:ExternalRunnerSettings DataContext="{Binding Path=., Converter={StaticResource ExternalRunner2Vm}}"></protocolConfig:ExternalRunnerSettings>
+                <protocolConfig:ExternalRunnerSettings DataContext="{Binding Converter={StaticResource ExternalRunner2Vm}}"/>
             </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
-
-    <Grid Background="{DynamicResource FluentSurface}">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-        <Border BorderBrush="{DynamicResource FluentStroke}">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Grid.RowSpan" Value="2"/>
-                    <Setter Property="MinWidth" Value="130"/>
-                    <Setter Property="BorderThickness" Value="0,0,1,0"/>
-                    <Style.Triggers>
-                        <Trigger Property="fluent:FluentPage.Narrow" Value="True">
-                            <Setter Property="Grid.ColumnSpan" Value="2"/>
-                            <Setter Property="Grid.RowSpan" Value="1"/>
-                            <Setter Property="MaxHeight" Value="120"/>
-                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <ListBox ItemsSource="{Binding Protocols}" SelectedItem="{Binding SelectedProtocol}" Style="{StaticResource ListBoxForProtocols}"/>
-        </Border>
-        <Grid ClipToBounds="True">
-            <Grid.Style>
-                <Style TargetType="Grid">
-                    <Setter Property="Grid.Column" Value="1"/>
-                    <Setter Property="Grid.RowSpan" Value="2"/>
-                    <Setter Property="Margin" Value="16,0,0,0"/>
-                    <Style.Triggers>
-                        <Trigger Property="fluent:FluentPage.Narrow" Value="True">
-                            <Setter Property="Grid.Column" Value="0"/>
-                            <Setter Property="Grid.ColumnSpan" Value="2"/>
-                            <Setter Property="Grid.Row" Value="1"/>
-                            <Setter Property="Grid.RowSpan" Value="1"/>
-                            <Setter Property="Margin" Value="0,12,0,0"/>
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <StackPanel>
-                <TextBlock FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap"><Run Text="{Binding SelectedProtocol, Mode=OneWay}"/> <Run Text="{DynamicResource DefaultRunnerLabel}"/></TextBlock>
+    <ScrollViewer Style="{StaticResource SettingsScroller}">
+        <StackPanel Margin="0,0,6,4">
+            <Border Style="{StaticResource SettingsPanel}" Padding="6,4" MinHeight="0">
+                <ListBox x:Name="ProtocolSelector" ItemsSource="{Binding Protocols}" SelectedItem="{Binding SelectedProtocol}"
+                         AutomationProperties.Name="{DynamicResource Protocol}" KeyboardNavigation.DirectionalNavigation="Contained">
+                    <ListBox.Template>
+                        <ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate>
+                    </ListBox.Template>
+                    <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Template" Value="{StaticResource FluentProtocolItemTemplate}"/>
+                            <Setter Property="Padding" Value="13,6"/>
+                            <Setter Property="MinHeight" Value="34"/>
+                            <Setter Property="Foreground" Value="{DynamicResource FluentText}"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+            </Border>
+            <settings:SettingCard Glyph="&#xE768;" Header="{DynamicResource DefaultRunnerLabel}" Style="{StaticResource SettingsChoice}"
+                                  Description="{DynamicResource SettingsRunnerHint}">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,4,0">
-                        <Hyperlink NavigateUri="https://1remote.github.io/usage/protocol/runner/" TextDecorations="{x:Null}"
-                                   Foreground="{DynamicResource FluentAccent}" controls:HyperlinkHelper.IsOpenExternal="True">(?)</Hyperlink>
-                    </TextBlock>
-                    <Button DockPanel.Dock="Right" Margin="8,0,0,0" Width="34" Padding="0" Style="{StaticResource FluentPageButton}"
-                            ToolTip="{DynamicResource Add}" AutomationProperties.Name="{DynamicResource Add}" Command="{Binding CmdAddRunner}">
-                        <Path Data="M0,7 H14 M7,0 V14" Stroke="{DynamicResource FluentText}" StrokeThickness="1.5"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SettingsQuietButton}" Margin="4,0,0,0"
+                            Command="{Binding CmdAddRunner}" AutomationProperties.Name="{DynamicResource Add}" ToolTip="{DynamicResource Add}">
+                        <TextBlock Style="{StaticResource SettingsGlyph}" Text="&#xE710;"/>
                     </Button>
-                    <ComboBox ItemsSource="{Binding Runners}" DisplayMemberPath="Name" MinHeight="32"
+                    <ComboBox ItemsSource="{Binding Runners}" DisplayMemberPath="Name" Style="{StaticResource SettingsCombo}"
+                              AutomationProperties.Name="{DynamicResource DefaultRunnerLabel}"
                               SelectedItem="{Binding SelectedRunner, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                 </DockPanel>
-            </StackPanel>
-            <ListBox Grid.Row="1" ScrollViewer.CanContentScroll="False" Style="{StaticResource ListBoxRunners}"
-                     Grid.IsSharedSizeScope="True" ItemsSource="{Binding Runners}"/>
-        </Grid>
-    </Grid>
+            </settings:SettingCard>
+            <ItemsControl Grid.IsSharedSizeScope="True" ItemsSource="{Binding Runners}"/>
+            <TextBlock Margin="2,8,0,8" TextWrapping="Wrap">
+                <Hyperlink NavigateUri="https://1remote.github.io/usage/protocol/runner/" Foreground="{DynamicResource FluentAccent}"
+                           controls:HyperlinkHelper.IsOpenExternal="True"><Run Text="{DynamicResource SettingsHelp}"/></Hyperlink>
+            </TextBlock>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

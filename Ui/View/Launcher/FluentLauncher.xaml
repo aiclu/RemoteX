@@ -63,7 +63,7 @@
     <ControlTemplate x:Key="LauncherItemTemplate" TargetType="ListBoxItem">
         <Grid Background="Transparent" SnapsToDevicePixels="True" view:FluentLauncher.RowSelected="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}}">
             <Border x:Name="Surface" Margin="6,1" CornerRadius="8" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"/>
-            <Border x:Name="SelectionIndicator" Width="3" Margin="6,11,0,11" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource FluentAccent}" Visibility="Collapsed"/>
+            <Border x:Name="SelectionIndicator" Width="3" Height="20" Margin="6,0,0,0" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource FluentNavigationAccent}" Visibility="Collapsed"/>
             <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
         </Grid>
         <ControlTemplate.Triggers>

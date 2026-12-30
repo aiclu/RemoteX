@@ -35,7 +35,7 @@
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <ControlTemplate x:Key="FluentSourceExpanderTemplate" TargetType="Expander">
-        <Border x:Name="SourceSection" Background="Transparent" BorderBrush="{DynamicResource FluentStroke}"
+        <Border x:Name="SourceSection" Background="Transparent" BorderBrush="{DynamicResource FluentCardStroke}"
                 BorderThickness="0,0,0,1" SnapsToDevicePixels="True">
             <DockPanel LastChildFill="True">
                 <ToggleButton x:Name="HeaderSite" DockPanel.Dock="Top" MinHeight="44" Padding="12,4" Style="{x:Null}"
@@ -76,7 +76,7 @@
             <!-- WPF uses PART_Header.DesiredSize for hierarchical virtualization.
                  It must include the whole row, not just the text inside its padded border. -->
             <Border x:Name="Row" Grid.ColumnSpan="2" CornerRadius="6" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"/>
-            <Border x:Name="SelectedMark" Width="3" Height="20" CornerRadius="2" Background="{DynamicResource FluentAccent}" HorizontalAlignment="Left" Visibility="Collapsed"/>
+            <Border x:Name="SelectedMark" Width="3" Height="20" CornerRadius="1.5" Background="{DynamicResource FluentControlAccent}" HorizontalAlignment="Left" Visibility="Collapsed"/>
             <ToggleButton x:Name="Expander" Width="24" MinHeight="36" Focusable="False"
                           IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                 <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">

@@ -101,6 +101,7 @@ partial class Program
         public EnumMainWindowPage NavigationPage { get; set; } = EnumMainWindowPage.SettingsGeneral;
         public EnumMainWindowPage CurrentPage => NavigationPage;
         public object? SelectedViewModel { get; set; }
+        public ICommand CmdSaveAndGoBack { get; } = new NoOpCommand();
     }
     public class AppearanceFixture
     {
@@ -177,6 +178,13 @@ partial class Program
         var appearance = Activator.CreateInstance(type, config)!;
         IoC.GetByType = (t, key) => t == type ? appearance : t == typeof(ConfigurationService) ? config : null;
         var forms = Environment.GetCommandLineArgs().Contains("--forms");
+        if (Environment.GetCommandLineArgs().Contains("--settings"))
+        {
+            languages.SetLanguage("zh-cn");
+            RenderSettings(type, cfg.Theme);
+            ((IDisposable)appearance).Dispose();
+            return;
+        }
         if (Environment.GetCommandLineArgs().Contains("--arguments"))
         {
             _1RM.Utils.UnSafeStringEncipher.Init("RemoteX.UnitTests.NonProduction");
@@ -619,7 +627,6 @@ partial class Program
             rootNode.Children.Add(folderNode);
             tree.DataContext = new { RootNodes = new[] { rootNode } };
             Render(tree, "Tree", width, dark, type, width == 600 ? 18 : 13);
-            typeof(SecondaryVerificationHelper).GetField("_isEnabled", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, false);
             var settings = new _1RM.View.Settings.SettingsPageView();
             var presenter = (ContentControl)settings.FindName("SettingsContent");
             BindingOperations.ClearBinding(presenter, Stylet.Xaml.View.ModelProperty);
