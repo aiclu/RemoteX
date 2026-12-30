@@ -12,14 +12,20 @@ RemoteX is a modern personal remote session manager and launcher. It is a single
 
 ![RemoteX Fluent connection list grouped under Local and Team PostgreSQL](docs/screenshots/workspace-en.png)
 
-## RemoteX 2.0
+## RemoteX 2.1
+
+- **Search settings** with `Ctrl+F`, select a result with the arrow keys and press Enter to jump to it. All six settings pages share a card layout.
+- **Quick Connect** keeps only the address and protocol when history is enabled and you leave the remember option unchecked. This also clears previously saved credentials for that entry.
+- **Built-in VNC** no longer tries an empty password when the server requires one. Classic VNC authentication is weak and session traffic is unencrypted. Use a trusted VPN or SSH tunnel.
+
+## Workspace and sessions
 
 - **Fluent appearance** across the main workspace, settings, connection editor, launcher, common dialogs, session chrome, and list/card/tree views. Choose light, dark, or system appearance.
 - **Compact connection management** with an adaptive search/action toolbar, aligned data-source headers and connection rows, clear sidebar tag selection, and view/sort menus with selection indicators.
 - **Refined launcher and session tabs** with compact Fluent results, quick connection and notes, rounded session tabs, and an alternate-connection menu beside the home list's Connect action.
 - **Consistent credential forms** with adaptive Fluent panels, compact mode selectors, aligned credential dialogs, and validation messages below the inputs.
 - **Protected terminal initialization** with restart guidance for missing dependencies, connection cleanup and a dismissible/retryable in-tab error. Error reports now point exclusively to this repository's GitHub Issues.
-- **SSH and SFTP** support keyboard-interactive authentication, including prompts for verification codes. In this source build, verify the server fingerprint on first use. The built-in clients share a saved key per host and port and block login on a key change.
+- **SSH and SFTP** support keyboard-interactive authentication, including prompts for verification codes. Verify the server fingerprint on first use. The built-in clients share a saved key per host and port and block login on a key change.
 - **Built-in FTP** requires explicit FTPS with TLS 1.2 or newer and a certificate trusted by Windows for the server name. No credentials are sent if TLS fails.
 - **Terminal clipboard** supports Ctrl+Shift+C to copy and Ctrl+Shift+V to paste. Enable automatic copying of selected text in Settings → General.
 - **Terminal Tab completion** keeps keyboard focus in the SSH terminal and forwards Tab / Shift+Tab to the remote session, while preserving application shortcuts and focus navigation outside the terminal.
@@ -31,7 +37,7 @@ Choose **Light**, **Dark** or **Follow system** in **Settings → Theme** or the
 
 **Upgrade note** — Built-in FTP now requires explicit FTPS. Check the server fingerprint on your first SSH or SFTP connection.
 
-See the [2.0.17 release notes](docs/releases/2.0.17.md) and the [development guide](DEVELOP.md).
+See the [2.1.0 release notes](docs/releases/2.1.0.md) and the [development guide](DEVELOP.md).
 
 **Test builds** · Maintainers can run [Actions → Package](https://github.com/aiclu/RemoteX/actions/workflows/package.yml) and select a Windows x64 Debug package. Download the ZIP from the run's **Artifacts** after the checks pass. Extract it into a separate folder and use test data. Manual builds never create a release.
 
@@ -50,7 +56,7 @@ See the [2.0.17 release notes](docs/releases/2.0.17.md) and the [development gui
 
 ## 🚩Installation
 
-Latest version is 2.0.17.
+Latest version is 2.1.0.
 
 ### Scoop (Windows x64)
 
@@ -59,7 +65,7 @@ scoop bucket add aiclu https://github.com/aiclu/scoop-bucket.git
 scoop install aiclu/remotex
 ```
 
-The self-contained package includes .NET 10. Start RemoteX from the Start menu or run `remotex`. Exit it from the tray before running `scoop update` followed by `scoop update remotex`. Use `scoop uninstall remotex` to remove the app.
+Scoop installs and updates the smaller package when the .NET 10 Desktop Runtime (x64) is present and selects the self-contained package otherwise. Start RemoteX from the Start menu or run `remotex`. Exit it from the tray before running `scoop update` followed by `scoop update remotex`. Use `scoop uninstall remotex` to remove the app.
 
 Scoop keeps settings, the default SQLite database, protocol settings, icons and logs in `<Scoop root>\persist\remotex\data`, separate from standalone AppData profiles. Updates and normal uninstalls retain this directory. **Uninstalling with `-p` deletes persisted data and backups.**
 
@@ -67,7 +73,7 @@ Back up older profiles and [check migration details](https://github.com/aiclu/sc
 
 ### 🔻[Download](https://github.com/aiclu/RemoteX/releases)
 
-Download `RemoteX-2.0.17-net10-x64.zip` (framework-dependent) or `RemoteX-2.0.17-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
+Download `RemoteX-2.1.0-net10-x64.zip` (framework-dependent) or `RemoteX-2.1.0-net10-x64-self-contained.zip` (includes the runtime). [GitHub Releases](https://github.com/aiclu/RemoteX/releases)
 
 ### Requirements and upgrading
 
