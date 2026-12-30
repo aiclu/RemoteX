@@ -480,3 +480,5 @@ SettingsMatcherPinyin;全拼比對
 SettingsMatcherPinyinHint;輸入「beijing」可找到「北京」。
 SettingsSpecialChars;特殊字元
 SettingsSpecialCharsHint;部分執行器需要對特殊字元編碼，例如將 @ 替換為 %40。
+VncSecurityWarning;內建 VNC 不會加密工作階段流量，傳統 VNC 密碼驗證的安全性較弱。建議透過可信任的 VPN 或 SSH 通道連線。
+VncPasswordRequired;此 VNC 伺服器需要密碼。請編輯連線，填入密碼或勾選「{0}」，再重新開啟連線。

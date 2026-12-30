@@ -412,3 +412,5 @@ DefaultRunnerLabel;Executor predeterminado
 BuiltInRunnerHint;Este executor integrado non require configuración adicional.
 ExpandSidebar;Expandir barra lateral
 CollapseSidebar;Contraer barra lateral
+VncSecurityWarning;O cliente VNC integrado non cifra o tráfico da sesión. A autenticación clásica de VNC por contrasinal é feble. Use unha VPN de confianza ou un túnel SSH.
+VncPasswordRequired;Este servidor VNC require un contrasinal. Edite a conexión, introduza un contrasinal ou active «{0}» e volva abrir a conexión.

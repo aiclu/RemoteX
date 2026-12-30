@@ -414,3 +414,5 @@ DefaultRunnerLabel;Executor padrão
 BuiltInRunnerHint;Este executor integrado não requer configuração adicional.
 ExpandSidebar;Expandir barra lateral
 CollapseSidebar;Recolher barra lateral
+VncSecurityWarning;O cliente VNC integrado não criptografa o tráfego da sessão. A autenticação clássica do VNC por senha é fraca. Use uma VPN confiável ou um túnel SSH.
+VncPasswordRequired;Este servidor VNC exige uma senha. Edite a conexão, digite uma senha ou ative “{0}” e abra a conexão novamente.

@@ -414,3 +414,5 @@ DefaultRunnerLabel;Esecutore predefinito
 BuiltInRunnerHint;Questo esecutore integrato non richiede ulteriori impostazioni.
 ExpandSidebar;Espandi barra laterale
 CollapseSidebar;Comprimi barra laterale
+VncSecurityWarning;Il client VNC integrato non cifra il traffico della sessione. L’autenticazione classica di VNC tramite password è debole. Usa una VPN affidabile o un tunnel SSH.
+VncPasswordRequired;Questo server VNC richiede una password. Modifica la connessione, inserisci una password o attiva «{0}», quindi riapri la connessione.

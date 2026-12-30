@@ -15,6 +15,15 @@
         <StackPanel>
 
             <TextBlock Style="{StaticResource FluentEditorGroupTextBlockTitle}" Text="{DynamicResource 'Connection Info'}"></TextBlock>
+            <Border x:Name="VncSecurityNotice" Margin="0,0,0,12" Padding="12,10" CornerRadius="6"
+                    Background="{DynamicResource FluentSurface}" BorderBrush="{DynamicResource FluentStroke}" BorderThickness="1"
+                    Visibility="{Binding New.SelectedRunnerIsInternalRunner, Converter={StaticResource ConverterBool2Visible}}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;" FontSize="16"
+                               VerticalAlignment="Top" Margin="0,2,10,0" Foreground="{DynamicResource FluentAccent}"/>
+                    <TextBlock x:Name="VncSecurityMessage" Text="{DynamicResource VncSecurityWarning}" TextWrapping="Wrap"/>
+                </DockPanel>
+            </Border>
             <ContentControl s:View.Model="{Binding HostViewModel}"></ContentControl>
             <ContentControl s:View.Model="{Binding CredentialViewModel}"></ContentControl>
             <ContentControl s:View.Model="{Binding AlternativeCredentialListViewModel}"></ContentControl>

@@ -14,6 +14,8 @@ internal static partial class VncRustNative
     public const int SR_ERR_INVALID_ARG = -3;
     public const int SR_ERR_CONNECT = -4;
     public const int SR_ERR_CLOSED = -5;
+    // Exact handshake failure returned by sr_vnc_poll (vnc.rs PASSWORD_REQUIRED).
+    internal const string PasswordRequired = "VNC password required";
 
     [LibraryImport("ssh_rust", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int sr_vnc_connect(string host, ushort port, string? password, ulong timeout_secs, out long handle, [Out] byte[] err_buf, nuint err_cap);

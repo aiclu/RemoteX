@@ -414,3 +414,5 @@ DefaultRunnerLabel;Domyślny program uruchamiający
 BuiltInRunnerHint;Ten wbudowany program nie wymaga dodatkowej konfiguracji.
 ExpandSidebar;Rozwiń panel boczny
 CollapseSidebar;Zwiń panel boczny
+VncSecurityWarning;Wbudowany klient VNC nie szyfruje ruchu sesji. Klasyczne uwierzytelnianie hasłem w VNC jest słabe. Użyj zaufanej sieci VPN lub tunelu SSH.
+VncPasswordRequired;Ten serwer VNC wymaga hasła. Edytuj połączenie, wpisz hasło lub włącz opcję „{0}”, a następnie ponownie otwórz połączenie.

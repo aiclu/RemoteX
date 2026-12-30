@@ -10,10 +10,13 @@ using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Xml.Linq;
 using _1RM;
 using _1RM.Model.Protocol;
 using _1RM.Service;
 using _1RM.Service.RustSsh;
+using _1RM.Service.RustVnc;
+using _1RM.View.Editor.Forms;
 using _1RM.View;
 using _1RM.View.ErrorReport;
 using _1RM.View.Host.ProtocolHosts;
@@ -64,6 +67,69 @@ public class TerminalFailureUiTests
             Application.Current.Resources.MergedDictionaries.Remove(resources);
             IoC.GetByType = previous;
         }
+    });
+
+    [TestMethod]
+    public void VncWarningOnlyAppliesToInternalRunner() => Sta(() =>
+    {
+        var app = XDocument.Load(Path.Combine(SessionHeaderFixture.FindRoot(), "Ui/App.xaml"));
+        var inline = app.Descendants().First(e => e.Name.LocalName == "ResourceDictionary" && !e.HasAttributes);
+        foreach (var ns in app.Root!.Attributes().Where(a => a.IsNamespaceDeclaration))
+            inline.SetAttributeValue(ns.Name, ns.Value);
+        var styles = (ResourceDictionary)XamlReader.Parse(inline.ToString());
+        Application.Current.Resources.MergedDictionaries.Add(styles);
+        try
+        {
+            var view = new VncFormView();
+            var notice = Find<Border>(view, "VncSecurityNotice");
+            void SelectRunner(bool builtIn)
+            {
+                view.DataContext = new { New = new { SelectedRunnerIsInternalRunner = builtIn } };
+                view.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.DataBind);
+                Assert.AreEqual(builtIn ? Visibility.Visible : Visibility.Collapsed, notice.Visibility);
+            }
+            SelectRunner(true);
+            var message = Find<TextBlock>(view, "VncSecurityMessage");
+            StringAssert.Contains(message.Text, "不加密");
+            StringAssert.Contains(message.Text, "VPN");
+            StringAssert.Contains(message.Text, "SSH");
+            SelectRunner(false);
+            SelectRunner(true);
+        }
+        finally { Application.Current.Resources.MergedDictionaries.Remove(styles); }
+    });
+
+    [TestMethod]
+    public void VncAdviceNamesThePasswordOptionInEveryLanguage() => Sta(() =>
+    {
+        foreach (var file in LanguagesResources.Files)
+        {
+            var dictionary = new ResourceDictionary { Source = new Uri("pack://application:,,,/RemoteX;component/Resources/Languages/" + file) };
+            var option = (string)dictionary["Ask for password when open connect"];
+            var instructions = string.Format((string)dictionary["VncPasswordRequired"], option);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(option), file);
+            StringAssert.Contains(instructions, option, file);
+            var warning = (string)dictionary["VncSecurityWarning"];
+            StringAssert.Contains(warning, "VPN", file);
+            StringAssert.Contains(warning, "SSH", file);
+        }
+    });
+
+    [TestMethod]
+    public void VncMissingPasswordShowsLocalizedInstructionsInSession() => Sta(() =>
+    {
+        var host = VncHost.Create(new VNC());
+        try
+        {
+            typeof(VncHost).GetMethod("OnDisconnected", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(host, new object[] { VncRustNative.PasswordRequired });
+            Assert.AreEqual(ProtocolHostStatus.Disconnected, host.Status);
+            Assert.AreEqual(Visibility.Visible, Find<Grid>(host, "GridMessageBox").Visibility);
+            var message = Find<TextBlock>(host, "TbMessage").Text;
+            StringAssert.Contains(message, "需要密码");
+            StringAssert.Contains(message, IoC.Translate("Ask for password when open connect"));
+        }
+        finally { host.Close(); }
     });
 
     [TestMethod]

@@ -316,7 +316,12 @@ namespace _1RM.View.Host.ProtocolHosts
             GridMessageBox.Visibility = Visibility.Visible;
             TbMessageTitle.Visibility = Visibility.Collapsed;
             BtnReconn.Visibility = Visibility.Visible;
-            TbMessage.Text = string.IsNullOrEmpty(message) ? IoC.Translate("Disconnected") : message;
+            TbMessage.Text = message switch
+            {
+                VncRustNative.PasswordRequired => IoC.Translate("VncPasswordRequired", IoC.Translate("Ask for password when open connect")),
+                null or "" => IoC.Translate("Disconnected"),
+                _ => message
+            };
             // If the session never connected successfully (e.g. DNS failure,
             // connect timeout or auth failure during the async RFB handshake),
             // keep the tab open showing the error message so the user can see

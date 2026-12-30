@@ -414,3 +414,5 @@ DefaultRunnerLabel;Standard-Runner
 BuiltInRunnerHint;Dieser integrierte Runner benötigt keine weiteren Einstellungen.
 ExpandSidebar;Seitenleiste ausklappen
 CollapseSidebar;Seitenleiste einklappen
+VncSecurityWarning;Der integrierte VNC-Client verschlüsselt den Datenverkehr nicht. Die klassische VNC-Passwortanmeldung ist unsicher. Verwenden Sie ein vertrauenswürdiges VPN oder einen SSH-Tunnel.
+VncPasswordRequired;Dieser VNC-Server benötigt ein Passwort. Bearbeiten Sie die Verbindung, geben Sie ein Passwort ein oder aktivieren Sie „{0}“ und öffnen Sie die Verbindung erneut.

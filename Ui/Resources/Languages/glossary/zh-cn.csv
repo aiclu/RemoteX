@@ -506,3 +506,5 @@ SettingsMatcherPinyin;全拼匹配
 SettingsMatcherPinyinHint;输入“beijing”可找到“北京”。
 SettingsSpecialChars;特殊字符
 SettingsSpecialCharsHint;部分运行器需要对特殊字符进行编码，例如将 @ 替换为 %40。
+VncSecurityWarning;内置 VNC 不加密会话流量，传统 VNC 密码认证的安全性较弱。建议通过可信 VPN 或 SSH 隧道连接。
+VncPasswordRequired;此 VNC 服务器需要密码。请编辑连接，填写密码或勾选“{0}”，然后重新打开连接。

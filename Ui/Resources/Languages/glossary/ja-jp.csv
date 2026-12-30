@@ -416,3 +416,5 @@ DefaultRunnerLabel;既定のランナー
 BuiltInRunnerHint;この組み込みランナーに追加の設定は不要です。
 ExpandSidebar;サイドバーを展開
 CollapseSidebar;サイドバーを折りたたむ
+VncSecurityWarning;内蔵 VNC クライアントは通信を暗号化しません。従来の VNC パスワード認証は安全性が低いため、信頼できる VPN または SSH トンネルをご利用ください。
+VncPasswordRequired;この VNC サーバーにはパスワードが必要です。接続設定でパスワードを入力するか「{0}」を有効にしてから、接続を開き直してください。

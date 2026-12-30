@@ -415,3 +415,5 @@ DefaultRunnerLabel;Výchozí spouštěč
 BuiltInRunnerHint;Tento vestavěný spouštěč nevyžaduje další nastavení.
 ExpandSidebar;Rozbalit postranní panel
 CollapseSidebar;Sbalit postranní panel
+VncSecurityWarning;Vestavěný klient VNC nešifruje přenos dat. Klasické ověřování heslem ve VNC je slabé. Použijte důvěryhodnou VPN nebo tunel SSH.
+VncPasswordRequired;Tento server VNC vyžaduje heslo. Upravte připojení, zadejte heslo nebo zapněte volbu „{0}“ a připojení znovu otevřete.

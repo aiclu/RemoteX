@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using _1RM.Service.RustFtp;
@@ -103,6 +104,43 @@ public class NativeBufferTests
         using var certificate = X509CertificateLoader.LoadPkcs12(generated.Export(X509ContentType.Pkcs12),
             (string?)null, X509KeyStorageFlags.UserKeySet);
         await CheckFtpRefusal(certificate);
+    }
+
+    [DataTestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    public async Task VncMissingPasswordReachesHostWithoutAnAuthenticationAttempt(string? password)
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var port = (ushort)((IPEndPoint)listener.LocalEndpoint).Port;
+        var error = new byte[256];
+        var rc = VncRustNative.sr_vnc_connect("127.0.0.1", port, password, 5, out var handle,
+            error, (nuint)error.Length);
+        Assert.AreEqual(VncRustNative.SR_OK, rc);
+        try
+        {
+            using var peer = await listener.AcceptTcpClientAsync(timeout.Token);
+            using var stream = peer.GetStream();
+            byte[] offer = [.. "RFB 003.008\n"u8, 1, 2]; // Password required, no challenge sent.
+            await stream.WriteAsync(offer, timeout.Token);
+            var version = new byte[12];
+            await stream.ReadExactlyAsync(version, timeout.Token);
+            CollectionAssert.AreEqual("RFB 003.008\n"u8.ToArray(), version);
+            do
+            {
+                await Task.Delay(10, timeout.Token);
+                rc = VncRustNative.sr_vnc_poll(handle, error, (nuint)error.Length);
+            } while (rc == VncRustNative.SR_ERR_CONNECT);
+            Assert.AreEqual(VncRustNative.SR_ERR_CLOSED, rc);
+            Assert.AreEqual(VncRustNative.PasswordRequired, Encoding.UTF8.GetString(error).TrimEnd('\0'));
+            Assert.AreEqual(0, await stream.ReadAsync(new byte[1], timeout.Token));
+        }
+        finally
+        {
+            VncRustNative.sr_vnc_disconnect(handle);
+        }
     }
 
     [TestMethod]

@@ -317,7 +317,7 @@ ArgumentTypeFlag;Flag
 ArgumentTypeSelection;Selection
 ArgumentTypeConst;Constant
 Place the close button on the left side to prevent accidental touches;Place the close button on the left side to prevent accidental touches
-Ask for password when open connect;Ask for password when open connect
+Ask for password when open connect;Ask for a password when connecting
 Remember the information above;Remember the information above
 Quick Connect;Quick Connect
 Allow Quick Connect to save entered address information;Allow Quick Connect to save entered address information
@@ -506,3 +506,5 @@ SettingsMatcherPinyin;Full Pinyin
 SettingsMatcherPinyinHint;Find “北京” with “beijing”.
 SettingsSpecialChars;Special characters
 SettingsSpecialCharsHint;Some runners require percent encoding, such as %40 for @.
+VncSecurityWarning;The built-in VNC client does not encrypt session traffic. Classic VNC password authentication is weak. Use a trusted VPN or SSH tunnel.
+VncPasswordRequired;This VNC server requires a password. Edit the connection to enter a password or enable “{0}”, then open it again.

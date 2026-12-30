@@ -27,6 +27,8 @@ const RFB_VERSION: &[u8; 12] = b"RFB 003.008\n";
 
 const SECURITY_TYPE_NONE: u8 = 1;
 const SECURITY_TYPE_VNC_AUTH: u8 = 2;
+// Passed through sr_vnc_poll and localized by the desktop host.
+const PASSWORD_REQUIRED: &str = "VNC password required";
 
 const ENCODING_RAW: i32 = 0;
 const ENCODING_COPY_RECT: i32 = 1;
@@ -279,37 +281,28 @@ fn handshake<R: Read, W: Write>(
     }
     let mut types = vec![0u8; n];
     read_exact(reader, &mut types)?;
-    let chosen = if types.contains(&SECURITY_TYPE_VNC_AUTH) {
-        SECURITY_TYPE_VNC_AUTH
+    // Never silently fall back to None when password authentication is offered.
+    let (chosen, rejection) = if types.contains(&SECURITY_TYPE_VNC_AUTH) {
+        let password = password
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| PASSWORD_REQUIRED.to_owned())?;
+        write_all(writer, &[SECURITY_TYPE_VNC_AUTH])?;
+        let mut challenge = [0u8; 16];
+        read_exact(reader, &mut challenge)?;
+        let resp = vnc_des_challenge(password, &challenge);
+        write_all(writer, &resp)?;
+        (SECURITY_TYPE_VNC_AUTH, "authentication failed")
     } else if types.contains(&SECURITY_TYPE_NONE) {
-        SECURITY_TYPE_NONE
+        write_all(writer, &[SECURITY_TYPE_NONE])?;
+        (SECURITY_TYPE_NONE, "server rejected None security")
     } else {
         return Err(format!("no supported security type (offered {:?})", types));
     };
-    write_all(writer, &[chosen])?;
     vlog(&format!("handshake: security types = {:?}, chosen = {}", types, chosen));
-
-    match chosen {
-        SECURITY_TYPE_VNC_AUTH => {
-            let mut challenge = [0u8; 16];
-            read_exact(reader, &mut challenge)?;
-            let resp = vnc_des_challenge(password.unwrap_or(""), &challenge);
-            write_all(writer, &resp)?;
-            let mut result = [0u8; 4];
-            read_exact(reader, &mut result)?;
-            if u32::from_be_bytes(result) != 0 {
-                return Err("authentication failed".to_string());
-            }
-        }
-        SECURITY_TYPE_NONE => {
-            // 3.8: 4-byte status word
-            let mut result = [0u8; 4];
-            read_exact(reader, &mut result)?;
-            if u32::from_be_bytes(result) != 0 {
-                return Err("server rejected None security".to_string());
-            }
-        }
-        _ => unreachable!(),
+    let mut result = [0u8; 4];
+    read_exact(reader, &mut result)?;
+    if u32::from_be_bytes(result) != 0 {
+        return Err(rejection.to_owned());
     }
 
     // 3. client init (shared = false) — only for RFB 3.8+.
@@ -1143,6 +1136,22 @@ mod tests {
     use super::*;
     use std::io::{Read, Write};
     use std::net::{TcpListener, TcpStream};
+
+    #[test]
+    fn missing_password_stops_before_security_selection() {
+        for offer in [
+            &[1, SECURITY_TYPE_VNC_AUTH][..],
+            &[2, SECURITY_TYPE_NONE, SECURITY_TYPE_VNC_AUTH],
+        ] {
+            for password in [None, Some("")] {
+                let input = [RFB_VERSION.as_slice(), offer].concat();
+                let mut output = Vec::new();
+                let err = handshake(&mut input.as_slice(), &mut output, password).unwrap_err();
+                assert_eq!(err, PASSWORD_REQUIRED);
+                assert_eq!(output.as_slice(), RFB_VERSION);
+            }
+        }
+    }
 
     /// NIST DES test vector: verifies the `des` crate behaves like standard DES
     /// (which VNC auth relies on).
