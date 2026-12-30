@@ -5,7 +5,8 @@ English | [中文](readme_zh-CN.md)
 [![version](https://img.shields.io/github/v/release/aiclu/RemoteX?color=Green&include_prereleases)](https://github.com/aiclu/RemoteX/releases)
 [![issues](https://img.shields.io/github/issues/aiclu/RemoteX)](https://github.com/aiclu/RemoteX/issues)
 [![license](https://img.shields.io/github/license/aiclu/RemoteX?color=blue)](https://github.com/aiclu/RemoteX/blob/main/LICENSE)
-[![CI](https://github.com/aiclu/RemoteX/actions/workflows/build-on-dev-push.yml/badge.svg)](https://github.com/aiclu/RemoteX/actions/workflows/build-on-dev-push.yml)
+[![Check](https://github.com/aiclu/RemoteX/actions/workflows/check.yml/badge.svg)](https://github.com/aiclu/RemoteX/actions/workflows/check.yml)
+[![CodeQL](https://github.com/aiclu/RemoteX/actions/workflows/codeql.yml/badge.svg)](https://github.com/aiclu/RemoteX/actions/workflows/codeql.yml)
 
 RemoteX is a modern personal remote session manager and launcher. It is a single place to manage all your remote sessions supporting number of different protocols.
 
@@ -31,6 +32,8 @@ Choose **Light**, **Dark** or **Follow system** in **Settings → Theme** or the
 **Upgrade note** — Built-in FTP now requires explicit FTPS. Check the server fingerprint on your first SSH or SFTP connection.
 
 See the [2.0.17 release notes](docs/releases/2.0.17.md) and the [development guide](DEVELOP.md).
+
+**Test builds** · Maintainers can run [Actions → Package](https://github.com/aiclu/RemoteX/actions/workflows/package.yml) and select a Windows x64 Debug package. Download the ZIP from the run's **Artifacts** after the checks pass. Extract it into a separate folder and use test data. Manual builds never create a release.
 
 ## Features
 

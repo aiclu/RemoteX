@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: "!github.event.deleted && !contains(github.event.head_commit.message, 'WIP')"
+    uses: ./.github/workflows/package.yml
+    secrets:
+      SENTRY_IO_DEN: ${{ secrets.SENTRY_IO_DEN }}
+      GLOBAL_STRING_ENCRYPTION_SLAT: ${{ secrets.GLOBAL_STRING_ENCRYPTION_SLAT }}
+
+  publish:
+    needs: package
+    if: >-
+      needs.package.result == 'success' &&
+      needs.package.outputs.version != '' &&
+      github.ref_name == format('v{0}', needs.package.outputs.version)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/releases
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: RemoteX-${{ needs.package.outputs.version }}-net10-x64*.zip
+          path: dist
+          merge-multiple: true
+          skip-decompress: true
+      - name: Publish verified ZIPs for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.package.outputs.version }}
+          PRERELEASE: ${{ needs.package.outputs.prerelease }}
+        shell: bash
+        run: |
+          base="dist/RemoteX-$VERSION"
+          small="$base-net10-x64.zip"
+          full="$base-net10-x64-self-contained.zip"
+          unzip -tq "$small"
+          unzip -tq "$full"
+          assets=("$small" "$full")
+          flags=(--verify-tag --title "RemoteX $VERSION" --generate-notes)
+          notes="docs/releases/$VERSION.md"
+          if [[ -s "$notes" ]]; then
+            flags+=(--notes-file "$notes")
+          fi
+          if [[ "$PRERELEASE" == true ]]; then
+            flags+=(--prerelease)
+          elif [[ "$PRERELEASE" == false ]]; then
+            # Older clients look for this exact suffix.
+            legacy="$base-net9-x64-self-contained.zip"
+            cp "$full" "$legacy"
+            assets+=("$legacy")
+          else
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" "${flags[@]}" "${assets[@]}"

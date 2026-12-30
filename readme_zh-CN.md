@@ -5,7 +5,8 @@
 [![version](https://img.shields.io/github/v/release/aiclu/RemoteX?color=Green&include_prereleases)](https://github.com/aiclu/RemoteX/releases)
 [![issues](https://img.shields.io/github/issues/aiclu/RemoteX)](https://github.com/aiclu/RemoteX/issues)
 [![license](https://img.shields.io/github/license/aiclu/RemoteX?color=blue)](https://github.com/aiclu/RemoteX/blob/main/LICENSE)
-[![CI](https://github.com/aiclu/RemoteX/actions/workflows/build-on-dev-push.yml/badge.svg)](https://github.com/aiclu/RemoteX/actions/workflows/build-on-dev-push.yml)
+[![Check](https://github.com/aiclu/RemoteX/actions/workflows/check.yml/badge.svg)](https://github.com/aiclu/RemoteX/actions/workflows/check.yml)
+[![CodeQL](https://github.com/aiclu/RemoteX/actions/workflows/codeql.yml/badge.svg)](https://github.com/aiclu/RemoteX/actions/workflows/codeql.yml)
 
 RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在一个统一界面中管理所有远程会话，支持多种协议。
 
@@ -31,6 +32,8 @@ RemoteX 是一款现代化的个人远程会话管理与启动器。它可以在
 **升级提醒**　内置 FTP 现在要求服务器支持显式 FTPS。首次使用内置 SSH 或 SFTP 连接时，请核对主机指纹。
 
 详见 [2.0.17 发布说明](docs/releases/2.0.17.md) 与 [开发指南](DEVELOP.md)。
+
+**测试版**　维护者可在 [Actions → Package](https://github.com/aiclu/RemoteX/actions/workflows/package.yml) 点击 **Run workflow**，选择 Windows x64 小包、自包含包或两者。检查通过后，在该次运行的 **Artifacts** 下载 Debug ZIP。请解压到独立目录并使用测试数据。手动打包不会创建正式发布或预发布。
 
 ## 功能特性
 

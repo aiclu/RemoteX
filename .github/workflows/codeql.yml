@@ -1,0 +1,52 @@
+name: CodeQL
+
+on:
+  push:
+    branches: ['*main*', '*master*']
+  pull_request:
+    branches: ['*main*', '*master*']
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: csharp
+            os: windows-latest
+            mode: manual
+          - language: rust
+            os: windows-latest
+            mode: none
+          - language: actions
+            os: ubuntu-latest
+            mode: none
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - if: matrix.language == 'csharp'
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.mode }}
+      - name: Trace WPF and test sources
+        if: matrix.language == 'csharp'
+        run: dotnet build Tests/Tests.csproj -c Debug --no-incremental
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}

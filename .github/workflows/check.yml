@@ -1,0 +1,85 @@
+name: Check
+
+on:
+  push:
+    branches: ['*main*', '*master*']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      passed:
+        description: Both test jobs ran and succeeded
+        value: ${{ jobs.test.outputs.passed == 'yes' && jobs.rust.outputs.passed == 'yes' && 'yes' || 'no' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, 'WIP')
+    uses: ./.github/workflows/build.yml
+
+  test:
+    name: Desktop, libraries and offline FFI
+    needs: build
+    outputs:
+      passed: ${{ steps.complete.outputs.passed }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-windows
+      - uses: actions/download-artifact@v8
+        with:
+          name: native-debug
+      - name: Check offline SSH bindings
+        env:
+          LIVE_HOST: ''
+        run: dotnet run --project ssh-rust/ffi-smoke-test -c Debug
+      - name: RemoteX including Fluent and all languages
+        run: dotnet test Tests/Tests.csproj -c Debug --logger "trx;LogFileName=RemoteX.trx" --results-directory results -- RunConfiguration.TreatNoTestsAsError=true
+      - name: Dragablz
+        run: dotnet test ThirdParty/Dragablz/Dragablz.Test/Dragablz.Test.csproj -c Debug --logger "trx;LogFileName=Dragablz.trx" --results-directory results -- RunConfiguration.TreatNoTestsAsError=true
+      - name: VariableKeywordMatcher
+        run: dotnet test ThirdParty/VariableKeywordMatcher/tests/VariableKeywordMatcherTests.csproj -c Debug --logger "trx;LogFileName=Matcher.trx" --results-directory results -- RunConfiguration.TreatNoTestsAsError=true
+      - uses: actions/upload-artifact@v7
+        if: success() || failure()
+        with:
+          name: test-results
+          path: results/*.trx
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+      - id: complete
+        run: |
+          foreach ($suite in 'RemoteX', 'Dragablz', 'Matcher') {
+            $report = [xml](Get-Content "results/$suite.trx" -Raw)
+            $counts = $report.TestRun.ResultSummary.Counters
+            if ([int]$counts.executed -lt 1 -or $counts.passed -ne $counts.executed) {
+              throw "No successful run for $suite"
+            }
+          }
+          'passed=yes' >> $env:GITHUB_OUTPUT
+
+  rust:
+    name: Rust tests
+    outputs:
+      passed: ${{ steps.complete.outputs.passed }}
+    runs-on: windows-latest
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, 'WIP')
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-windows
+        with:
+          rust: 'true'
+      - name: Protocol core
+        run: ./scripts/cargo-msvc.cmd test --locked --manifest-path ssh-rust/Cargo.toml
+      - name: Updater
+        run: ./scripts/cargo-msvc.cmd test --locked --manifest-path updater/Cargo.toml
+      - id: complete
+        run: "'passed=yes' >> $env:GITHUB_OUTPUT"

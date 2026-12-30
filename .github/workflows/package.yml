@@ -1,0 +1,117 @@
+name: Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Windows x64 test package (Debug)
+        required: true
+        type: choice
+        default: framework-dependent
+        options:
+          - framework-dependent
+          - self-contained
+          - both
+  workflow_call:
+    secrets:
+      SENTRY_IO_DEN:
+        required: false
+      GLOBAL_STRING_ENCRYPTION_SLAT:
+        required: false
+    outputs:
+      version:
+        value: ${{ jobs.package.outputs.version }}
+      prerelease:
+        value: ${{ jobs.package.outputs.prerelease }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  package:
+    needs: check
+    if: >-
+      needs.check.result == 'success' && needs.check.outputs.passed == 'yes' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')))
+    runs-on: windows-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    env:
+      CONFIGURATION: ${{ github.event_name == 'push' && 'Release' || 'Debug' }}
+      PACKAGE: ${{ github.event_name == 'push' && 'both' || inputs.package }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check source version and tag
+        id: version
+        run: |
+          if ($env:CONFIGURATION -eq 'Release') {
+            $version = ./scripts/Get-Version.ps1 -ExpectedTag $env:GITHUB_REF_NAME
+          } else {
+            $version = ./scripts/Get-Version.ps1
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "prerelease=$($version.Contains('-').ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          $prefix = "RemoteX-$version"
+          if ($env:CONFIGURATION -eq 'Debug') { $prefix += '-Debug' }
+          "prefix=$prefix-net10-x64" >> $env:GITHUB_OUTPUT
+      - uses: ./.github/actions/setup-windows
+        with:
+          rust: ${{ env.CONFIGURATION == 'Release' && 'true' || 'false' }}
+      - name: Restore tested native binaries
+        if: env.CONFIGURATION == 'Debug'
+        uses: actions/download-artifact@v8
+        with:
+          name: native-debug
+      - name: Build optimized protocol core
+        if: env.CONFIGURATION == 'Release'
+        run: ./scripts/cargo-msvc.cmd build --locked --release --manifest-path ssh-rust/Cargo.toml
+      - name: Build optimized updater
+        if: env.CONFIGURATION == 'Release'
+        run: ./scripts/cargo-msvc.cmd build --locked --release --manifest-path updater/Cargo.toml
+      - name: Check release SSH bindings offline
+        if: env.CONFIGURATION == 'Release'
+        env:
+          LIVE_HOST: ''
+        run: dotnet run --project ssh-rust/ffi-smoke-test -c Release
+      - name: Apply existing release settings
+        if: env.CONFIGURATION == 'Release'
+        env:
+          SENTRY: ${{ secrets.SENTRY_IO_DEN }}
+          SALT: ${{ secrets.GLOBAL_STRING_ENCRYPTION_SLAT }}
+        run: |
+          if ($env:SENTRY) {
+            ./scripts/Set-Secret.ps1 -filePath ./Ui/Assert.cs -Pattern '===REPLACE_ME_WITH_SENTRY_IO_DEN===' -Secret $env:SENTRY
+          }
+          if ($env:SALT) {
+            ./scripts/Set-Secret.ps1 -filePath ./Ui/Assert.cs -Pattern '===REPLACE_ME_WITH_SALT===' -Secret $env:SALT
+          } else {
+            Write-Warning 'GLOBAL_STRING_ENCRYPTION_SLAT is unset. Keeping the existing source default.'
+          }
+      - name: Publish locally, check embedded DLL and verify ZIPs
+        run: ./scripts/New-Package.ps1 -Configuration $env:CONFIGURATION -Package $env:PACKAGE -OutputDirectory dist
+      - uses: actions/upload-artifact@v7
+        if: env.PACKAGE != 'self-contained'
+        with:
+          name: ${{ steps.version.outputs.prefix }}.zip
+          path: dist/${{ steps.version.outputs.prefix }}.zip
+          archive: false
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: env.PACKAGE != 'framework-dependent'
+        with:
+          name: ${{ steps.version.outputs.prefix }}-self-contained.zip
+          path: dist/${{ steps.version.outputs.prefix }}-self-contained.zip
+          archive: false
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14

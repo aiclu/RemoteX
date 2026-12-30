@@ -45,4 +45,4 @@ RemoteX — a WPF desktop remote-session manager & launcher (RDP / SSH / VNC / T
 - **RDP hosting**: RDP uses the `AxMsRdpClient10` ActiveX control hosted in WPF through Windows Forms interop; `lib/` interop assemblies are checked in (regenerate with `lib/BuildAxMSTSCLib.ps1`).
 - **Store builds**: `StoreDebug` / `StoreRelease` define `FOR_MICROSOFT_STORE_ONLY`, which activates UWP startup-activation code in `App.xaml.cs`.
 - **Server ids**: persisted ids are ULIDs; `TMP_SESSION_`-prefixed ids are unsaved temporary sessions (`ProtocolBase.IsTmpSession`).
-- **CI** publishes x64 framework-dependent and self-contained .NET 10 packages on pushes to master/main and tags. See `.github/workflows/build-on-dev-push.yml`. Commit messages containing `WIP` skip the build.
+- **CI**: `.github/workflows/check.yml` calls `build.yml` on PRs and main/master pushes. Manually dispatch `package.yml` for Debug ZIPs only. Only a matching `v<version>` tag can run `release.yml` through the full Check → Package gate. `WIP` push messages skip the build and release. CodeQL runs independently. See [DEVELOP.md](DEVELOP.md#github-actions).

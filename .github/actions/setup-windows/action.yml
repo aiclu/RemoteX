@@ -1,0 +1,24 @@
+name: RemoteX Windows toolchain
+description: Install the .NET SDK and optional MSVC Rust prerequisites
+inputs:
+  rust:
+    description: Install Rust and NASM
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+    - if: inputs.rust == 'true'
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: x86_64-pc-windows-msvc
+    - if: inputs.rust == 'true'
+      shell: pwsh
+      run: |
+        if (!(Get-Command nasm -ErrorAction SilentlyContinue)) {
+          choco install nasm --no-progress -y
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "$env:ProgramFiles\NASM" >> $env:GITHUB_PATH
+        }

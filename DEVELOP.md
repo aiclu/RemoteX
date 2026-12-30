@@ -41,6 +41,20 @@ The application and its project dependencies target .NET 10. The .NET SDK restor
 
 Stable releases use the `net10-x64` asset names. The release workflow also uploads the .NET 10 self-contained ZIP under the old `net9-x64-self-contained.zip` suffix so older clients can find it during automatic updates.
 
+### GitHub Actions
+
+| Workflow | Trigger and result |
+| --- | --- |
+| [Build](.github/workflows/build.yml) | Manual or called by Check. Builds the Rust core, updater and WPF app in Debug. The `native-debug` artifact contains only native inputs for later jobs. |
+| [Check](.github/workflows/check.yml) | Pull requests, pushes to main/master branches, manual runs or a call from Package. Runs Build, both Rust suites, offline FFI checks and the three .NET suites below. Test reports are retained for 7 days. |
+| [Package](.github/workflows/package.yml) | Manual builds produce Debug ZIPs. Release calls this same workflow on the pushed tag. Both paths require successful Check results in the same run. |
+| [Release](.github/workflows/release.yml) | A pushed version tag matching `v` plus the version in `Ui/AppVersion.cs` triggers the release path. Only the final upload job has write access to repository contents. |
+| [CodeQL](.github/workflows/codeql.yml) | Scans C#, Rust and workflows on main/master pushes, PRs to those branches, Mondays at 03:23 UTC and manual runs. Results appear in GitHub code scanning independently of the test gate. |
+
+In **Actions → Package → Run workflow**, choose a ref and `framework-dependent` (default, requires the x64 .NET 10 Desktop Runtime), `self-contained` or `both`. Download the `RemoteX-…-Debug-…zip` artifacts within 14 days. Manual runs always use Debug, even on a tag. Keep Debug data separate from production databases because the build does not inject release secrets.
+
+Push messages containing `WIP` skip Check and Release. For release tags, Package builds optimized Rust binaries, exercises the native bindings offline and uses the existing optional `SENTRY_IO_DEN` and `GLOBAL_STRING_ENCRYPTION_SLAT` secrets. Preserve the existing salt across upgrades. Both ZIPs must contain only `RemoteX.exe` (with the checked native DLL embedded) and `updater.exe`. Release downloads those exact artifacts, verifies the tag and attaches both ZIPs. Stable releases also include the compatibility copy described above. A nonempty `PreRelease` selects a GitHub pre-release. GitHub generates the change list and includes `docs/releases/<version>.md` when available.
+
 ### Tests
 
 Run the native tests from the repository root. The updater tests use temporary files.
